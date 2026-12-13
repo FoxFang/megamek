@@ -36,12 +36,15 @@ package megamek.server.totalWarfare;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 
 import java.io.File;
 import java.io.IOException;
@@ -54,11 +57,15 @@ import megamek.common.Configuration;
 import megamek.common.enums.GamePhase;
 import megamek.common.game.Game;
 import megamek.common.loaders.MapSettings;
+import megamek.common.net.enums.PacketCommand;
+import megamek.common.net.packets.Packet;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 /**
  * Tests for {@link LobbyBoardHandler}: building the game board in the lounge on request, refusing requests that
@@ -110,6 +117,22 @@ class LobbyBoardHandlerTest {
         mapSettings.setMapSize(selectedBoards.size(), 1);
         mapSettings.setBoardsSelectedVector(selectedBoards);
         return mapSettings;
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = PacketCommand.class, names = { "SENDING_MAP_SETTINGS", "SENDING_MAP_DIMENSIONS" })
+    void mapUpdatePacketsReplaceSettingsAndDiscardTheGeneratedBoard(PacketCommand command) {
+        TWGameManager gameManager = spyWithoutNetwork();
+        doNothing().when(gameManager).cleanupCustomDZs();
+        gameManager.handlePacket(0, new Packet(PacketCommand.LOBBY_GENERATE_BOARD));
+        assertEquals(2, game.getBoard().getWidth());
+
+        MapSettings updatedSettings = createMapSettingsFor(List.of(BOARD_NAME, BOARD_NAME));
+        gameManager.handlePacket(0, new Packet(command, updatedSettings));
+
+        assertSame(updatedSettings, game.getMapSettings());
+        assertEquals(0, game.getBoard().getWidth());
+        verify(gameManager, times(command == PacketCommand.SENDING_MAP_SETTINGS ? 1 : 0)).cleanupCustomDZs();
     }
 
     @Test

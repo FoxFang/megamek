@@ -1342,47 +1342,17 @@ public class TWGameManager extends AbstractGameManager {
                 }
                 case SENDING_MAP_SETTINGS:
                     if (game.getPhase().isBefore(GamePhase.DEPLOYMENT)) {
-                        MapSettings newSettings = packet.getMapSettings(0);
-                        if (newSettings != null) {
-                            if (!game.getMapSettings().equalMapGenParameters(newSettings)) {
-                                sendServerChat(player + " changed map settings");
-                            }
-                            newSettings.setBoardsAvailableVector(ServerBoardHelper.scanForBoards(newSettings));
-                            newSettings.removeUnavailable();
-                            newSettings.setNullBoards(DEFAULT_BOARD);
-                            game.setMapSettings(newSettings);
-                        }
-                        cleanupCustomDZs();
-                        resetPlayersDone();
-                        send(createMapSettingsPacket());
-                        lobbyBoardHandler().invalidate("map settings changed");
+                        lobbyBoardHandler().changeMapSettings(player, packet.getMapSettings(0));
                     }
                     break;
                 case SENDING_MAP_DIMENSIONS:
                     if (game.getPhase().isBefore(GamePhase.DEPLOYMENT)) {
-                        MapSettings newSettings = packet.getMapSettings(0);
-                        if (newSettings != null) {
-                            if (!game.getMapSettings().equalMapGenParameters(newSettings)) {
-                                sendServerChat(player + " changed map dimensions");
-                            }
-                            newSettings.setBoardsAvailableVector(ServerBoardHelper.scanForBoards(newSettings));
-                            newSettings.removeUnavailable();
-                            newSettings.setNullBoards(DEFAULT_BOARD);
-                            game.setMapSettings(newSettings);
-                        }
-                        resetPlayersDone();
-                        send(createMapSettingsPacket());
-                        lobbyBoardHandler().invalidate("map dimensions changed");
+                        lobbyBoardHandler().changeMapDimensions(player, packet.getMapSettings(0));
                     }
                     break;
                 case SENDING_PLANETARY_CONDITIONS:
                     if (game.getPhase().isBefore(GamePhase.DEPLOYMENT)) {
-                        PlanetaryConditions conditions = packet.getPlanetaryConditions(0);
-                        sendServerChat(player + " changed planetary conditions");
-                        game.setPlanetaryConditions(conditions);
-                        resetPlayersDone();
-                        send(packetHelper.createPlanetaryConditionsPacket());
-                        lobbyBoardHandler().invalidate("planetary conditions changed");
+                        lobbyBoardHandler().changePlanetaryConditions(player, packet.getPlanetaryConditions(0));
                     }
                     break;
                 case LOBBY_GENERATE_BOARD:

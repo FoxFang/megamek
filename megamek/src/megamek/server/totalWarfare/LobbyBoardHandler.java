@@ -35,6 +35,7 @@ package megamek.server.totalWarfare;
 
 import java.util.Objects;
 
+import jakarta.annotation.Nullable;
 import megamek.client.ui.Messages;
 import megamek.common.Player;
 import megamek.common.board.Board;
@@ -43,7 +44,9 @@ import megamek.common.enums.GamePhase;
 import megamek.common.game.Game;
 import megamek.common.loaders.MapSettings;
 import megamek.common.options.OptionsConstants;
+import megamek.common.planetaryConditions.PlanetaryConditions;
 import megamek.logging.MMLogger;
+import megamek.server.ServerBoardHelper;
 
 /**
  * Handles building the game board while the game is still in the lounge, so that all players can see the
@@ -65,6 +68,45 @@ class LobbyBoardHandler extends AbstractTWRuleHandler {
 
     LobbyBoardHandler(TWGameManager gameManager) {
         super(gameManager);
+    }
+
+    void changeMapSettings(@Nullable Player player, @Nullable MapSettings settings) {
+        applyMapSettings(player, settings, "map settings");
+        gameManager.cleanupCustomDZs();
+        publishMapSettings("map settings changed");
+    }
+
+    void changeMapDimensions(@Nullable Player player, @Nullable MapSettings settings) {
+        applyMapSettings(player, settings, "map dimensions");
+        publishMapSettings("map dimensions changed");
+    }
+
+    private void applyMapSettings(@Nullable Player player, @Nullable MapSettings settings, String description) {
+        if (settings == null) {
+            return;
+        }
+        Game game = getGame();
+        if (!game.getMapSettings().equalMapGenParameters(settings)) {
+            gameManager.sendServerChat(player + " changed " + description);
+        }
+        settings.setBoardsAvailableVector(ServerBoardHelper.scanForBoards(settings));
+        settings.removeUnavailable();
+        settings.setNullBoards(TWGameManager.DEFAULT_BOARD);
+        game.setMapSettings(settings);
+    }
+
+    private void publishMapSettings(String reason) {
+        gameManager.resetPlayersDone();
+        gameManager.send(gameManager.createMapSettingsPacket());
+        invalidate(reason);
+    }
+
+    void changePlanetaryConditions(@Nullable Player player, @Nullable PlanetaryConditions conditions) {
+        gameManager.sendServerChat(player + " changed planetary conditions");
+        getGame().setPlanetaryConditions(conditions);
+        gameManager.resetPlayersDone();
+        gameManager.send(gameManager.getPacketHelper().createPlanetaryConditionsPacket());
+        invalidate("planetary conditions changed");
     }
 
     /**
