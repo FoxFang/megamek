@@ -61,7 +61,7 @@ final class TWCurrentInfoSender extends AbstractTWRuleHandler {
             gameManager.send(connectionId, packetHelper.createPhaseChangePacket());
             // The lounge-built board (if any) must arrive after the phase change, so the joining client
             // already knows it is in the lounge when the board event fires (keeps the minimap closed)
-            gameManager.lobbyBoardHandler().sendBoardToNewConnection(connectionId);
+            gameManager.sendLobbyBoardToNewConnection(connectionId);
             sendEntities(connectionId, player);
         } else {
             gameManager.send(connectionId, packetHelper.createCurrentRoundNumberPacket());

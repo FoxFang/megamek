@@ -63,16 +63,13 @@ import megamek.common.board.postprocess.TWBoardTransformer;
 import megamek.common.comparators.WeaponComparatorBV;
 import megamek.common.compute.Compute;
 import megamek.common.compute.ComputeArc;
-import megamek.common.compute.ComputeECM;
 import megamek.common.compute.ComputeSideTable;
 import megamek.common.containers.PlayerIDAndList;
 import megamek.common.enums.BasementType;
 import megamek.common.enums.BuildingType;
-import megamek.common.enums.ChargeLevel;
 import megamek.common.enums.GamePhase;
 import megamek.common.enums.HitDamageType;
 import megamek.common.enums.MoveStepType;
-import megamek.common.enums.VariableRangeTargetingMode;
 import megamek.common.enums.WeaponSortOrder;
 import megamek.common.equipment.*;
 import megamek.common.equipment.AmmoType.AmmoTypeEnum;
@@ -423,11 +420,15 @@ public class TWGameManager extends AbstractGameManager {
      *       initializer) keeps the handler available on mock instances of this class, whose field initializers never
      *       run; several existing tests call the real {@link #setGame(IGame)} on such mocks.
      */
-    LobbyBoardHandler lobbyBoardHandler() {
+    private LobbyBoardHandler lobbyBoardHandler() {
         if (lobbyBoardHandler == null) {
             lobbyBoardHandler = new LobbyBoardHandler(this);
         }
         return lobbyBoardHandler;
+    }
+
+    void sendLobbyBoardToNewConnection(int connectionId) {
+        lobbyBoardHandler().sendBoardToNewConnection(connectionId);
     }
 
     /**
@@ -1144,16 +1145,16 @@ public class TWGameManager extends AbstractGameManager {
                     resetPlayersDone();
                     break;
                 case ENTITY_MODE_CHANGE:
-                    receiveEntityModeChange(packet, connectionId);
+                    new TWUnitConfigurationHandler(this).receiveEntityModeChange(packet, connectionId);
                     break;
                 case ENTITY_CHARGE_CHANGE:
-                    receiveEntityChargeChange(packet, connectionId);
+                    new TWUnitConfigurationHandler(this).receiveEntityChargeChange(packet, connectionId);
                     break;
                 case ENTITY_SENSOR_CHANGE:
-                    receiveEntitySensorChange(packet, connectionId);
+                    new TWUnitConfigurationHandler(this).receiveEntitySensorChange(packet, connectionId);
                     break;
                 case ENTITY_SINKS_CHANGE:
-                    receiveEntitySinksChange(packet, connectionId);
+                    new TWUnitConfigurationHandler(this).receiveEntitySinksChange(packet, connectionId);
                     break;
                 case ENTITY_ACTIVATE_HIDDEN:
                     receiveEntityActivateHidden(packet, connectionId);
@@ -1177,28 +1178,28 @@ public class TWGameManager extends AbstractGameManager {
                     receiveInfantryActionDeclaration(packet, connectionId);
                     break;
                 case ENTITY_NOVA_NETWORK_CHANGE:
-                    receiveEntityNovaNetworkModeChange(packet, connectionId);
+                    new TWUnitConfigurationHandler(this).receiveEntityNovaNetworkModeChange(packet, connectionId);
                     break;
                 case ENTITY_VARIABLE_RANGE_MODE_CHANGE:
-                    receiveEntityVariableRangeModeChange(packet, connectionId);
+                    new TWUnitConfigurationHandler(this).receiveEntityVariableRangeModeChange(packet, connectionId);
                     break;
                 case ENTITY_EJECTION_SETTING_CHANGE:
-                    receiveEntityEjectionSettingChange(packet, connectionId);
+                    new TWUnitConfigurationHandler(this).receiveEntityEjectionSettingChange(packet, connectionId);
                     break;
                 case ENTITY_ABANDON_ANNOUNCE:
                     receiveEntityAbandonAnnounce(packet, connectionId);
                     break;
                 case ENTITY_MOUNTED_FACING_CHANGE:
-                    receiveEntityMountedFacingChange(packet, connectionId);
+                    new TWUnitConfigurationHandler(this).receiveEntityMountedFacingChange(packet, connectionId);
                     break;
                 case ENTITY_CALLED_SHOT_CHANGE:
-                    receiveEntityCalledShotChange(packet, connectionId);
+                    new TWUnitConfigurationHandler(this).receiveEntityCalledShotChange(packet, connectionId);
                     break;
                 case ENTITY_SYSTEM_MODE_CHANGE:
-                    receiveEntitySystemModeChange(packet, connectionId);
+                    new TWUnitConfigurationHandler(this).receiveEntitySystemModeChange(packet, connectionId);
                     break;
                 case ENTITY_AMMO_CHANGE:
-                    receiveEntityAmmoChange(packet, connectionId);
+                    new TWUnitConfigurationHandler(this).receiveEntityAmmoChange(packet, connectionId);
                     break;
                 case ENTITY_REMOVE:
                     receiveEntityDelete(packet, connectionId);
@@ -11075,22 +11076,20 @@ public class TWGameManager extends AbstractGameManager {
               game.getOptions().booleanOption(OptionsConstants.ADVANCED_DOUBLE_BLIND),
               game.getOptions().booleanOption(OptionsConstants.ADVANCED_TAC_OPS_SENSORS),
               game.getPhase());
-        List<ECMInfo> allECMInfo = null;
-        if (game.getOptions().booleanOption(OptionsConstants.ADVANCED_TAC_OPS_SENSORS)) {
-            allECMInfo = ComputeECM.computeAllEntitiesECMInfo(game.getEntitiesVector());
-        }
+        TWEntityVisibility visibility = entityVisibility();
+        List<ECMInfo> allECMInfo = visibility.sensorECMInfo();
         Map<UnitTargetPair, LosEffects> losCache = new HashMap<>();
         for (Entity entity : game.getEntitiesVector()) {
             // We are hidden once again!
             entity.clearSeenBy();
             entity.clearDetectedBy();
             // Handle visual spotting
-            Vector<Player> seenBy = whoCanSee(entity, false, losCache);
+            Vector<Player> seenBy = visibility.whoCanSee(entity, false, losCache);
             for (Player p : seenBy) {
                 entity.addBeenSeenBy(p);
             }
             // Handle detection by sensors
-            Vector<Player> detectedBy = whoCanDetect(entity, allECMInfo, losCache);
+            Vector<Player> detectedBy = visibility.whoCanDetect(entity, allECMInfo, losCache);
             for (Player p : detectedBy) {
                 entity.addBeenDetectedBy(p);
             }
@@ -25508,7 +25507,7 @@ public class TWGameManager extends AbstractGameManager {
             List<Player> playersVector = game.getPlayersList();
             Vector<Player> vCanSee;
             if (updateVisibility) {
-                vCanSee = whoCanSee(eTarget, true, losCache);
+                vCanSee = entityVisibility().whoCanSee(eTarget, true, losCache);
             } else {
                 vCanSee = eTarget.getWhoCanSee();
             }
@@ -25578,166 +25577,16 @@ public class TWGameManager extends AbstractGameManager {
         }
     }
 
-    /**
-     * Returns a vector of which players can see this entity, always allowing for sensor detections.
-     */
     Vector<Player> whoCanSee(Entity entity) {
-        return whoCanSee(entity, true, null);
+        return entityVisibility().whoCanSee(entity, true, null);
     }
 
-    /**
-     * Returns a vector of which players can see the given entity, optionally allowing for sensors to count.
-     *
-     * @param entity     The entity to check visibility for
-     * @param useSensors A flag that determines whether sensors are allowed
-     *
-     * @return A vector of the players who can see the entity
-     */
-    private Vector<Player> whoCanSee(Entity entity, boolean useSensors, Map<UnitTargetPair, LosEffects> losCache) {
-        if (losCache == null) {
-            losCache = new HashMap<>();
-        }
-        // Sometimes Null entities are sent to this
-        if (entity == null) {
-            return new Vector<>();
-        }
-
-        List<ECMInfo> allECMInfo = null;
-        if (game.getOptions().booleanOption(OptionsConstants.ADVANCED_TAC_OPS_SENSORS) && useSensors) {
-            allECMInfo = ComputeECM.computeAllEntitiesECMInfo(game.getEntitiesVector());
-        }
-
-        boolean bTeamVision = game.getOptions().booleanOption(OptionsConstants.ADVANCED_TEAM_VISION);
-        List<Entity> vEntities = game.getEntitiesVector();
-
-        Vector<Player> vCanSee = new Vector<>();
-        vCanSee.addElement(entity.getOwner());
-        if (bTeamVision) {
-            addTeammates(vCanSee, entity.getOwner());
-        }
-
-        // Deal with special states
-        for (Player player : game.getPlayersList()) {
-            // Deal with players who can see all.
-            if (player.canIgnoreDoubleBlind() && !vCanSee.contains(player)) {
-                vCanSee.addElement(player);
-            }
-            // Players on a team who have a unit that observed this entity's off-board shots
-            // can see it.
-            if (entity.isOffBoard() && entity.isOffBoardObserved(player.getTeam()) && !vCanSee.contains(player)) {
-                vCanSee.addElement(player);
-            }
-        }
-        // A Recon Camera's whole side sees what the camera spotted this turn (TO:AUE p.150)
-        for (Player player : ReconCameraRules.playersSeeingThroughCameras(game, entity)) {
-            if (!vCanSee.contains(player)) {
-                vCanSee.addElement(player);
-            }
-        }
-
-        // If the entity is hidden, skip; no one else will be able to see it.
-        if (entity.isHidden()) {
-            return vCanSee;
-        }
-        for (Entity spotter : vEntities) {
-            // Certain conditions make the spotter ineligible
-            if (!spotter.isActive() || spotter.isOffBoard() || vCanSee.contains(spotter.getOwner())) {
-                continue;
-            }
-            // See if the LosEffects is cached, and if not cache it
-            UnitTargetPair etp = new UnitTargetPair(spotter, entity);
-            LosEffects los = losCache.get(etp);
-            if (los == null) {
-                los = LosEffects.calculateLOS(game, spotter, entity);
-                losCache.put(etp, los);
-            }
-            if (Compute.canSee(game, spotter, entity, useSensors, los, allECMInfo)) {
-                if (!vCanSee.contains(spotter.getOwner())) {
-                    vCanSee.addElement(spotter.getOwner());
-                }
-                if (bTeamVision) {
-                    addTeammates(vCanSee, spotter.getOwner());
-                }
-                addObservers(vCanSee);
-            }
-        }
-        return vCanSee;
+    private TWEntityVisibility entityVisibility() {
+        return new TWEntityVisibility(game);
     }
 
-    /**
-     * Determine which players can detect the given entity with sensors. Because recomputing ECM and LosEffects
-     * frequently can get expensive, this data can be cached and passed in.
-     *
-     * @param entity     The Entity being detected.
-     * @param allECMInfo Cached ECMInfo for all Entities in the game.
-     * @param losCache   Cached LosEffects for particular Entity/Targetable pairs. Can be passed in null.
-     *
-     * @return Vector of {@link Player}'s
-     */
-    private Vector<Player> whoCanDetect(Entity entity, List<ECMInfo> allECMInfo,
-          Map<UnitTargetPair, LosEffects> losCache) {
-        if (losCache == null) {
-            losCache = new HashMap<>();
-        }
-
-        boolean bTeamVision = game.getOptions().booleanOption(OptionsConstants.ADVANCED_TEAM_VISION);
-        List<Entity> vEntities = game.getEntitiesVector();
-
-        Vector<Player> vCanDetect = new Vector<>();
-
-        // If the entity is hidden, skip; no one else will be able to detect it
-        if (entity.isHidden() || entity.isOffBoard()) {
-            return vCanDetect;
-        }
-
-        for (Entity spotter : vEntities) {
-            if (!spotter.isActive() || spotter.isOffBoard() || vCanDetect.contains(spotter.getOwner())
-                  || !game.onTheSameBoard(entity, spotter)) {
-                continue;
-            }
-            // See if the LosEffects is cached, and if not cache it
-            UnitTargetPair etp = new UnitTargetPair(spotter, entity);
-            LosEffects los = losCache.get(etp);
-            if (los == null) {
-                los = LosEffects.calculateLOS(game, spotter, entity);
-                losCache.put(etp, los);
-            }
-            if (Compute.inSensorRange(game, los, spotter, entity, allECMInfo)) {
-                if (!vCanDetect.contains(spotter.getOwner())) {
-                    vCanDetect.addElement(spotter.getOwner());
-                }
-                if (bTeamVision) {
-                    addTeammates(vCanDetect, spotter.getOwner());
-                }
-                addObservers(vCanDetect);
-            }
-        }
-
-        return vCanDetect;
-    }
-
-    /**
-     * Adds teammates of a player to the Vector. Utility function for whoCanSee.
-     */
-    private void addTeammates(Vector<Player> vector, Player player) {
-        List<Player> playersVector = game.getPlayersList();
-        for (Player p : playersVector) {
-            if (!player.isEnemyOf(p) && !vector.contains(p)) {
-                vector.addElement(p);
-            }
-        }
-    }
-
-    /**
-     * Adds observers to the Vector. Utility function for whoCanSee.
-     */
-    private void addObservers(Vector<Player> vector) {
-        List<Player> playersVector = game.getPlayersList();
-        for (Player p : playersVector) {
-            if (p.isObserver() && !vector.contains(p)) {
-                vector.addElement(p);
-            }
-        }
+    private TWReportFilter reportFilter() {
+        return new TWReportFilter(game, doBlind());
     }
 
     /**
@@ -25760,256 +25609,6 @@ public class TWGameManager extends AbstractGameManager {
     }
 
     /**
-     * Filters an entity vector according to LOS
-     */
-    private List<Entity> filterEntities(Player pViewer, List<Entity> vEntities,
-          Map<UnitTargetPair, LosEffects> losCache) {
-        if (losCache == null) {
-            losCache = new HashMap<>();
-        }
-        Vector<Entity> vCanSee = new Vector<>();
-        Vector<Entity> vMyEntities = new Vector<>();
-        boolean bTeamVision = game.getOptions().booleanOption(OptionsConstants.ADVANCED_TEAM_VISION);
-
-        // If they can see all, return the input list
-        if (pViewer.canIgnoreDoubleBlind()) {
-            return vEntities;
-        }
-
-        List<ECMInfo> allECMInfo = null;
-        if (game.getOptions().booleanOption(OptionsConstants.ADVANCED_TAC_OPS_SENSORS)) {
-            allECMInfo = ComputeECM.computeAllEntitiesECMInfo(game.getEntitiesVector());
-        }
-
-        // If they're an observer, they can see anything seen by any enemy.
-        if (pViewer.isObserver()) {
-            vMyEntities.addAll(vEntities);
-            for (Entity a : vMyEntities) {
-                for (Entity b : vMyEntities) {
-                    if (a.isEnemyOf(b) && Compute.canSee(game, b, a, true, null, allECMInfo)) {
-                        addVisibleEntity(vCanSee, a);
-                        break;
-                    }
-                }
-            }
-            return vCanSee;
-        }
-
-        // If they aren't an observer and can't see all, create the list of
-        // "friendly" units.
-        for (Entity e : vEntities) {
-            if ((e.getOwner() == pViewer) || (bTeamVision && !e.getOwner().isEnemyOf(pViewer))) {
-                vMyEntities.addElement(e);
-            }
-        }
-
-        // Then, break down the list by whether they're friendly,
-        // or whether any friendly unit can see them.
-        for (Entity entity : vEntities) {
-            // If it's their own unit, obviously, they can see it.
-            if (vMyEntities.contains(entity)) {
-                addVisibleEntity(vCanSee, entity);
-                continue;
-            } else if (entity.isHidden()) {
-                // If it's NOT friendly and is hidden, they can't see it, period.
-                // LOS doesn't matter.
-                continue;
-            } else if (entity.isOffBoardObserved(pViewer.getTeam())) {
-                // if it's hostile and has been observed for counter-battery fire, we can "see"
-                // it
-                addVisibleEntity(vCanSee, entity);
-                continue;
-            } else if (ReconCameraRules.playersSeeingThroughCameras(game, entity).contains(pViewer)) {
-                // a Recon Camera on the viewer's side spotted it this turn (TO:AUE p.150)
-                addVisibleEntity(vCanSee, entity);
-                continue;
-            }
-
-            for (Entity spotter : vMyEntities) {
-
-                // If they're off-board, skip it; they can't see anything.
-                if (spotter.isOffBoard()) {
-                    continue;
-                }
-
-                // See if the LosEffects is cached, and if not cache it
-                UnitTargetPair etp = new UnitTargetPair(spotter, entity);
-                LosEffects los = losCache.get(etp);
-                if (los == null) {
-                    los = LosEffects.calculateLOS(game, spotter, entity);
-                    losCache.put(etp, los);
-                }
-                // Otherwise, if they can see the entity in question
-                if (Compute.canSee(game, spotter, entity, true, los, allECMInfo)) {
-                    addVisibleEntity(vCanSee, entity);
-                    break;
-                }
-
-                // If this unit has ECM, players with units affected by the ECM
-                // will need to know about this entity, even if they can't see
-                // it. Otherwise, the client can't properly report things
-                // like to-hits.
-                if ((entity.getECMRange() > 0) && (entity.getPosition() != null) && (spotter.getPosition() != null)) {
-                    int ecmRange = entity.getECMRange();
-                    Coords pos = entity.getPosition();
-                    if (pos.distance(spotter.getPosition()) <= ecmRange) {
-                        addVisibleEntity(vCanSee, entity);
-                    }
-                }
-            }
-        }
-
-        return vCanSee;
-    }
-
-    /**
-     * Recursive method to add an <code>Entity</code> and all of its transported units to the list of units visible to a
-     * particular player. It is important to ensure that if a unit is in the list of visible units then all of its
-     * transported units (and their transported units, and so on) are also considered visible, otherwise it can lead to
-     * issues. This method also ensures that no duplicate Entities are added.
-     *
-     * @param vCanSee A collection of units that can be seen
-     * @param e       An Entity that is seen and needs to be added to the collection of seen entities. All of
-     */
-    private void addVisibleEntity(Vector<Entity> vCanSee, Entity e) {
-        if (!vCanSee.contains(e)) {
-            vCanSee.add(e);
-        }
-        for (Entity transported : e.getLoadedUnits()) {
-            addVisibleEntity(vCanSee, transported);
-        }
-    }
-
-    /**
-     * Filter a {@link Report} <code>Vector</code> for double-blind.
-     *
-     * @param originalReportVector the original <code>Vector<Report></code>
-     * @param p                    the <code>Player</code> who should see stuff only visible to him
-     *
-     * @return the <code>Vector<Report></code> with stuff only Player p can see
-     */
-    private Vector<Report> filterReportVector(Vector<Report> originalReportVector, Player p) {
-        // If no double-blind, no filtering to do
-        if (!doBlind()) {
-            return new Vector<>(originalReportVector);
-        }
-        // But if it is, then filter everything properly.
-        Vector<Report> filteredReportVector = new Vector<>();
-        for (Report r : originalReportVector) {
-            Report filteredReport = filterReport(r, p, false);
-            if (filteredReport != null) {
-                filteredReportVector.addElement(filteredReport);
-            }
-        }
-        return filteredReportVector;
-    }
-
-    /**
-     * Filter a single report so that the correct double-blind obscuration takes place. To mark a message as "this
-     * should be visible to anyone seeing this entity" set r.subject to the entity id to mark a message as "only visible
-     * to the player" set r.player to that player's id and set r.type to Report.PLAYER to mark a message as visible to
-     * all, set r.type to Report.PUBLIC
-     *
-     * @param r         the Report to filter
-     * @param p         the Player that we are going to send the filtered report to
-     * @param omitCheck boolean indicating that this report happened in the past, so we no longer have access to the
-     *                  Player
-     *
-     * @return a new Report, which has possibly been obscured
-     */
-    private Report filterReport(Report r, Player p, boolean omitCheck) {
-        if ((r.subject == Entity.NONE) && (r.type != Report.PLAYER) && (r.type != Report.PUBLIC)) {
-            // Reports that don't have a subject should be public.
-            LOGGER.info("Attempting to filter a Report object that is not public yet but has no subject. messageId: {}",
-                  r.messageId);
-            return r;
-        }
-        if ((r.type == Report.PUBLIC) || ((p == null) && !omitCheck)) {
-            return r;
-        }
-        Entity entity = game.getEntity(r.subject);
-        if (entity == null) {
-            entity = game.getOutOfGameEntity(r.subject);
-        }
-        Player owner = null;
-        if (entity != null) {
-            owner = entity.getOwner();
-            // off board (Artillery) units get treated as public messages
-            if (entity.isOffBoard()) {
-                return r;
-            }
-        }
-
-        if ((r.type != Report.PLAYER) && !omitCheck && ((entity == null) || (owner == null))) {
-            LOGGER.error(
-                  "Attempting to filter a report object that is not public but has a subject ({}) with owner ({}).\n\tmessageId: {}",
-                  entity,
-                  owner,
-                  r.messageId);
-            return r;
-        }
-
-        boolean shouldObscure = omitCheck ||
-              ((entity != null) && !entity.hasSeenEntity(p)) ||
-              ((r.type == Report.PLAYER) && (p.getId() != r.player));
-        // If suppressing double-blind messages, don't send this report at all.
-        if (game.getOptions().booleanOption(OptionsConstants.ADVANCED_SUPPRESS_ALL_DB_MESSAGES) && shouldObscure) {
-            // Mark the original report to indicate it was filtered
-            if (p != null) {
-                r.addObscuredRecipient(p.getName());
-            }
-            return null;
-        }
-        Report copy = new Report(r);
-        // Otherwise, obscure data in the report
-        for (int j = 0; j < copy.dataCount(); j++) {
-            if (shouldObscure) {
-                // This report should be obscured
-                if (r.isValueObscured(j)) {
-                    copy.hideData(j);
-                    // Mark the original report to indicate which players
-                    // received an obscured version of it.
-                    if (p != null) {
-                        r.addObscuredRecipient(p.getName());
-                    }
-                }
-            }
-        }
-
-        if (shouldObscure) {
-            copy.obscureImg();
-        }
-
-        return copy;
-    }
-
-    /**
-     * @return a vector which has as its keys the round number and as its elements vectors that contain all the reports
-     *       for the specified player that round. The reports returned this way are properly filtered for double-blind.
-     */
-    private List<List<Report>> filterPastReports(List<List<Report>> pastReports, Player p) {
-        // Only actually bother with the filtering if double-blind is in effect.
-        if (!doBlind()) {
-            return pastReports;
-        }
-        // Perform filtering
-        List<List<Report>> filteredReports = new ArrayList<>();
-        for (List<Report> roundReports : pastReports) {
-            List<Report> filteredRoundReports = new ArrayList<>();
-            for (Report r : roundReports) {
-                if (r.isObscuredRecipient(p.getName())) {
-                    r = filterReport(r, null, true);
-                }
-                if (r != null) {
-                    filteredRoundReports.add(r);
-                }
-            }
-            filteredReports.add(filteredRoundReports);
-        }
-        return filteredReports;
-    }
-
-    /**
      * Updates entities graphical "visibility indications" which are used in double-blind games.
      *
      * @param losCache It can be expensive to have to recompute LoSEffects again and again, so in some cases where this
@@ -26019,10 +25618,8 @@ public class TWGameManager extends AbstractGameManager {
         if (losCache == null) {
             losCache = new HashMap<>();
         }
-        List<ECMInfo> allECMInfo = null;
-        if (game.getOptions().booleanOption(OptionsConstants.ADVANCED_TAC_OPS_SENSORS)) {
-            allECMInfo = ComputeECM.computeAllEntitiesECMInfo(game.getEntitiesVector());
-        }
+        TWEntityVisibility visibility = entityVisibility();
+        List<ECMInfo> allECMInfo = visibility.sensorECMInfo();
 
         List<Entity> vAllEntities = game.getEntitiesVector();
         for (Entity e : vAllEntities) {
@@ -26032,7 +25629,7 @@ public class TWGameManager extends AbstractGameManager {
             e.setDetectedByEnemy(false);
             e.clearSeenBy();
             e.clearDetectedBy();
-            Vector<Player> vCanSee = whoCanSee(e, false, losCache);
+            Vector<Player> vCanSee = visibility.whoCanSee(e, false, losCache);
             // Who can See this unit?
             for (Player p : vCanSee) {
                 if (e.getOwner().isEnemyOf(p) && !p.isObserver()) {
@@ -26044,7 +25641,7 @@ public class TWGameManager extends AbstractGameManager {
                 e.addBeenSeenBy(p);
             }
             // Who can Detect this unit?
-            Vector<Player> vCanDetect = whoCanDetect(e, allECMInfo, losCache);
+            Vector<Player> vCanDetect = visibility.whoCanDetect(e, allECMInfo, losCache);
             for (Player p : vCanDetect) {
                 if (e.getOwner().isEnemyOf(p) && !p.isObserver()) {
                     e.setDetectedByEnemy(true);
@@ -26915,196 +26512,6 @@ public class TWGameManager extends AbstractGameManager {
     }
 
     /**
-     * receive and process an entity mode change packet
-     *
-     * @param packet    the packet to be processed
-     * @param connectionId the id for connection that received the packet.
-     */
-    private void receiveEntityModeChange(Packet packet, int connectionId) throws InvalidPacketDataException {
-        int entityId = packet.getIntValue(0);
-        int equipId = packet.getIntValue(1);
-        int mode = packet.getIntValue(2);
-        Entity entity = game.getEntity(entityId);
-
-        if (entity == null || entity.getOwner() != game.getPlayer(connectionId)) {
-            return;
-        }
-
-        Mounted<?> mounted = entity.getEquipment(equipId);
-
-        if (mounted == null) {
-            return;
-        }
-
-        EquipmentType equipmentType = mounted.getType();
-        if (equipmentType == null) {
-            EQUIP_OFF_LOGGER.debug("[EquipOff] {}: ignored mode change for equipment {} - its type cannot be resolved",
-                  entity.getShortName(), equipId);
-            return;
-        }
-
-        if (ServerHelper.isEcmDeactivationBlockedByStealth(entity, mounted, mode)) {
-            String message = entity.getShortName() + ": " + mounted.getName()
-                  + " cannot be deactivated while the stealth armor system is engaged or engaging";
-            EQUIP_OFF_LOGGER.debug("[EquipOff] {}: rejected mode change - stealth armor is on or switching on",
-                  entity.getShortName());
-            sendServerChat(connectionId, message);
-            return;
-        }
-
-        if (ServerHelper.isStealthActivationBlockedByEcmShutdown(entity, mounted, mode)) {
-            String message = entity.getShortName() + ": " + mounted.getName()
-                  + " cannot be engaged while the ECM suite is deactivated or deactivating";
-            EQUIP_OFF_LOGGER.debug("[EquipOff] {}: rejected mode change - no ECM suite will be operating next round",
-                  entity.getShortName());
-            sendServerChat(connectionId, message);
-            return;
-        }
-
-        if (ServerHelper.isSecondEcmSuiteActivation(entity, mounted, mode)) {
-            String message = entity.getShortName() + ": " + mounted.getName()
-                  + " cannot be used while another ECM suite is in use - a unit may use only one at a time"
-                  + " (TM p.213)";
-            EQUIP_OFF_LOGGER.debug("[EquipOff] {}: rejected mode change - another ECM suite is already in use",
-                  entity.getShortName());
-            sendServerChat(connectionId, message);
-            return;
-        }
-
-        try {
-            if ((equipmentType instanceof MiscType miscType) && miscType.isBoobyTrap() && mode != 0
-                  && entity.hasBoobyTrap()) {
-                sendServerChat("There is no turning back now...");
-                entity.setBoobyTrapInitiated(true);
-                mounted.setMode(mode);
-                mounted.setModeSwitchable(false);
-                entityUpdate(entity.getId());
-            }
-
-            // Check for BA dumping body mounted missile launchers
-            if ((entity instanceof BattleArmor) &&
-                  (!mounted.isMissing()) &&
-                  mounted.isBodyMounted() &&
-                  (equipmentType instanceof WeaponType weaponType) &&
-                  weaponType.hasFlag(WeaponType.F_MISSILE) &&
-                  (mounted.getLinked() != null) &&
-                  (mounted.getLinked().getUsableShotsLeft() > 0) &&
-                  (mode <= 0)) {
-                mounted.setPendingDump(mode == -1);
-                // a mode change for ammo means dumping or hot loading
-            } else if ((equipmentType instanceof AmmoType) &&
-                  !equipmentType.hasInstantModeSwitch() &&
-                  (mode < 0 || mode == 0 && mounted.isPendingDump())) {
-                mounted.setPendingDump(mode == -1);
-            } else if ((equipmentType instanceof WeaponType) && mounted.isDWPMounted() && (mode <= 0)) {
-                mounted.setPendingDump(mode == -1);
-            } else {
-                if (mounted.setMode(mode)) {
-                    EQUIP_OFF_LOGGER.debug("[EquipOff] {}: {} mode change to index {} received - "
-                                + "current mode now '{}', pending mode '{}'",
-                          entity.getShortName(), mounted.getName(), mode, mounted.curMode().getName(),
-                          mounted.pendingMode().getName());
-                } else {
-                    String message = entity.getShortName() +
-                          ": " +
-                          mounted.getName() +
-                          ": " +
-                          entity.getLocationName(mounted.getLocation()) +
-                          " trying to compensate";
-                    LOGGER.error(message);
-                    sendServerChat(message);
-                    entity.setGameOptions();
-
-                    if (!mounted.setMode(mode)) {
-                        message = entity.getShortName() +
-                              ": " +
-                              mounted.getName() +
-                              ": " +
-                              entity.getLocationName(mounted.getLocation()) +
-                              " unable to compensate";
-                        LOGGER.error(message);
-                        sendServerChat(message);
-                    }
-                }
-            }
-
-        } catch (Exception exception) {
-            LOGGER.error("", exception);
-        }
-    }
-
-    /**
-     * receive and process an entity charge change packet
-     *
-     * @param packet    the packet to be processed
-     * @param connectionId the id for connection that received the packet.
-     */
-    private void receiveEntityChargeChange(Packet packet, int connectionId) throws InvalidPacketDataException {
-        int entityId = packet.getIntValue(0);
-        int equipId = packet.getIntValue(1);
-        int chargeInt = packet.getIntValue(2);
-        Entity entity = game.getEntity(entityId);
-
-        if (entity == null || entity.getOwner() != game.getPlayer(connectionId)) {
-            return;
-        }
-
-        Mounted<?> mounted = entity.getEquipment(equipId);
-
-        if (mounted == null) {
-            return;
-        }
-
-        EquipmentType equipmentType = mounted.getType();
-        if (equipmentType == null) {
-            EQUIP_OFF_LOGGER.debug("[EquipOff] {}: ignored charge change for equipment {} - its type cannot be "
-                        + "resolved",
-                  entity.getShortName(), equipId);
-            return;
-        }
-
-        if (!equipmentType.hasFlag(WeaponType.F_BOMBAST_LASER)) {
-            return;
-        }
-
-        if (chargeInt == 1) {
-            mounted.setChargeState(ChargeLevel.CHARGING);
-        } else if (chargeInt == 0) {
-            mounted.setChargeState(ChargeLevel.CHARGE_NONE);
-        }
-    }
-
-    /**
-     * Receive and process an Entity Sensor Change Packet
-     *
-     * @param c         the packet to be processed
-     * @param connectionId the id for connection that received the packet.
-     */
-    private void receiveEntitySensorChange(Packet c, int connectionId) throws InvalidPacketDataException {
-        int entityId = c.getIntValue(0);
-        int sensorId = c.getIntValue(1);
-        Entity e = game.getEntity(entityId);
-        if (e != null) {
-            e.setNextSensor(e.getSensors().elementAt(sensorId));
-        }
-    }
-
-    /**
-     * Receive and process an Entity Heat Sinks Change Packet
-     *
-     * @param packet    the packet to be processed
-     * @param connectionId the id for connection that received the packet.
-     */
-    private void receiveEntitySinksChange(Packet packet, int connectionId) throws InvalidPacketDataException {
-        int entityId = packet.getIntValue(0);
-        int numSinks = packet.getIntValue(1);
-        Entity entity = game.getEntity(entityId);
-        if ((entity instanceof ActiveHeatSinkController heatSinkController) && (connectionId == entity.getOwnerId())) {
-            heatSinkController.setActiveSinksNextRound(numSinks);
-        }
-    }
-
-    /**
      * @param c         the packet to be processed
      * @param connectionId the id for connection that received the packet.
      */
@@ -27134,97 +26541,6 @@ public class TWGameManager extends AbstractGameManager {
     private void receiveDeployBridge(Packet packet, int connectionId) throws InvalidPacketDataException {
         new AvlbDeployPhaseHandler(this).receiveDeployDeclaration(packet.getIntValue(0), packet.getIntValue(1),
               connectionId);
-    }
-
-    /**
-     * receive and process an entity nova network mode change packet
-     *
-     * @param packet    the packet to be processed
-     * @param connectionId the id for connection that received the packet.
-     */
-    private void receiveEntityNovaNetworkModeChange(Packet packet, int connectionId) throws InvalidPacketDataException {
-        try {
-            int entityId = packet.getIntValue(0);
-            String networkID = packet.getStringValue(1);
-            Entity entity = game.getEntity(entityId);
-
-            if (entity == null || entity.getOwner() != game.getPlayer(connectionId)) {
-                return;
-            }
-            // FIXME: Greg: This can result in setting the network to link to hostile units. However, it should be
-            //  caught by both the isMemberOfNetwork test from the c3 module as well as by the clients possible input.
-            entity.setNewRoundNovaNetworkString(networkID);
-            // Trigger entity update to refresh BV display in lobby
-            entityUpdate(entityId);
-        } catch (Exception ex) {
-            LOGGER.error("", ex);
-        }
-    }
-
-    /**
-     * Turns one unit's automatic ejection on or off at its owner's request.
-     * <p>
-     * The server decides on its own copy of the unit whether a crew is thrown clear, so a change made only on the
-     * client would be ignored when the moment came. Only the owner may make it, and only BattleMeks and aerospace
-     * units carry the setting at all.
-     *
-     * @param packet    the packet holding the unit id and the new setting
-     * @param connectionId the connection the packet arrived on
-     */
-    private void receiveEntityEjectionSettingChange(Packet packet, int connectionId) {
-        try {
-            int entityId = packet.getIntValue(0);
-            boolean shouldEject = (Boolean) packet.getObject(1);
-            Entity entity = game.getEntity(entityId);
-
-            if ((entity == null) || (entity.getOwner() != game.getPlayer(connectionId))) {
-                LOGGER.warn("Dropping an ejection setting change for unit id {}: the sender does not own it",
-                      entityId);
-                return;
-            }
-
-            if (!AutomaticEjectionRules.setAutomaticEjection(entity, shouldEject)) {
-                LOGGER.warn("Dropping an ejection setting change for {}: it has no ejection system",
-                      entity.getDisplayName());
-                return;
-            }
-
-            // INFO, not DEBUG: this changes whether a crew lives or dies, and a playtest has to be able to
-            // confirm the setting reached the server without attaching a debugger.
-            LOGGER.info("[EnvironmentalSealing] {}: automatic ejection set to {} by its owner",
-                  entity.getDisplayName(), shouldEject);
-            entityUpdate(entityId);
-        } catch (Exception exception) {
-            LOGGER.error("Error processing an automatic ejection setting change", exception);
-        }
-    }
-
-    /**
-     * Receive and process a Variable Range Targeting mode change packet (BMM pg. 86). Sets the pending mode on the
-     * entity, which will be applied at the start of the next round.
-     *
-     * @param packet    the packet to be processed
-     * @param connectionId the id for connection that received the packet
-     */
-    private void receiveEntityVariableRangeModeChange(Packet packet, int connectionId) {
-        try {
-            int entityId = packet.getIntValue(0);
-            VariableRangeTargetingMode mode = (VariableRangeTargetingMode) packet.getObject(1);
-            Entity entity = game.getEntity(entityId);
-
-            if (entity == null || entity.getOwner() != game.getPlayer(connectionId)) {
-                return;
-            }
-
-            if (!entity.hasVariableRangeTargeting()) {
-                return;
-            }
-
-            entity.setPendingVariableRangeTargetingMode(mode);
-            entityUpdate(entityId);
-        } catch (Exception ex) {
-            LOGGER.error("Error processing Variable Range Targeting mode change", ex);
-        }
     }
 
     /**
@@ -27293,160 +26609,6 @@ public class TWGameManager extends AbstractGameManager {
             LOGGER.debug("Abandon announce rejected: entity is not a Mek, Tank, or Escape Pod");
         } catch (Exception ex) {
             LOGGER.error("Error processing unit abandonment announcement", ex);
-        }
-    }
-
-    /**
-     * receive and process an entity mounted facing change packet
-     *
-     * @param c         the packet to be processed
-     * @param connectionId the id for connection that received the packet.
-     */
-    private void receiveEntityMountedFacingChange(Packet c, int connectionId) throws InvalidPacketDataException {
-        int entityId = c.getIntValue(0);
-        int equipId = c.getIntValue(1);
-        int facing = c.getIntValue(2);
-        Entity e = game.getEntity(entityId);
-        if (e == null || e.getOwner() != game.getPlayer(connectionId)) {
-            return;
-        }
-        Mounted<?> m = e.getEquipment(equipId);
-
-        if (m == null) {
-            return;
-        }
-        // A Directional Torso Mount (BMM p.83) stores its facing separately and validates legal facings by mount type.
-        if (m.hasDirectionalTorsoMount() && (e instanceof Mek directionalMek)) {
-            DirectionalTorsoMountRules.applyMountFacing(directionalMek, equipId, facing);
-        } else {
-            m.setFacing(facing);
-        }
-        // Tell the clients. Without this the facing changed only on the server and on the client that sent it,
-        // so nobody else saw the turret move and the sender's own board kept the old facing until some other
-        // update happened to redraw the unit.
-        entityUpdate(entityId);
-    }
-
-    /**
-     * receive and process an entity called shot change packet
-     *
-     * @param packet    the packet to be processed
-     * @param connectionId the id for connection that received the packet.
-     */
-    private void receiveEntityCalledShotChange(Packet packet, int connectionId) throws InvalidPacketDataException {
-        int entityId = packet.getIntValue(0);
-        int equipId = packet.getIntValue(1);
-        int calledShot = packet.getIntValue(2);
-        Entity entity = game.getEntity(entityId);
-        if ((entity == null) || (entity.getOwner() != game.getPlayer(connectionId))) {
-            return;
-        }
-        Mounted<?> mounted = entity.getEquipment(equipId);
-
-        if (mounted == null) {
-            return;
-        }
-        mounted.getCalledShot().setCall(calledShot);
-    }
-
-    /**
-     * receive and process an entity system mode change packet
-     *
-     * @param c         the packet to be processed
-     * @param connectionId the id for connection that received the packet.
-     */
-    private void receiveEntitySystemModeChange(Packet c, int connectionId) throws InvalidPacketDataException {
-        int entityId = c.getIntValue(0);
-        int equipId = c.getIntValue(1);
-        int mode = c.getIntValue(2);
-        Entity e = game.getEntity(entityId);
-        if (e == null || e.getOwner() != game.getPlayer(connectionId)) {
-            return;
-        }
-        if ((e instanceof Mek) && (equipId == Mek.SYSTEM_COCKPIT)) {
-            ((Mek) e).setCockpitStatus(mode);
-        }
-    }
-
-    /**
-     * Receive a packet that contains an Entity ammo change
-     *
-     * @param packet    the packet to be processed
-     * @param connectionId the id for connection that received the packet.
-     */
-    private void receiveEntityAmmoChange(Packet packet, int connectionId) throws InvalidPacketDataException {
-        int entityId = packet.getIntValue(0);
-        int weaponId = packet.getIntValue(1);
-        int ammoId = packet.getIntValue(2);
-        int ammoCarrierId = packet.getIntValue(3);
-        int reason = packet.getIntValue(4);
-        Entity shooter = game.getEntity(entityId);
-
-        // Did we receive a request for a valid Entity?
-        if (shooter == null) {
-            LOGGER.error("Could not find entity# {}", entityId);
-            return;
-        }
-        Player player = game.getPlayer(connectionId);
-        if ((player != null) && (shooter.getOwner() != player)) {
-            LOGGER.error("Player {} does not own the entity {}", player.getName(), shooter.getDisplayName());
-            return;
-        }
-
-        // The ammo may be carried by a directly connected trailer rather than by the firing unit itself. Resolve
-        // the bin against its own carrier, but never trust the client about which unit that is allowed to be.
-        Entity ammoCarrier = (ammoCarrierId == entityId) ? shooter : game.getEntity(ammoCarrierId);
-        if (ammoCarrier == null) {
-            LOGGER.error("Could not find ammo carrier# {}", ammoCarrierId);
-            return;
-        }
-        if (!TrainAmmoSharing.canShareAmmoWith(shooter, ammoCarrier)) {
-            LOGGER.error("Entity {} may not draw ammo from {}",
-                  shooter.getDisplayName(),
-                  ammoCarrier.getDisplayName());
-            return;
-        }
-
-        // Make sure that the entity has the given equipment. Both indices come from the client, so resolve them
-        // through the type-checked accessors rather than casting whatever equipment sits at that index.
-        WeaponMounted weaponMounted = shooter.getWeapon(weaponId);
-        AmmoMounted selectedAmmo = ammoCarrier.getAmmo(ammoId);
-        AmmoMounted oldAmmo = (weaponMounted == null) ? null : weaponMounted.getLinkedAmmo();
-        if (selectedAmmo == null) {
-            LOGGER.error("Entity {} does not have ammo #{}", ammoCarrier.getDisplayName(), ammoId);
-            return;
-        }
-        if (weaponMounted == null) {
-            LOGGER.error("Entity {} does not have weapon #{}", shooter.getDisplayName(), weaponId);
-            return;
-        }
-        if (weaponMounted.getType().getAmmoType() == AmmoType.AmmoTypeEnum.NA) {
-            LOGGER.error("Item #{} of entity {} is a {} and does not use ammo.",
-                  weaponId,
-                  shooter.getDisplayName(),
-                  weaponMounted.getName());
-            return;
-        }
-        if (weaponMounted.getType().hasFlag(WeaponType.F_ONE_SHOT) && !weaponMounted.getType()
-              .hasFlag(WeaponType.F_DOUBLE_ONE_SHOT)) {
-            LOGGER.error("Item #{} of entity {} is a {} and cannot use external ammo.",
-                  weaponId,
-                  shooter.getDisplayName(),
-                  weaponMounted.getName());
-            return;
-        }
-
-        // Load the weapon.
-        shooter.loadWeapon(weaponMounted, selectedAmmo);
-
-        // Report the change, if reason is provided and it's not already being used.
-        if (reason != 0 && oldAmmo != selectedAmmo) {
-            Report ammoChangeReport = new Report(1500);
-            ammoChangeReport.subject = entityId;
-            ammoChangeReport.addDesc(shooter);
-            ammoChangeReport.add(selectedAmmo.getShortName());
-            ammoChangeReport.add(ReportMessages.getString(String.valueOf(reason)));
-            addReport(ammoChangeReport);
         }
     }
 
@@ -27721,7 +26883,7 @@ public class TWGameManager extends AbstractGameManager {
         // report. This will
         // handle that issue.
         return new Packet(PacketCommand.SENDING_REPORTS,
-              (p == null) || !doBlind() ? mainPhaseReport : filterReportVector(mainPhaseReport, p));
+              (p == null) || !doBlind() ? mainPhaseReport : reportFilter().filterCurrentReports(mainPhaseReport, p));
     }
 
     /**
@@ -27763,7 +26925,7 @@ public class TWGameManager extends AbstractGameManager {
             return;
         }
         for (Player player : game.getPlayersList()) {
-            Vector<Report> filteredReports = filterReportVector(reports, player);
+            Vector<Report> filteredReports = reportFilter().filterCurrentReports(reports, player);
             if (!filteredReports.isEmpty()) {
                 send(player.getId(), createSpecialReportPacket(filteredReports));
             }
@@ -27777,14 +26939,14 @@ public class TWGameManager extends AbstractGameManager {
     private Packet createTacticalGeniusReportPacket(Player player) {
         return new Packet(PacketCommand.SENDING_REPORTS_TACTICAL_GENIUS,
               (player == null) || !doBlind() ? mainPhaseReport.clone() :
-                    filterReportVector(mainPhaseReport, player));
+                    reportFilter().filterCurrentReports(mainPhaseReport, player));
     }
 
     /**
      * Creates a packet containing all the round reports
      */
     Packet createAllReportsPacket(Player p) {
-        return new Packet(PacketCommand.SENDING_REPORTS_ALL, filterPastReports(getGame().getAllReports(), p));
+        return new Packet(PacketCommand.SENDING_REPORTS_ALL, reportFilter().filterPastReports(getGame().getAllReports(), p));
     }
 
     /**
@@ -27830,7 +26992,7 @@ public class TWGameManager extends AbstractGameManager {
      */
     Packet createFilteredFullEntitiesPacket(Player p, Map<UnitTargetPair, LosEffects> losCache) {
         return new Packet(PacketCommand.SENDING_ENTITIES,
-              filterEntities(p, getGame().getEntitiesVector(), losCache),
+              entityVisibility().filterEntities(p, getGame().getEntitiesVector(), losCache),
               getGame().getOutOfGameEntitiesVector(),
               getGame().getForces());
     }
@@ -28121,7 +27283,7 @@ public class TWGameManager extends AbstractGameManager {
         if (mailer != null) {
             for (var player : mailer.getEmailablePlayers(game)) {
                 try {
-                    var reports = filterReportVector(mainPhaseReport, player);
+                    var reports = reportFilter().filterCurrentReports(mainPhaseReport, player);
                     var message = mailer.newReportMessage(game, reports, player);
                     mailer.send(message);
                 } catch (Exception ex) {
