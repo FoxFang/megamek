@@ -47,8 +47,6 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import jakarta.annotation.Nullable;
-import megamek.client.bot.AIType;
-import megamek.client.bot.princess.BehaviorSettings;
 import megamek.client.ui.Messages;
 import megamek.client.ui.clientGUI.tooltip.UnitToolTip;
 import megamek.common.*;
@@ -86,7 +84,6 @@ import megamek.common.event.GameToastEvent;
 import megamek.common.exceptions.LocationFullException;
 import megamek.common.force.Force;
 import megamek.common.force.Forces;
-import megamek.common.game.BotHonorReport;
 import megamek.common.game.Game;
 import megamek.common.game.GameDatasetLogger;
 import megamek.common.game.GameTurn;
@@ -277,7 +274,7 @@ public class TWGameManager extends AbstractGameManager {
 
     private final TWPhaseEndManager phaseEndManager = new TWPhaseEndManager(this);
     private final TWPhasePreparationManager phasePreparationManager = new TWPhasePreparationManager(this);
-    private LobbyBoardHandler lobbyBoardHandler;
+    LobbyBoardHandler lobbyBoardHandler;
     private HexEditHandler hexEditHandler;
     private BuildingEditHandler buildingEditHandler;
     private final InfantryActionTracker infantryActionTracker = new InfantryActionTracker();
@@ -426,7 +423,7 @@ public class TWGameManager extends AbstractGameManager {
      *       initializer) keeps the handler available on mock instances of this class, whose field initializers never
      *       run; several existing tests call the real {@link #setGame(IGame)} on such mocks.
      */
-    private LobbyBoardHandler lobbyBoardHandler() {
+    LobbyBoardHandler lobbyBoardHandler() {
         if (lobbyBoardHandler == null) {
             lobbyBoardHandler = new LobbyBoardHandler(this);
         }
@@ -1012,89 +1009,7 @@ public class TWGameManager extends AbstractGameManager {
      */
     @Override
     public void sendCurrentInfo(int connectionId) {
-        send(connectionId, packetHelper.createGameSettingsPacket());
-        send(connectionId, packetHelper.createPlanetaryConditionsPacket());
-
-        Player player = getGame().getPlayer(connectionId);
-        if (player != null) {
-            send(connectionId, new Packet(PacketCommand.SENDING_MINEFIELDS, player.getMinefields()));
-
-            if (getGame().getPhase().isLounge()) {
-                send(connectionId, createMapSettingsPacket());
-                send(createMapSizesPacket());
-                // Send Entities *after* the Lounge Phase Change
-                send(connectionId, packetHelper.createPhaseChangePacket());
-                // The lounge-built board (if any) must arrive after the phase change, so the joining client
-                // already knows it is in the lounge when the board event fires (keeps the minimap closed)
-                lobbyBoardHandler().sendBoardToNewConnection(connectionId);
-                if (doBlind()) {
-                    send(connectionId, createFilteredFullEntitiesPacket(player, null));
-                } else {
-                    send(connectionId, createFullEntitiesPacket());
-                }
-            } else {
-                send(connectionId, packetHelper.createCurrentRoundNumberPacket());
-                send(connectionId, packetHelper.createBoardsPacket());
-                send(connectionId, createAllReportsPacket(player));
-
-                // Send entities *before* other phase changes.
-                if (doBlind()) {
-                    send(connectionId, createFilteredFullEntitiesPacket(player, null));
-                } else {
-                    send(connectionId, createFullEntitiesPacket());
-                }
-
-                setPlayerDone(player, getGame().getEntitiesOwnedBy(player) <= 0);
-                send(connectionId, packetHelper.createPhaseChangePacket());
-            }
-
-            // LOUNGE triggers a Game.reset() on the client, which wipes out
-            // the PlanetaryCondition, so resend
-            if (game.getPhase().isLounge()) {
-                send(connectionId, packetHelper.createPlanetaryConditionsPacket());
-            }
-
-            if (game.getPhase().isFiring() ||
-                  game.getPhase().isTargeting() ||
-                  game.getPhase().isOffboard() ||
-                  game.getPhase().isPhysical()) {
-                // can't go above, need board to have been sent
-                send(connectionId, packetHelper.createAttackPacket(getGame().getActionsVector(), false));
-                send(connectionId, packetHelper.createAttackPacket(getGame().getChargesVector(), true));
-                send(connectionId, packetHelper.createAttackPacket(getGame().getRamsVector(), true));
-                send(connectionId, packetHelper.createAttackPacket(getGame().getTeleMissileAttacksVector(), true));
-            }
-
-            // a player joining a scenario mid-way through a pre-game player-turn phase has no turn in an
-            // order built before they connected; give them one now, and tell everyone the order changed.
-            // The broadcast reaches the joiner too, so the per-connection copy below is skipped for them
-            boolean turnOrderAlreadySent = false;
-            if (new LateJoinTurnHandler(this).giveTurnIfPhaseHasPassedThemBy(player)) {
-                send(packetHelper.createTurnListPacket());
-                turnOrderAlreadySent = true;
-            }
-
-            if (getGame().getPhase().usesTurns() && getGame().hasMoreTurns()) {
-                if (!turnOrderAlreadySent) {
-                    send(connectionId, packetHelper.createTurnListPacket());
-                }
-                send(connectionId, packetHelper.createTurnIndexPacket(connectionId));
-            } else if (!getGame().getPhase().isLounge() && !getGame().getPhase().isStartingScenario()) {
-                endCurrentPhase();
-            }
-
-            send(connectionId, createArtilleryPacket(player));
-            send(connectionId, createFlarePacket());
-            for (int boardId : game.getBoardIds()) {
-                send(connectionId, createSpecialHexDisplayPacket(connectionId, boardId));
-            }
-            // Copy to a plain HashMap: getBotTypes() returns a Collections.unmodifiableMap view, and
-            // SanityInputFilter rejects Collections$UnmodifiableMap on the receiving side - the packet
-            // would kill every connecting client, which is exactly a bot taking over a loaded seat.
-            send(connectionId, new Packet(PacketCommand.PRINCESS_SETTINGS, getGame().getBotSettings(),
-                  new HashMap<>(getGame().getBotTypes())));
-            new ScanNotePrivacyHandler(this).sendGroundObjectsTo(connectionId);
-        }
+        new TWCurrentInfoSender(this).sendCurrentInfo(connectionId);
     }
 
     /**
@@ -1123,32 +1038,10 @@ public class TWGameManager extends AbstractGameManager {
         try {
             switch (packet.command()) {
                 case PRINCESS_SETTINGS:
-                    if (player != null) {
-                        if (game.getBotSettings() == null) {
-                            game.setBotSettings(new HashMap<>());
-                        }
-
-                        game.getBotSettings().put(player.getName(), (BehaviorSettings) packet.getObject(0));
-                        // The bot also reports which AI it is, so a savegame can restore the same kind of
-                        // bot to this seat instead of guessing.
-                        if (packet.getObject(1) instanceof AIType aiType) {
-                            game.recordBotType(player.getName(), aiType);
-                            // Tell every client too, not only those that connect later: only CASPAR bots take unit
-                            // orders, so a player who joined before this bot needs its type to be offered them.
-                            // Copied to a plain HashMap for the same reason as on connect.
-                            send(new Packet(PacketCommand.PRINCESS_SETTINGS, getGame().getBotSettings(),
-                                  new HashMap<>(getGame().getBotTypes())));
-                        }
-                    }
+                    new TWBotPacketHandler(this).receiveSettings(player, packet);
                     break;
                 case PRINCESS_DISHONORED:
-                    // Only bots report dishonor, and only an honor report is worth relaying; anything else is a
-                    // client sending a packet it has no business sending, so drop it rather than pass it on.
-                    if ((player != null) && player.isBot() && (packet.getObject(0) instanceof BotHonorReport)) {
-                        // Relay this bot's honor report to all clients, tagged with the bot's player ID, so clients
-                        // can tag its withdrawing units and warn a human before an action that would dishonor them.
-                        send(new Packet(PacketCommand.PRINCESS_DISHONORED, player.getId(), packet.getObject(0)));
-                    }
+                    new TWBotPacketHandler(this).receiveHonorReport(player, packet);
                     break;
                 case REROLL_INITIATIVE:
                     receiveInitiativeRerollRequest(packet, connectionId);
@@ -1654,7 +1547,7 @@ public class TWGameManager extends AbstractGameManager {
         }
     }
 
-    private void setPlayerDone(Player player, boolean normalDone) {
+    void setPlayerDone(Player player, boolean normalDone) {
         if (getGame().getPhase().isReport() &&
               getGame().getOptions().booleanOption(OptionsConstants.BASE_GM_CONTROLS_DONE_REPORT_PHASE) &&
               getGame().getPlayersList().stream().anyMatch(Player::isGameMaster)) {
@@ -27890,7 +27783,7 @@ public class TWGameManager extends AbstractGameManager {
     /**
      * Creates a packet containing all the round reports
      */
-    private Packet createAllReportsPacket(Player p) {
+    Packet createAllReportsPacket(Player p) {
         return new Packet(PacketCommand.SENDING_REPORTS_ALL, filterPastReports(getGame().getAllReports(), p));
     }
 
@@ -28114,7 +28007,7 @@ public class TWGameManager extends AbstractGameManager {
               e.getWhoCanDetect()));
     }
 
-    private Packet createSpecialHexDisplayPacket(int toPlayer, int boardId) {
+    Packet createSpecialHexDisplayPacket(int toPlayer, int boardId) {
         Map<Coords, Collection<SpecialHexDisplay>> filteredSHDs = new HashMap<>();
         List<SpecialHexDisplay> filteredSHDsForLocation;
         Player receiver = game.getPlayer(toPlayer);

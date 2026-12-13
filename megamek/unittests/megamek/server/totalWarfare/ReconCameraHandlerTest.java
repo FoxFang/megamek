@@ -70,6 +70,7 @@ import megamek.utils.BoardLoader;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 
 /**
@@ -387,6 +388,29 @@ class ReconCameraHandlerTest {
 
         assertTrue(unitsSentTo(teammate).contains(target), "the unit list sent to the teammate includes the target");
         assertFalse(unitsSentTo(enemy).isEmpty(), "the enemy still gets its own units");
+    }
+
+    @Test
+    void reconnectSendsOnlyVisibleEntitiesBeforeTheRunningPhase() {
+        game.getOptions().getOption(OptionsConstants.ADVANCED_DOUBLE_BLIND).setValue(true);
+        game.getOptions().getOption(OptionsConstants.ADVANCED_TEAM_VISION).setValue(false);
+        Player teammate = new Player(TEAMMATE_CONNECTION, "Teammate");
+        teammate.setTeam(1);
+        game.addPlayer(TEAMMATE_CONNECTION, teammate);
+        game.setPhase(GamePhase.MOVEMENT);
+        Mockito.doNothing().when(gameManager).endCurrentPhase();
+
+        gameManager.sendCurrentInfo(TEAMMATE_CONNECTION);
+
+        ArgumentCaptor<Packet> sent = ArgumentCaptor.forClass(Packet.class);
+        Mockito.verify(gameManager, Mockito.atLeastOnce()).send(Mockito.eq(TEAMMATE_CONNECTION), sent.capture());
+        List<Packet> packets = sent.getAllValues();
+        List<PacketCommand> commands = packets.stream().map(Packet::command).toList();
+        Packet entities = packets.stream()
+              .filter(packet -> packet.command() == PacketCommand.SENDING_ENTITIES)
+              .findFirst().orElseThrow();
+        assertFalse(((List<?>) entities.getObject(0)).contains(target));
+        assertTrue(commands.indexOf(PacketCommand.SENDING_ENTITIES) < commands.indexOf(PacketCommand.PHASE_CHANGE));
     }
 
     @SuppressWarnings("unchecked")
