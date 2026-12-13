@@ -46,6 +46,20 @@ import megamek.server.ServerHelper;
 
 record TWPhaseEndManager(TWGameManager gameManager) {
 
+    private void finishReportedPhase(GamePhase reportPhase, GamePhase nextPhase) {
+        boolean hasReportContent = gameManager.getMainPhaseReport().size() > 1;
+        if (!hasReportContent) {
+            gameManager.addReport(new Report(1205, Report.PUBLIC));
+        }
+        gameManager.getGame().addReports(gameManager.getMainPhaseReport());
+        if (hasReportContent) {
+            gameManager.changePhase(reportPhase);
+        } else {
+            gameManager.sendReport();
+            gameManager.changePhase(nextPhase);
+        }
+    }
+
     /** Feature logger for the objectives diagnostics; enabled via the log4j2.xml VictoryHex block. */
     private static final MMLogger VICTORY_HEX_LOGGER = MMLogger.create("megamek.feature.VictoryHex");
     private static final MMLogger LOGGER = MMLogger.create(TWPhaseEndManager.class);
@@ -162,17 +176,7 @@ record TWPhaseEndManager(TWGameManager gameManager) {
                 gameManager.cleanupDestroyedNarcPods();
                 gameManager.checkForFlawedCooling();
                 gameManager.resolveCallSupport();
-                // check phase report
-                if (gameManager.getMainPhaseReport().size() > 1) {
-                    gameManager.getGame().addReports(gameManager.getMainPhaseReport());
-                    gameManager.changePhase(GamePhase.MOVEMENT_REPORT);
-                } else {
-                    // just the header, so we'll add the <nothing> label
-                    gameManager.addReport(new Report(1205, Report.PUBLIC));
-                    gameManager.getGame().addReports(gameManager.getMainPhaseReport());
-                    gameManager.sendReport();
-                    gameManager.changePhase(GamePhase.OFFBOARD);
-                }
+                finishReportedPhase(GamePhase.MOVEMENT_REPORT, GamePhase.OFFBOARD);
                 break;
             case MOVEMENT_REPORT:
                 gameManager.changePhase(GamePhase.OFFBOARD);
@@ -246,17 +250,7 @@ record TWPhaseEndManager(TWGameManager gameManager) {
                 gameManager.cleanupDestroyedNarcPods();
                 gameManager.checkForFlawedCooling();
                 gameManager.checkForChainWhipGrappleChecks();
-                // check phase report
-                if (gameManager.getMainPhaseReport().size() > 1) {
-                    gameManager.getGame().addReports(gameManager.getMainPhaseReport());
-                    gameManager.changePhase(GamePhase.PHYSICAL_REPORT);
-                } else {
-                    // just the header, so we'll add the <nothing> label
-                    gameManager.addReport(new Report(1205, Report.PUBLIC));
-                    gameManager.getGame().addReports(gameManager.getMainPhaseReport());
-                    gameManager.sendReport();
-                    gameManager.changePhase(GamePhase.PREEND_DECLARATIONS);
-                }
+                finishReportedPhase(GamePhase.PHYSICAL_REPORT, GamePhase.PREEND_DECLARATIONS);
                 gameManager.sendGroundObjectUpdate();
                 break;
             case PHYSICAL_REPORT:
@@ -315,17 +309,7 @@ record TWPhaseEndManager(TWGameManager gameManager) {
                 gameManager.sendSpecialHexDisplayPackets();
                 gameManager.sendTagInfoUpdates();
 
-                // check reports
-                if (gameManager.getMainPhaseReport().size() > 1) {
-                    gameManager.getGame().addReports(gameManager.getMainPhaseReport());
-                    gameManager.changePhase(GamePhase.OFFBOARD_REPORT);
-                } else {
-                    // just the header, so we'll add the <nothing> label
-                    gameManager.addReport(new Report(1205, Report.PUBLIC));
-                    gameManager.getGame().addReports(gameManager.getMainPhaseReport());
-                    gameManager.sendReport();
-                    gameManager.changePhase(GamePhase.PRE_FIRING);
-                }
+                finishReportedPhase(GamePhase.OFFBOARD_REPORT, GamePhase.PRE_FIRING);
                 sendFlares();
                 break;
             case OFFBOARD_REPORT:
