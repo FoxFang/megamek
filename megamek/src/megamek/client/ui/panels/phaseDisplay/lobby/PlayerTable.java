@@ -130,7 +130,7 @@ class PlayerTable extends JTable {
             String msgNoInitiativeModifier = Messages.getString("ChatLounge.NoInitiativeModifier");
             result.append(msgNoInitiativeModifier);
         }
-        if (Game.rulesManager.getRulesGame()
+        if (Game.rulesFor(lobby.game()).getRulesGame()
                              .allowMinefields(lobby.game()
                                                    .getOptions()
                                                    .booleanOption(OptionsConstants.ADVANCED_MINEFIELDS))) {
@@ -274,7 +274,7 @@ class PlayerTable extends JTable {
                 }
                 int so = player.getStartOffset();
                 int sw = player.getStartWidth();
-                if ((so != 0) || !(sw == 3 || (sw == 1 && Game.rulesManager.getRulesGame().isWalkOnDeployment()))) {
+                if ((so != 0) || !(sw == 3 || (sw == 1 && Game.rulesFor(lobby.game()).getRulesGame().isWalkOnDeployment()))) {
                     result.append(", ").append(so);
                     result.append(", ").append(sw);
                 }

@@ -2,6 +2,8 @@
 
 This review describes MegaMek commit `a872a956c5fa625d149f3345a26e2deb2d7f439e` and its sibling `mm-data` commit `3680929f7424d8e6e62102995d56d94dd77f9986`. It uses local source inspection and the recorded Windows build and test results for those commits. Findings identify observed constraints and their implications. A possible failure mode is marked as such where it was not reproduced.
 
+For the subsequent transport, physical attack, Princess and game isolation changes, see [Game isolation and gameplay refactors](GAME_ISOLATION.md). The observations below describe the original review commit.
+
 ## 1. How the pieces fit
 
 MegaMek is a Java desktop application with an authoritative multiplayer server. A host can run a local server and play through a client, or launch a dedicated server. The server owns the canonical match. Clients keep a local game model for the lobby, board view, previews and reports. Princess participates as a client and submits its decisions through the same game protocol.

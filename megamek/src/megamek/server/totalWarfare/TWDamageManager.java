@@ -54,7 +54,6 @@ import megamek.common.enums.HitDamageType;
 import megamek.common.equipment.*;
 import megamek.common.equipment.enums.BombType;
 import megamek.common.game.Game;
-import megamek.common.options.IOption;
 import megamek.common.options.OptionsConstants;
 import megamek.common.planetaryConditions.Atmosphere;
 import megamek.common.planetaryConditions.AtmosphericTaint;
@@ -62,7 +61,6 @@ import megamek.common.planetaryConditions.TaintedAtmosphereRules;
 import megamek.common.rolls.PilotingRollData;
 import megamek.common.rolls.Roll;
 import megamek.common.rolls.TargetRoll;
-import megamek.common.rules.core.CoreRulesManager;
 import megamek.common.units.*;
 import megamek.common.weapons.DamageType;
 import megamek.common.weapons.TeleMissile;
@@ -91,22 +89,9 @@ public class TWDamageManager implements IDamageManager {
     }
 
     public void setGame(Game game) {
-        IOption rules_system = null;
-        if (this.game != null) {
-            rules_system = game.getOptions().getOption(OptionsConstants.RULES_SYSTEM);
-        }
         this.game = game;
         initialized = (manager != null);
-        if (rules_system == null) {
-            rules_system = game.getOptions().getOption(OptionsConstants.RULES_SYSTEM);
-        }
-        String loadedOption = (game.rulesManager instanceof CoreRulesManager) ?
-              OptionsConstants.RULES_CORE : OptionsConstants.RULES_TW;
-        if (rules_system == null) {
-            game.initializeRulesManager(OptionsConstants.RULES_CORE);
-        } else if (!rules_system.stringValue().equals(loadedOption)) {
-            game.initializeRulesManager(rules_system.stringValue());
-        }
+        game.refreshRulesFromOptions();
     }
 
     public void setManager(TWGameManager manager) {
@@ -274,8 +259,8 @@ public class TWDamageManager implements IDamageManager {
         if ((hit.getEffect() & HitData.EFFECT_CRITICAL) == HitData.EFFECT_CRITICAL) {
             // Special armor only works while the location or facing struck has armor left (Core p.201)
             if (hit.isThroughArmorCritical() && (entity.getArmor(hit) > 0)
-                  && Game.rulesManager.getRulesArmor().blockTAC(entity.getArmorType(hit.getLocation()))
-                  && Game.rulesManager.getRulesArmor().criticalProtectionsApplyAgainst(hit.getGeneralDamageType())) {
+                  && Game.rulesFor(game).getRulesArmor().blockTAC(entity.getArmorType(hit.getLocation()))
+                  && Game.rulesFor(game).getRulesArmor().criticalProtectionsApplyAgainst(hit.getGeneralDamageType())) {
                 crits = 0;
                 Report tacBlockedReport = new Report(6266);
                 tacBlockedReport.subject = entityId;
@@ -303,8 +288,8 @@ public class TWDamageManager implements IDamageManager {
         mods.critBonus = calcCritBonus(game.getEntity(hit.getAttackerId()), entity, damage, areaSatArty);
         // Hardened armor protects the struck facing at impact (Core p.91, errata v0.2; TO:AUE p.93).
         if (mods.hardenedArmor && (entity.getArmor(hit) > 0)
-              && Game.rulesManager.getRulesArmor().criticalProtectionsApplyAgainst(hit.getGeneralDamageType())) {
-            mods.locationCritModifier = Game.rulesManager.getRulesArmor().hardenedLocationCriticalModifier(hit);
+              && Game.rulesFor(game).getRulesArmor().criticalProtectionsApplyAgainst(hit.getGeneralDamageType())) {
+            mods.locationCritModifier = Game.rulesFor(game).getRulesArmor().hardenedLocationCriticalModifier(hit);
         }
 
         // Battle Armor takes full damage to each trooper from area-effect.
@@ -722,7 +707,7 @@ public class TWDamageManager implements IDamageManager {
                 // ok, we dealt damage but didn't go on to internal
                 // we get a chance of a crit, using Armor Piercing.
                 // unless the armor negates it
-                if (Game.rulesManager.getRulesArmor().allowArmorPiercing(mods, hit.getGeneralDamageType())) {
+                if (Game.rulesFor(game).getRulesArmor().allowArmorPiercing(mods, hit.getGeneralDamageType())) {
                     mods.specCrits = mods.specCrits + 1;
                 }
             }
@@ -820,7 +805,7 @@ public class TWDamageManager implements IDamageManager {
                 }
             }
 
-            if (ammoExplosion && Game.rulesManager.getRulesExplosions().explosionsAreReduced()) {
+            if (ammoExplosion && Game.rulesFor(game).getRulesExplosions().explosionsAreReduced()) {
                 boolean cased = mek.locationHasCase(hit.getLocation());
                 boolean caseIId = mek.hasCASEII(hit.getLocation());
                 int reducedDamage = damage;
@@ -976,11 +961,11 @@ public class TWDamageManager implements IDamageManager {
 
             // Apply damage reductions (max damage, CASE, CASEII)
             int uncappedDamage = damage;
-            damage = Game.rulesManager.getRulesExplosions().explosionDamageReduction(mek, hit, damage, ammoExplosion, reportVec);
+            damage = Game.rulesFor(game).getRulesExplosions().explosionDamageReduction(mek, hit, damage, ammoExplosion, reportVec);
             cappedExplosion |= (damage < uncappedDamage) && !mek.locationHasCase(hit.getLocation())
                   && !mek.hasCASEII(hit.getLocation());
             mods.critBonus +=
-                  Game.rulesManager.getRulesExplosions().explosionCASEIImod(mek.hasCASEII(hit.getLocation()),
+                  Game.rulesFor(game).getRulesExplosions().explosionCASEIImod(mek.hasCASEII(hit.getLocation()),
                               ammoExplosion);
 
             // if damage has not all been absorbed, continue dealing with damage internally
@@ -1043,7 +1028,7 @@ public class TWDamageManager implements IDamageManager {
                         // A location with CASE or CASE II handles transferred explosion damage itself (Core p.97)
                         if (cappedExplosion && !mek.locationHasCase(hit.getLocation())
                               && !mek.hasCASEII(hit.getLocation())) {
-                            Game.rulesManager.getRulesExplosions().ventCappedExplosion(mek, hit, reportVec);
+                            Game.rulesFor(game).getRulesExplosions().ventCappedExplosion(mek, hit, reportVec);
                         }
                     } else if (damage > 0) {
                         // Triggers a critical hit on Vehicles and Meks.
@@ -1119,7 +1104,7 @@ public class TWDamageManager implements IDamageManager {
                         // Now we need to consider alternate structure types!
                         if (tmpDamageHold > 0) {
                             if (hasCompositeStructure) {
-                                sharedCompositePip = (damage % 2 != 0) && Game.rulesManager.getRulesUnits()
+                                sharedCompositePip = (damage % 2 != 0) && Game.rulesFor(game).getRulesUnits()
                                       .transfersCompositePip(mek, hit, ammoExplosion);
                                 damage = damage / 2 + (sharedCompositePip ? 1 : 0);
                             } else if (hasReinforcedStructure) {
@@ -1247,7 +1232,7 @@ public class TWDamageManager implements IDamageManager {
                 // ok, we dealt damage but didn't go on to internal
                 // we get a chance of a crit, using Armor Piercing.
                 // unless the armor negates it
-                if (Game.rulesManager.getRulesArmor().allowArmorPiercing(mods, hit.getGeneralDamageType())) {
+                if (Game.rulesFor(game).getRulesArmor().allowArmorPiercing(mods, hit.getGeneralDamageType())) {
                     mods.specCrits = mods.specCrits + 1;
                 }
             }
@@ -1715,8 +1700,8 @@ public class TWDamageManager implements IDamageManager {
     /** Core p.191 adds an independent ammo check using the struck location's aerospace critical (TW pp.237-239). */
     private void checkAeroArmorPiercing(Vector<Report> reports, Aero aero, HitData hit, int damage, ModsInfo mods) {
         if (hit.getSpecCrit() && hit.getGeneralDamageType() == HitDamageType.DAMAGE_ARMOR_PIERCING
-              && Game.rulesManager.getRulesAmmo().armorPiercingAffectsAerospace()
-              && Game.rulesManager.getRulesArmor().allowArmorPiercing(mods, hit.getGeneralDamageType())) {
+              && Game.rulesFor(game).getRulesAmmo().armorPiercingAffectsAerospace()
+              && Game.rulesFor(game).getRulesArmor().allowArmorPiercing(mods, hit.getGeneralDamageType())) {
             reports.addAll(manager.criticalAero(aero, hit.getLocation(), hit.getSpecCritMod(),
                   "Armor-piercing ammunition", 8, damage, hit.isCapital()));
         }
@@ -1823,7 +1808,7 @@ public class TWDamageManager implements IDamageManager {
             damage = applyEntityArmorDamage(tank, hit, damage, ammoExplosion, damageIS, areaSatArty, reportVec, mods);
 
             // Apply CASE II first
-            damage = Game.rulesManager.getRulesExplosions().applyCASEIIDamageReduction(tank, hit, damage, ammoExplosion,
+            damage = Game.rulesFor(game).getRulesExplosions().applyCASEIIDamageReduction(tank, hit, damage, ammoExplosion,
                   reportVec);
 
             // Apply Tank CASE here
@@ -1970,7 +1955,7 @@ public class TWDamageManager implements IDamageManager {
                 // ok, we dealt damage but didn't go on to internal
                 // we get a chance of a crit, using Armor Piercing.
                 // unless the armor negates it
-                if (Game.rulesManager.getRulesArmor().allowArmorPiercing(mods, hit.getGeneralDamageType())) {
+                if (Game.rulesFor(game).getRulesArmor().allowArmorPiercing(mods, hit.getGeneralDamageType())) {
                     mods.specCrits = mods.specCrits + 1;
                 }
             }
@@ -2103,7 +2088,7 @@ public class TWDamageManager implements IDamageManager {
             damage = applyEntityArmorDamage(hhw, hit, damage, ammoExplosion, damageIS, areaSatArty, reportVec, mods);
 
             // Apply CASE II first
-            damage = Game.rulesManager.getRulesExplosions().applyCASEIIDamageReduction(hhw, hit, damage, ammoExplosion,
+            damage = Game.rulesFor(game).getRulesExplosions().applyCASEIIDamageReduction(hhw, hit, damage, ammoExplosion,
                   reportVec);
 
             // is there damage remaining?
@@ -2123,7 +2108,7 @@ public class TWDamageManager implements IDamageManager {
                 // ok, we dealt damage but didn't go on to internal
                 // we get a chance of a crit, using Armor Piercing.
                 // unless the armor negates it
-                if (Game.rulesManager.getRulesArmor().allowArmorPiercing(mods, hit.getGeneralDamageType())) {
+                if (Game.rulesFor(game).getRulesArmor().allowArmorPiercing(mods, hit.getGeneralDamageType())) {
                     mods.specCrits = mods.specCrits + 1;
                 }
             }
@@ -2472,7 +2457,7 @@ public class TWDamageManager implements IDamageManager {
                 // ok, we dealt damage but didn't go on to internal
                 // we get a chance of a crit, using Armor Piercing.
                 // unless the armor negates it
-                if (Game.rulesManager.getRulesArmor().allowArmorPiercing(mods, hit.getGeneralDamageType())) {
+                if (Game.rulesFor(game).getRulesArmor().allowArmorPiercing(mods, hit.getGeneralDamageType())) {
                     mods.specCrits = mods.specCrits + 1;
                 }
             }
@@ -2823,7 +2808,7 @@ public class TWDamageManager implements IDamageManager {
                 // ok, we dealt damage but didn't go on to internal
                 // we get a chance of a crit, using Armor Piercing.
                 // unless the armor negates it
-                if (Game.rulesManager.getRulesArmor().allowArmorPiercing(mods, hit.getGeneralDamageType())) {
+                if (Game.rulesFor(game).getRulesArmor().allowArmorPiercing(mods, hit.getGeneralDamageType())) {
                     mods.specCrits = mods.specCrits + 1;
                 }
             }
@@ -3148,7 +3133,7 @@ public class TWDamageManager implements IDamageManager {
         // While the location struck keeps armor, ablation armor modifies the armor-piercing checks and the critical
         // check for a hit location roll of 2, not the critical check of a swarm attack (IO:AE p.80; TW p.223)
         int ablationModifier = (mods.abaArmor && (entity.getArmor(hit) > 0))
-              ? Game.rulesManager.getRulesArmor().ablationArmorPiercingModifier() : 0;
+              ? Game.rulesFor(game).getRulesArmor().ablationArmorPiercingModifier() : 0;
 
         // roll all critical hits against this location
         // unless the section destroyed in a previous phase?
@@ -3171,12 +3156,12 @@ public class TWDamageManager implements IDamageManager {
             for (int i = 0; i < mods.specCrits; i++) {
                 // against BAR or reflective armor, we get a +2 mod
                 int critMod = entity.hasBARArmor(hit.getLocation()) ? 2 : 0;
-                critMod += ((Game.rulesManager.getRulesArmor().reflectiveAP(mods.reflectiveArmor)) && !(mods.isBattleArmor)) ?
+                critMod += ((Game.rulesFor(game).getRulesArmor().reflectiveAP(mods.reflectiveArmor)) && !(mods.isBattleArmor)) ?
                       2 :
                       0; // BA
 
                 // Check for impact armor
-                critMod += (mods.impactArmor) ? Game.rulesManager.getRulesArmor().impactArmorMod() : 0;
+                critMod += (mods.impactArmor) ? Game.rulesFor(game).getRulesArmor().impactArmorMod() : 0;
 
                 // hardened armor has no crit penalty
                 if (!mods.hardenedArmor) {
@@ -3204,10 +3189,10 @@ public class TWDamageManager implements IDamageManager {
      * @param destroyedBeforeThisDamage true if the location was already destroyed when this damage reached it
      * @return the transfer hit
      */
-    private static HitData keepArmorPiercingCheck(HitData hit, HitData transferHit, boolean destroyedBeforeThisDamage) {
+    private HitData keepArmorPiercingCheck(HitData hit, HitData transferHit, boolean destroyedBeforeThisDamage) {
         if (destroyedBeforeThisDamage && hit.getSpecCrit()
               && (hit.getGeneralDamageType() == HitDamageType.DAMAGE_ARMOR_PIERCING_MISSILE
-                    || Game.rulesManager.getRulesArmor().armorPiercingCheckPassesDestroyedLocation())) {
+                    || Game.rulesFor(game).getRulesArmor().armorPiercingCheckPassesDestroyedLocation())) {
             transferHit.setSpecCriticalModifier(hit.getSpecCritMod());
         }
         return transferHit;
@@ -3513,7 +3498,7 @@ public class TWDamageManager implements IDamageManager {
             boolean absorbsTwoPerPip = false;
 
             if (ferroLamellorArmor
-                  && Game.rulesManager.getRulesArmor().ferroLamellorArmorReduces(hit.getGeneralDamageType())) {
+                  && Game.rulesFor(game).getRulesArmor().ferroLamellorArmorReduces(hit.getGeneralDamageType())) {
                 tmpDamageHold = damage;
                 damage = (int) Math.floor((((double) damage) * 4) / 5);
                 if (damage <= 0) {
@@ -3529,9 +3514,9 @@ public class TWDamageManager implements IDamageManager {
                 report.add(damage);
                 reportVec.addElement(report);
             } else if (ballisticArmor
-                  && Game.rulesManager.getRulesArmor().ballisticReinforcedArmorReduces(hit.getGeneralDamageType())) {
+                  && Game.rulesFor(game).getRulesArmor().ballisticReinforcedArmorReduces(hit.getGeneralDamageType())) {
                 tmpDamageHold = damage;
-                damage = Game.rulesManager.getRulesArmor().ballisticReinforcedArmorReduction(damage);
+                damage = Game.rulesFor(game).getRulesArmor().ballisticReinforcedArmorReduction(damage);
                 absorbsTwoPerPip = true;
                 report = new Report(6088);
                 report.subject = entityId;
@@ -3539,7 +3524,7 @@ public class TWDamageManager implements IDamageManager {
                 report.add(damage);
                 reportVec.addElement(report);
             } else if (impactArmor && (hit.getGeneralDamageType() == HitDamageType.DAMAGE_PHYSICAL || hit.getGeneralDamageType() == HitDamageType.DAMAGE_PHYSICAL_NONATTACK)) {
-                damage = Game.rulesManager.getRulesArmor().reduceImpactDamage(entityId, hit, damage, reportVec,
+                damage = Game.rulesFor(game).getRulesArmor().reduceImpactDamage(entityId, hit, damage, reportVec,
                       hit.getGeneralDamageType());
             } else if (reflectiveArmor &&
                        (hit.getGeneralDamageType() == HitDamageType.DAMAGE_PHYSICAL || hit.getGeneralDamageType() == HitDamageType.DAMAGE_PHYSICAL_NONATTACK) &&
@@ -3571,7 +3556,7 @@ public class TWDamageManager implements IDamageManager {
                 reportVec.addElement(report);
             } else if (reflectiveArmor && (hit.getGeneralDamageType() == HitDamageType.DAMAGE_ENERGY || hit.getGeneralDamageType() == HitDamageType.DAMAGE_HEAT)) {
                 tmpDamageHold = damage;
-                damage = Game.rulesManager.getRulesArmor().reflectiveArmorReduction(damage);
+                damage = Game.rulesFor(game).getRulesArmor().reflectiveArmorReduction(damage);
                 absorbsTwoPerPip = true;
                 if (tmpDamageHold == 1) {
                     damage = 1;
@@ -3586,7 +3571,7 @@ public class TWDamageManager implements IDamageManager {
                         (hit.getGeneralDamageType() == HitDamageType.DAMAGE_ARMOR_PIERCING_MISSILE) ||
                         areaSatArty)) {
                 tmpDamageHold = damage;
-                damage = Game.rulesManager.getRulesArmor().reactiveArmorReduction(damage);
+                damage = Game.rulesFor(game).getRulesArmor().reactiveArmorReduction(damage);
                 absorbsTwoPerPip = true;
                 if (tmpDamageHold == 1) {
                     damage = 1;
@@ -3609,7 +3594,7 @@ public class TWDamageManager implements IDamageManager {
                 report.add(damage);
                 reportVec.addElement(report);
             } else if (hit.getGeneralDamageType() == HitDamageType.DAMAGE_AX) {
-                tmpDamageHold = Game.rulesManager.getRulesAmmo().getAXMissileDamage(entity.getArmor(hit), mods, damage);
+                tmpDamageHold = Game.rulesFor(game).getRulesAmmo().getAXMissileDamage(entity.getArmor(hit), mods, damage);
                 if (tmpDamageHold != damage) {
                     damage = tmpDamageHold;
                     report = new Report();

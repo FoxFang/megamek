@@ -72,7 +72,7 @@ public abstract class MRMWeapon extends MissileWeapon {
 
     @Override
     public int getToHitModifier(@Nullable Mounted<?> mounted) {
-        return Game.rulesManager.getRulesWeapons().getMRMModifier(toHitModifier);
+        return Game.rules().getRulesWeapons().getMRMModifier(toHitModifier);
     }
 
     @Override

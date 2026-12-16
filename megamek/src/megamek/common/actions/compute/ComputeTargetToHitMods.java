@@ -256,7 +256,7 @@ public class ComputeTargetToHitMods {
 
             // semi-guided ammo may negate this modifier, if TAG succeeded
             if (bSemiGuided && Compute.isTargetTaggedByFriend(attacker, target, game)) {
-                int nAdjust = Game.rulesManager.getRulesAmmo().getSemiGuidedAdjustment(thTemp.getValue(), true, false);
+                int nAdjust = Game.rulesFor(game).getRulesAmmo().getSemiGuidedAdjustment(thTemp.getValue(), true, false);
                 if (nAdjust > 0) {
                     toHit.append(new ToHitData(-nAdjust, Messages.getString("WeaponAttackAction.SemiGuidedTag")));
                 }
@@ -296,14 +296,14 @@ public class ComputeTargetToHitMods {
         }
 
         // Add target immobile mod, if applicable
-        Game.rulesManager.getRulesTarget().addImmobileMod(target, toHit, aimingAt, weaponType,
+        Game.rulesFor(game).getRulesTarget().addImmobileMod(target, toHit, aimingAt, weaponType,
               weapon, ammoType, munition, entityTarget, aimingMode);
 
         // Unit-specific modifiers
 
         // RULES Large Target / Superheavy
         if (entityTarget != null && !entityTarget.isAirborne() && !entityTarget.isSpaceborne()) {
-            int largeTarget = Game.rulesManager.getRulesTarget().largeTargetModifier(entityTarget.getWeightClass());
+            int largeTarget = Game.rulesFor(game).getRulesTarget().largeTargetModifier(entityTarget.getWeightClass());
             if (largeTarget != 0) {
                 toHit.addModifier(largeTarget, Messages.getString("WeaponAttackAction.TeLargeUnit"));
             }

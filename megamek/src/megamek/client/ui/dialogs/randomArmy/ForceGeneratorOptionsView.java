@@ -2827,7 +2827,7 @@ public class ForceGeneratorOptionsView extends JPanel implements FocusListener, 
         // Create a fake game so we can write the entities to a file without adding them
         // to the real game.
         // Make sure we set the right rules manager here.
-        if (Game.rulesManager instanceof TWRulesManager) {
+        if (Game.rules() instanceof TWRulesManager) {
             gameOptions.getOption(OptionsConstants.RULES_SYSTEM).setValue(OptionsConstants.RULES_TW);
         }
         Game game = new Game();

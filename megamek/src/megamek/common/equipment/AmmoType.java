@@ -54,8 +54,8 @@ import megamek.common.game.Game;
 import megamek.common.options.GameOptions;
 import megamek.common.options.OptionsConstants;
 import megamek.common.rolls.TargetRoll;
-import megamek.common.rules.RulesAmmo;
 import megamek.common.rules.core.CoreRulesAmmo;
+import megamek.common.units.Entity;
 import megamek.common.weapons.Weapon;
 import megamek.logging.MMLogger;
 import org.apache.commons.lang3.ArrayUtils;
@@ -16358,9 +16358,21 @@ public class AmmoType extends EquipmentType {
         return ammo;
     }
 
+    /** Alternate ammunition is shared across games. Resolve its BV without writing to the catalog. */
+    @Override
+    public double getBV(Entity entity) {
+        if (getBaseAmmo() == null) {
+            return super.getBV(entity);
+        }
+        double adjusted = Game.rulesFor(entity == null ? null : entity.getGame())
+              .getRulesAmmo().getAmmoBVAdjusted(this);
+        return Math.round(adjusted * 1000.0) / 1000.0;
+    }
+
+    /** @deprecated Alternate BV is now resolved on demand. */
+    @Deprecated
     public void updateBV() {
-        double ammoBVAdjusted = Game.rulesManager.getRulesAmmo().getAmmoBVAdjusted(this);
-        this.bv = Math.round(ammoBVAdjusted * 1000.0) / 1000.0;
+        // Kept for binary compatibility.
     }
 
     // Generic infantry ammo, stats are determined by the weapon it's linked to
@@ -17013,14 +17025,8 @@ public class AmmoType extends EquipmentType {
                 cost *= 5;
             }
 
-            // Check for the right BV modifier based on rules
-            if (Game.rulesManager != null) {
-                bv = Game.rulesManager.getRulesAmmo().getAmmoBVAdjusted(munition);
-            } else {
-                // Fallback in case there is no rulesManager, make a core RulesAmmo
-                RulesAmmo rulesAmmo = new CoreRulesAmmo();
-                bv = rulesAmmo.getAmmoBVAdjusted(munition);
-            }
+            // The shared catalog always starts from the same baseline, regardless of the first game loaded.
+            bv = new CoreRulesAmmo().getAmmoBVAdjusted(munition);
 
             // Account for floating point imprecision
             munition.bv = Math.round(bv * 1000.0) / 1000.0;

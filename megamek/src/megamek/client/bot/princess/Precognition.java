@@ -144,8 +144,12 @@ public class Precognition implements Runnable {
      *
      * @param c The packet to be handled.
      */
-    @SuppressWarnings("unchecked")
     void handlePacket(Packet c) {
+        game.runInContext(() -> handleGamePacket(c));
+    }
+
+    @SuppressWarnings("unchecked")
+    private void handleGamePacket(Packet c) {
         if (c == null) {
             LOGGER.warn("Client: got null packet");
             return;
@@ -447,6 +451,10 @@ public class Precognition implements Runnable {
 
     @Override
     public void run() {
+        game.runInContext(this::runWorker);
+    }
+
+    private void runWorker() {
         try {
             while (!getDone().get()) {
                 try {

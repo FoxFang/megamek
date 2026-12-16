@@ -265,7 +265,7 @@ public class BotHeatEquipmentManager {
         }
 
         boolean needsTheCooling = entity.tracksHeat() && (entity.getHeat() >= SHED_HEAT_THRESHOLD);
-        int nextTargetNumber = Game.rulesManager.getRulesEquipment()
+        int nextTargetNumber = Game.rulesFor(botClient.getGame()).getRulesEquipment()
               .radicalHeatSinkSuccessTarget(entity.getConsecutiveRHSUses() + 1);
         boolean oddsAreStillGood = nextTargetNumber <= BEST_ODDS_TARGET_NUMBER;
         boolean shouldBeActive = needsTheCooling && oddsAreStillGood;

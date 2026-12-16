@@ -1144,9 +1144,9 @@ public class FireControl {
             };
             boolean isArmorPiercingMunition =
                   munitionTypes.contains(AmmoType.Munitions.M_ARMOR_PIERCING);
-            boolean isArmorPiercingPenaltyInEffect = (Game.rulesManager instanceof TWRulesManager);
+            boolean isArmorPiercingPenaltyInEffect = (Game.rulesFor(game) instanceof TWRulesManager);
             if (isAutocannonAmmo && isArmorPiercingMunition && isArmorPiercingPenaltyInEffect) {
-                TargetRollModifier thAPAmmo = new TargetRollModifier(Game.rulesManager.getRulesAmmo().armorPiercingAttackMod(),"armor-piercing ammo");
+                TargetRollModifier thAPAmmo = new TargetRollModifier(Game.rulesFor(game).getRulesAmmo().armorPiercingAttackMod(),"armor-piercing ammo");
                 toHit.addModifier(thAPAmmo);
             }
             // Air-defense Arrow IV handling; can only fire at airborne targets
@@ -2580,7 +2580,7 @@ public class FireControl {
         }
 
         if (conditions.getTemperature() > 50) {
-            return Game.rulesManager.getRulesArmor().reduceExtremeHeat(shooter, temperatureDifference);
+            return Game.rulesFor(shooter.getGame()).getRulesArmor().reduceExtremeHeat(shooter, temperatureDifference);
         }
 
         // Extreme cold: the engine removes heat, so treat it as extra tolerance.

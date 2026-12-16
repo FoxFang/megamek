@@ -56,9 +56,6 @@ import megamek.common.options.IOption;
 import megamek.common.options.OptionsConstants;
 import megamek.common.options.PilotOptions;
 import megamek.common.rolls.TargetRoll;
-import megamek.common.rules.RulesManager;
-import megamek.common.rules.core.CoreRulesManager;
-import megamek.common.rules.totalwarfare.TWRulesManager;
 import megamek.common.units.BipedMek;
 import megamek.common.units.BuildingEntity;
 import megamek.common.units.Crew;
@@ -68,7 +65,6 @@ import megamek.common.units.EntityMovementMode;
 import megamek.common.units.Mek;
 import megamek.common.units.Tank;
 import megamek.common.units.VTOL;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -988,7 +984,6 @@ public class LosEffectsTest extends GameBoardTestCase {
         private static final Coords SURFACE_POSITION = new Coords(0, 0);
         private static final Coords SUBMERGED_POSITION = new Coords(0, 1);
 
-        private RulesManager originalRulesManager;
 
         @BeforeEach
         void setUp() {
@@ -996,13 +991,7 @@ public class LosEffectsTest extends GameBoardTestCase {
             GameOptions mockGameOptions = mock(GameOptions.class);
             game.setOptions(mockGameOptions);
             when(mockGameOptions.booleanOption(anyString())).thenReturn(false);
-            originalRulesManager = Game.rulesManager;
-            Game.rulesManager = new TWRulesManager();
-        }
-
-        @AfterEach
-        void tearDown() {
-            Game.rulesManager = originalRulesManager;
+            game.initializeRulesManager(OptionsConstants.RULES_TW);
         }
 
         private Tank createSurfaceVehicle(EntityMovementMode movementMode, Coords position) {
@@ -1096,7 +1085,7 @@ public class LosEffectsTest extends GameBoardTestCase {
         @Test
         @DisplayName("Core rules: a hovercraft cannot shoot across the water line at a submerged Mek")
         void hovercraftShotBlockedByWaterUnderCoreRules() {
-            Game.rulesManager = new CoreRulesManager();
+            game.initializeRulesManager(OptionsConstants.RULES_CORE);
             Tank hovercraft = createSurfaceVehicle(EntityMovementMode.HOVER, SURFACE_POSITION);
             Mek submergedMek = createSubmergedMek(SUBMERGED_POSITION);
 

@@ -3805,7 +3805,7 @@ public class ClientGUI extends AbstractClientGUI
 
                     MovePath stepForward = new MovePath(client.getGame(), entity);
                     MovePath stepBackward = new MovePath(client.getGame(), entity);
-                    boolean bNoCost = !Game.rulesManager.getRulesMovement().getDominoDisplacementCostsMP();
+                    boolean bNoCost = !Game.rulesFor(client.getGame()).getRulesMovement().getDominoDisplacementCostsMP();
                     stepForward.addStep(MoveStepType.FORWARDS, bNoCost);
                     stepBackward.addStep(MoveStepType.BACKWARDS, bNoCost);
                     stepForward.compile(client.getGame(), entity, false);
@@ -3813,8 +3813,8 @@ public class ClientGUI extends AbstractClientGUI
                     Object[] options;
                     MovePath[] paths;
                     int optionType;
-                    if (Game.rulesManager.getRulesMovement().isDominoMoveLegal(direction, entity, stepForward, true)
-                          && Game.rulesManager.getRulesMovement().isDominoMoveLegal(direction, entity, stepBackward,
+                    if (Game.rulesFor(client.getGame()).getRulesMovement().isDominoMoveLegal(direction, entity, stepForward, true)
+                          && Game.rulesFor(client.getGame()).getRulesMovement().isDominoMoveLegal(direction, entity, stepBackward,
                           false)) {
                         options = new Object[3];
                         paths = new MovePath[3];
@@ -3825,7 +3825,7 @@ public class ClientGUI extends AbstractClientGUI
                         paths[1] = stepBackward;
                         paths[2] = null;
                         optionType = JOptionPane.YES_NO_CANCEL_OPTION;
-                    } else if (Game.rulesManager.getRulesMovement().isDominoMoveLegal(direction, entity, stepForward, true)) {
+                    } else if (Game.rulesFor(client.getGame()).getRulesMovement().isDominoMoveLegal(direction, entity, stepForward, true)) {
                         options = new Object[2];
                         paths = new MovePath[2];
                         options[0] = Messages.getString("CFRDomino.Forward", stepForward.getMpUsed());
@@ -3833,7 +3833,7 @@ public class ClientGUI extends AbstractClientGUI
                         paths[0] = stepForward;
                         paths[1] = null;
                         optionType = JOptionPane.YES_NO_OPTION;
-                    } else if (Game.rulesManager.getRulesMovement().isDominoMoveLegal(direction, entity, stepBackward
+                    } else if (Game.rulesFor(client.getGame()).getRulesMovement().isDominoMoveLegal(direction, entity, stepBackward
                           ,false)) {
                         options = new Object[2];
                         paths = new MovePath[2];
@@ -3890,7 +3890,7 @@ public class ClientGUI extends AbstractClientGUI
                     JScrollPane amsScrollPane = new JScrollPane(amsList);
                     if (entity.getGame().getOptions().booleanOption(OptionsConstants.ADVANCED_COMBAT_MULTI_USE_AMS)) {
                         amsList.setSelectionModel(new AmsAssignGUI(amsList, amsOptions.size()));
-                    } else if (Game.rulesManager.getRulesEquipment().getAMSMultiShot()) {
+                    } else if (Game.rulesFor(client.getGame()).getRulesEquipment().getAMSMultiShot()) {
                         amsList.setSelectionModel(new AmsAssignGUI(amsList, 2));
                     } else {
                         amsList.setSelectionModel(new AmsAssignGUI(amsList, 1));

@@ -168,7 +168,7 @@ final class DirectArtilleryToHitGuess {
 
         ToHitData toHit = baseSkill(game, shooter);
         toHit.append(attackerMovementModifier);
-        toHit.addModifier(Game.rulesManager.getRulesArtillery().computeArtilleryBaseMod(MAXIMUM_DIRECT_DISTANCE,
+        toHit.addModifier(Game.rulesFor(game).getRulesArtillery().computeArtilleryBaseMod(MAXIMUM_DIRECT_DISTANCE,
               true, false), TH_DIRECT_ARTILLERY);
 
         // Without line of sight the engine still allows the shot; it only drops the line-of-sight modifiers.

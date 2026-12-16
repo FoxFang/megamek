@@ -65,7 +65,7 @@ public class FlamerHandlerHelper {
      */
     public static @Nullable Report heatWithDamage(Game game, Entity entityTarget, WeaponType weaponType,
           int subjectId, HitData hit) {
-        boolean heatAndDamage = Game.rulesManager.getRulesWeapons()
+        boolean heatAndDamage = Game.rulesFor(game).getRulesWeapons()
               .flamerHeatAndDamage(game.getOptions().booleanOption(OptionsConstants.BASE_FLAMER_HEAT));
         return (heatAndDamage && entityTarget.tracksHeat()) ? heatReport(entityTarget, weaponType, subjectId, hit)
               : null;

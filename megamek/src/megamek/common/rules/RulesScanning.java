@@ -144,7 +144,7 @@ public abstract class RulesScanning {
         }
         MiscMounted probe = EquipmentActivation.activeProbe(unit);
         // A probe supplied by an implant or quirk counts as light.
-        return probe == null ? PROBE_LEVEL_LIGHT : probeLevelOf(probe.getType());
+        return probe == null ? PROBE_LEVEL_LIGHT : probeLevelOf(unit, probe.getType());
     }
 
     /**
@@ -152,10 +152,10 @@ public abstract class RulesScanning {
      *
      * @return the Core Rules probe level of that equipment
      */
-    private static int probeLevelOf(MiscType probeType) {
+    private static int probeLevelOf(Entity unit, MiscType probeType) {
         String probeName = probeType.getInternalName().toLowerCase(Locale.ROOT);
         if (probeType.hasFlag(MiscType.F_WATCHDOG)) {
-            return Game.rulesManager.getRulesEquipment().watchdogUsesLightProbe()
+            return Game.rulesFor(unit.getGame()).getRulesEquipment().watchdogUsesLightProbe()
                   ? PROBE_LEVEL_LIGHT : PROBE_LEVEL_STANDARD;
         }
         if (probeType.hasFlag(MiscType.F_BLOODHOUND)) {

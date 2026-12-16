@@ -59,18 +59,15 @@ import megamek.common.equipment.EquipmentType;
 import megamek.common.equipment.Mounted;
 import megamek.common.equipment.WeaponMounted;
 import megamek.common.game.Game;
+import megamek.common.options.OptionsConstants;
 import megamek.common.loaders.EntityLoadingException;
 import megamek.common.net.packets.Packet;
 import megamek.common.rolls.Roll;
-import megamek.common.rules.RulesManager;
-import megamek.common.rules.core.CoreRulesManager;
-import megamek.common.rules.totalwarfare.TWRulesManager;
 import megamek.common.units.BipedMek;
 import megamek.common.units.IBuilding;
 import megamek.common.units.Mek;
 import megamek.common.weapons.Weapon;
 import megamek.common.weapons.handlers.PPCHandler;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -83,7 +80,6 @@ import org.junit.jupiter.params.provider.ValueSource;
  * charged system out instead (TO:AUE p.149).
  */
 class PPCCapacitorExplosionTest {
-    private final RulesManager originalRules = Game.rulesManager;
     private TWGameManager manager;
     private Mek mek;
     private Mounted<?> ppc;
@@ -99,7 +95,7 @@ class PPCCapacitorExplosionTest {
         manager = spy(new TWGameManager());
         doNothing().when(manager).send(any(Packet.class));
         Game game = manager.getGame();
-        Game.rulesManager = new TWRulesManager();
+        game.initializeRulesManager(OptionsConstants.RULES_TW);
         game.setBoard(Board.createEmptyBoard(1, 1));
         Player player = new Player(0, "Player");
         game.addPlayer(0, player);
@@ -119,11 +115,6 @@ class PPCCapacitorExplosionTest {
         capacitor.setModeImmediately(Mounted.MODE_CAPACITOR_CHARGE);
     }
 
-    @AfterEach
-    void restoreRules() {
-        Game.rulesManager = originalRules;
-    }
-
     @Test
     void aHitOnEitherExplodesForTheirCombinedMaximumDamage() {
         assertTrue(ppc.getType().isExplosive(ppc));
@@ -135,7 +126,7 @@ class PPCCapacitorExplosionTest {
 
     @Test
     void underCoreTheyExplodeForTwiceTheirCombinedSlots() {
-        Game.rulesManager = new CoreRulesManager();
+        manager.getGame().initializeRulesManager(OptionsConstants.RULES_CORE);
         // The heavy PPC's 4 slots and the capacitor's 1 (Core p.188)
         assertEquals(10, ppc.getExplosionDamage());
         assertEquals(10, capacitor.getExplosionDamage());
@@ -198,7 +189,7 @@ class PPCCapacitorExplosionTest {
      */
     @Test
     void aBurnoutDamagesTheCapacitorSlotAndThePpcsFirstSlot() {
-        Game.rulesManager.getRulesWeapons().checkPPCCapacitor(2, mek, (WeaponMounted) ppc);
+        manager.getGame().getRulesManager().getRulesWeapons().checkPPCCapacitor(2, mek, (WeaponMounted) ppc);
 
         assertTrue(ppc.isHit());
         assertTrue(capacitor.isHit());
@@ -214,7 +205,7 @@ class PPCCapacitorExplosionTest {
         ppcSlot.setArmored(armorPpc);
         capacitorSlot.setArmored(!armorPpc);
 
-        Game.rulesManager.getRulesWeapons().checkPPCCapacitor(2, mek, (WeaponMounted) ppc);
+        manager.getGame().getRulesManager().getRulesWeapons().checkPPCCapacitor(2, mek, (WeaponMounted) ppc);
 
         assertFalse(ppcSlot.isArmored());
         assertFalse(capacitorSlot.isArmored());

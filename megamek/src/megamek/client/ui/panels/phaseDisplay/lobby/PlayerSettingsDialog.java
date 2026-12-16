@@ -403,7 +403,7 @@ public class PlayerSettingsDialog extends AbstractButtonDialog {
         }
         mainPanel.add(startSection());
         mainPanel.add(initiativeSection());
-        if (Game.rulesManager.getRulesGame()
+        if (Game.rulesFor(client.getGame()).getRulesGame()
                              .allowMinefields(client.getGame()
                                                     .getOptions()
                                                     .booleanOption(OptionsConstants.ADVANCED_MINEFIELDS))) {
@@ -640,10 +640,10 @@ public class PlayerSettingsDialog extends AbstractButtonDialog {
         result.add(txtWidth, GBC.eol());
         result.add(labWalkOn, GBC.eol());
         result.add(labWalkOnMore, GBC.eol());
-        if (Game.rulesManager.getRulesGame().isWalkOnDeployment()) {
+        if (Game.rulesFor(client.getGame()).getRulesGame().isWalkOnDeployment()) {
             labWalkOn.setText(Messages.getString("PlayerSettingsDialog.labWalkOnDeployment"));
         }
-        if (Game.rulesManager.getRulesGame().restrictDeploymentWidth(player, currentPlayerStartPos)) {
+        if (Game.rulesFor(client.getGame()).getRulesGame().restrictDeploymentWidth(player, currentPlayerStartPos)) {
             labWalkOnMore.setText(Messages.getString("PlayerSettingsDialog.labDeploymentWidthWalkOn"));
             txtWidth.setEnabled(false);
         } else {
@@ -838,7 +838,7 @@ public class PlayerSettingsDialog extends AbstractButtonDialog {
         txtWidth.setText(Integer.toString(player.getStartWidth()));
         txtOffset.setText(Integer.toString(player.getStartOffset()));
 
-        if (Game.rulesManager.getRulesGame().restrictDeploymentWidth(player, player.getStartingPos())) {
+        if (Game.rulesFor(client.getGame()).getRulesGame().restrictDeploymentWidth(player, player.getStartingPos())) {
             txtWidth.setEnabled(false);
         } else {
             txtWidth.setEnabled(true);
@@ -974,7 +974,7 @@ public class PlayerSettingsDialog extends AbstractButtonDialog {
         butText.get(currentPlayerStartPos).append(UIUtil.fontHTML(GUIPreferences.getInstance().getMyUnitColor()));
         butText.get(currentPlayerStartPos).append("\u2B24</FONT>");
 
-        if (Game.rulesManager.getRulesGame().restrictDeploymentWidth(player, currentPlayerStartPos)) {
+        if (Game.rulesFor(client.getGame()).getRulesGame().restrictDeploymentWidth(player, currentPlayerStartPos)) {
             txtWidth.setEnabled(false);
             labWalkOnMore.setText(Messages.getString("PlayerSettingsDialog.labDeploymentWidthWalkOn"));
         } else {

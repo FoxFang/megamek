@@ -235,12 +235,12 @@ public class MRMSaturationHandler extends MRMHandler {
                     }
 
                     // Can we fire the AMS multiple times?
-                    if (!multiAMS && !Game.rulesManager.getRulesEquipment().getAMSMultiShot()) {
+                    if (!multiAMS && !Game.rulesFor(game).getRulesEquipment().getAMSMultiShot()) {
                         // set the ams as having fired
                         counter.setUsedThisRound(true);
                     }
 
-                    if (Game.rulesManager.getRulesEquipment().getAMSMultiShot()) {
+                    if (Game.rulesFor(game).getRulesEquipment().getAMSMultiShot()) {
                         if (!multiAMS && !isAMS) {
                             counter.setUsedThisRound(true);
                         }

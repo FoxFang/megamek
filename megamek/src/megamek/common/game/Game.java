@@ -43,6 +43,7 @@ import java.io.Serializable;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Supplier;
 
 import jakarta.annotation.Nullable;
 import megamek.MMConstants;
@@ -52,6 +53,7 @@ import megamek.client.bot.princess.BehaviorSettings;
 import megamek.common.Hex;
 import megamek.common.HexTarget;
 import megamek.common.IndustrialElevator;
+import megamek.common.MMRandom;
 import megamek.common.Player;
 import megamek.common.Report;
 import megamek.common.TagInfo;
@@ -130,7 +132,99 @@ public final class Game extends AbstractGame implements Serializable,
     public static final int TEAM_HAS_COMBAT_SENSE = 1;
     public static final int TEAM_HAS_NO_INITIATIVE_APTITUDE = 0;
     public static final int TEAM_HAS_COMBAT_PARALYSIS = -1;
-    public static RulesManager rulesManager = new CoreRulesManager();
+    /** Compatibility default for callers without a game. New code should use rulesFor or runInContext. */
+    public static volatile RulesManager rulesManager = new CoreRulesManager();
+
+    private static final ThreadLocal<Game> ACTIVE_GAME = new ThreadLocal<>();
+    private transient volatile RulesManager localRules;
+    private transient volatile MMRandom randomSource;
+    private transient boolean pinnedRandomSource;
+
+    /** Resolve static helpers against the current operation, including nested calls. */
+    public static RulesManager rules() {
+        Game current = ACTIVE_GAME.get();
+        return current == null ? rulesManager : current.getRulesManager();
+    }
+
+    /** Detached entities and test doubles may not have a configured game. */
+    public static RulesManager rulesFor(IGame game) {
+        if (game instanceof Game owner) {
+            RulesManager configured = owner.localRules;
+            if (configured != null) {
+                return configured;
+            }
+            // A fresh or restored game referenced inside another simulation owns its own defaults.
+            if (ACTIVE_GAME.get() != null && owner.getOptions() != null) {
+                return owner.getRulesManager();
+            }
+        }
+        return rules();
+    }
+
+    public RulesManager getRulesManager() {
+        if (localRules == null) {
+            synchronized (this) {
+                if (localRules == null) {
+                    refreshRulesFromOptions();
+                }
+            }
+        }
+        return localRules;
+    }
+
+    /** One simulation per game. A worker may run many different games in sequence. */
+    public void runInContext(Runnable operation) {
+        callInContext(() -> {
+            operation.run();
+            return null;
+        });
+    }
+
+    public <T> T callInContext(Supplier<T> operation) {
+        Game previous = ACTIVE_GAME.get();
+        ACTIVE_GAME.set(this);
+        try {
+            return operation.get();
+        } finally {
+            if (previous == null) {
+                ACTIVE_GAME.remove();
+            } else {
+                ACTIVE_GAME.set(previous);
+            }
+        }
+    }
+
+    public static @Nullable Game currentGame() {
+        return ACTIVE_GAME.get();
+    }
+
+    public void setRandomSeed(long seed) {
+        setRandomSource(MMRandom.seeded(seed));
+    }
+
+    public synchronized void setRandomSource(MMRandom source) {
+        randomSource = Objects.requireNonNull(source);
+        pinnedRandomSource = true;
+    }
+
+    /** Lobby option updates must not silently rewind a seeded simulation. */
+    public synchronized void applyRandomOptions() {
+        if (!pinnedRandomSource) {
+            randomSource = MMRandom.generate(getOptions().intOption(OptionsConstants.BASE_RNG_TYPE));
+        }
+    }
+
+    public MMRandom getRandomSource() {
+        if (randomSource == null) {
+            synchronized (this) {
+                if (randomSource == null) {
+                    applyRandomOptions();
+                }
+            }
+        }
+        return randomSource;
+    }
+
     /**
      * A UUID to identify this game instance.
      */
@@ -346,20 +440,26 @@ public final class Game extends AbstractGame implements Serializable,
         return woodsClearingTracker;
     }
 
-    public void initializeRulesManager(String system) {
-        if (system.equals(OptionsConstants.RULES_TW)) {
-            rulesManager = new TWRulesManager();
+    /** Rebuild transient rules on initial attachment and after lobby or saved-game options change. */
+    public void refreshRulesFromOptions() {
+        IOption system = getOptions().getOption(OptionsConstants.RULES_SYSTEM);
+        localRules = createRules(system == null ? OptionsConstants.RULES_CORE : system.stringValue());
+    }
 
-            // Check for walk-on deployment here
-            if (getOptions().booleanOption(OptionsConstants.BASE_WALK_ON_DEPLOYMENT)) {
-                rulesManager.getRulesGame().setWalkOnDeployment(true);
-            } else {
-                rulesManager.getRulesGame().setWalkOnDeployment(false);
-            }
-        } else if (system.equals(OptionsConstants.RULES_CORE)) {
-            rulesManager = new CoreRulesManager();
+    private RulesManager createRules(String system) {
+        if (OptionsConstants.RULES_TW.equals(system)) {
+            RulesManager manager = new TWRulesManager();
+            manager.getRulesGame().setWalkOnDeployment(
+                  getOptions().booleanOption(OptionsConstants.BASE_WALK_ON_DEPLOYMENT));
+            return manager;
         }
-        rulesManager.getRulesAmmo().updateAmmoBVs();
+        return new CoreRulesManager();
+    }
+
+    public void initializeRulesManager(String system) {
+        if (OptionsConstants.RULES_TW.equals(system) || OptionsConstants.RULES_CORE.equals(system)) {
+            localRules = createRules(system);
+        }
     }
 
     /**
@@ -520,6 +620,7 @@ public final class Game extends AbstractGame implements Serializable,
             logger.error("Can't set the game options to null!");
         } else {
             this.options = options;
+            refreshRulesFromOptions();
             // Re-apply game options to ProtoMeks so option-dependent state (EI equipment mode,
             // tech advancement) is recalculated with the new values. Limited to ProtoMeks
             // because Entity.setGameOptions() has other side effects (ECM equipment adjustments,
@@ -527,21 +628,6 @@ public final class Game extends AbstractGame implements Serializable,
             for (Entity entity : inGameTWEntities()) {
                 if (entity.isProtoMek()) {
                     entity.setGameOptions();
-                }
-            }
-            // Check Rules system and reapply as needed.
-            IOption rules_system = this.options.getOption(OptionsConstants.RULES_SYSTEM);
-            String loadedOption = (rulesManager instanceof CoreRulesManager) ?
-                                  OptionsConstants.RULES_CORE : OptionsConstants.RULES_TW;
-            if (rules_system == null) {
-                initializeRulesManager(OptionsConstants.RULES_CORE);
-            } else if (!rules_system.stringValue().equals(loadedOption)) {
-                initializeRulesManager(rules_system.stringValue());
-            }
-            if (loadedOption.equals(OptionsConstants.RULES_TW)) {
-                boolean shouldWalkOn = this.options.booleanOption(OptionsConstants.BASE_WALK_ON_DEPLOYMENT);
-                if (shouldWalkOn != Game.rulesManager.getRulesGame().isWalkOnDeployment()) {
-                    Game.rulesManager.getRulesGame().setWalkOnDeployment(shouldWalkOn);
                 }
             }
             processGameEvent(new GameSettingsChangeEvent(this));

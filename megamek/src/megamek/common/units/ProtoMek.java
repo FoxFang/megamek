@@ -661,7 +661,7 @@ public class ProtoMek extends Entity {
         int roll;
 
         if ((aimedLocation != LOC_NONE) && aimingMode.isImmobile()) {
-            if (Game.rulesManager.getRulesTarget().checkAimedLocation()) {
+            if (Game.rulesFor(game).getRulesTarget().checkAimedLocation()) {
                 return new HitData(aimedLocation, side == ToHitData.SIDE_REAR, true);
             }
         }

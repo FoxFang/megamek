@@ -110,7 +110,7 @@ public abstract class RulesPSR {
      * @param hitPart the part that was hit
      */
     public void hitActuator(final Game game, Entity entity, int loc, int hitPart) {
-        String psrText = Game.rulesManager.getRulesCharts().getLocationName(loc,(entity instanceof QuadMek));
+        String psrText = Game.rulesFor(game).getRulesCharts().getLocationName(loc,(entity instanceof QuadMek));
         if (hitPart == Mek.ACTUATOR_FOOT) {
             psrText += Messages.getString("ActuatorHits.Foot");
         }
@@ -142,7 +142,7 @@ public abstract class RulesPSR {
     public abstract int landingWithDamageChecks(Entity entity, int gyroHits);
 
     protected static int singleLandingCheckForDamage(Entity entity, int gyroHits) {
-        return ((gyroHits > 0) || entity.hasLegActuatorCrit() || Game.rulesManager.getRulesUnits().hasBadLegs(entity))
+        return ((gyroHits > 0) || entity.hasLegActuatorCrit() || Game.rulesFor(entity.getGame()).getRulesUnits().hasBadLegs(entity))
               ? 1 : 0;
     }
 

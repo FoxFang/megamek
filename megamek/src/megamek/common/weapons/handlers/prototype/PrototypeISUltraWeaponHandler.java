@@ -78,7 +78,7 @@ public class PrototypeISUltraWeaponHandler extends UltraWeaponHandler {
         // Core writes the ultra autocannon, of every kind, without a jam (Core p.183)
         if ((((roll.getIntValue() <= 4) && (howManyShots == 2))
               || ((roll.getIntValue() == 2) && (howManyShots == 1)))
-              && Game.rulesManager.getRulesWeapons().canUACsJam()) {
+              && Game.rulesFor(game).getRulesWeapons().canUACsJam()) {
             Report r = new Report();
             r.subject = subjectId;
             weapon.setJammed(true);

@@ -831,7 +831,7 @@ class LobbyMekPopup {
 
             // Late deployment
             JMenu lateMenu = new JMenu("Deployment round");
-            if (Game.rulesManager.getRulesGame().isWalkOnDeployment()) {
+            if (Game.rulesFor(clientGui.getClient().getGame()).getRulesGame().isWalkOnDeployment()) {
                 lateMenu.add(menuItem(Messages.getString("ChatLounge.deploysPreGame"),
                       LMP_DEPLOY + "|" + Entity.DEPLOY_ROUND_PRE_GAME + eIds,
                       true,

@@ -108,7 +108,7 @@ public class TWRulesUnits extends RulesUnits {
     @Override
     public void quadPilotModForLegsDestroyed(int destroyedLegs, PilotingRollData roll) {
         if (destroyedLegs == 2) {
-            roll.addModifier(Game.rulesManager.getRulesPSR().getLegDestroyedModifier(), "2 legs destroyed");
+            roll.addModifier(Game.rules().getRulesPSR().getLegDestroyedModifier(), "2 legs destroyed");
         }
     }
 

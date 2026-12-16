@@ -673,7 +673,7 @@ public class BattlefieldSupportAsset extends Entity {
      */
     public int tagSurchargeBsp(boolean veteran) {
         int assetSkill = (veteran && veteranSkill != null) ? veteranSkill : skill;
-        return Game.rulesManager.getRulesGame().assetTagSurchargeBsp(this, assetSkill);
+        return Game.rules().getRulesGame().assetTagSurchargeBsp(this, assetSkill);
     }
 
     /**

@@ -73,7 +73,7 @@ public class HGRHandler extends GRHandler {
             return true;
         }
 
-        if (Game.rulesManager.getRulesWeapons().canHGRTriggerPSR(attackingEntity.mpUsed,
+        if (Game.rulesFor(game).getRulesWeapons().canHGRTriggerPSR(attackingEntity.mpUsed,
               attackingEntity.getWeightClass()) && attackingEntity instanceof Mek && attackingEntity.canFall()) {
             PilotingRollData psr = getPilotingRollData();
             game.addPSR(psr);

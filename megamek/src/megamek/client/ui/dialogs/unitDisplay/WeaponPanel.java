@@ -969,7 +969,7 @@ public class WeaponPanel extends PicMap implements ListSelectionListener, Action
             // extreme temperatures.
             if ((game != null) && (game.getPlanetaryConditions().getTemperature() > 0)) {
                 int buildup = game.getPlanetaryConditions().getTemperatureDifference(50, -30);
-                currentHeatBuildup += Game.rulesManager.getRulesArmor().reduceExtremeHeat(en, buildup);
+                currentHeatBuildup += Game.rulesFor(game).getRulesArmor().reduceExtremeHeat(en, buildup);
             } else if (game != null) {
                 currentHeatBuildup -= game.getPlanetaryConditions().getTemperatureDifference(50, -30);
             }
@@ -979,12 +979,12 @@ public class WeaponPanel extends PicMap implements ListSelectionListener, Action
             Hex hex = game.getBoard(entity.getBoardId()).getHex(position);
             if (hex != null) {
                 if (hex.containsTerrain(Terrains.FIRE) && (hex.getFireTurn() > 0)) {
-                    currentHeatBuildup += Game.rulesManager.getRulesArmor().reduceNonLocationHeat(en, 5);
+                    currentHeatBuildup += Game.rulesFor(game).getRulesArmor().reduceNonLocationHeat(en, 5);
                 }
 
                 int magmaLevel = hex.terrainLevel(Terrains.MAGMA);
                 if (magmaLevel == 1 || magmaLevel == 2) {
-                    currentHeatBuildup += Game.rulesManager.getRulesArmor().reduceNonLocationHeat(en, 5 * magmaLevel);
+                    currentHeatBuildup += Game.rulesFor(game).getRulesArmor().reduceNonLocationHeat(en, 5 * magmaLevel);
                 }
             } else {
                 logger.warn("An entity is not offboard but has a position not on board.");
@@ -1782,10 +1782,10 @@ public class WeaponPanel extends PicMap implements ListSelectionListener, Action
         // (torpedoes)
         if ((entity.getLocationStatus(mounted.getLocation()) == ILocationExposureStatus.WET)
               || ((longR == 0) && weaponType.getWLongRange() > 0)) {
-            shortR = Game.rulesManager.getRulesUnderwater().getShortRange(weaponType);
-            mediumR = Game.rulesManager.getRulesUnderwater().getMediumRange(weaponType);
-            longR = Game.rulesManager.getRulesUnderwater().getLongRange(weaponType);
-            extremeR = Game.rulesManager.getRulesUnderwater().getExtremeRange(weaponType);
+            shortR = Game.rulesFor(entity.getGame()).getRulesUnderwater().getShortRange(weaponType);
+            mediumR = Game.rulesFor(entity.getGame()).getRulesUnderwater().getMediumRange(weaponType);
+            longR = Game.rulesFor(entity.getGame()).getRulesUnderwater().getLongRange(weaponType);
+            extremeR = Game.rulesFor(entity.getGame()).getRulesUnderwater().getExtremeRange(weaponType);
         } else if (weaponType.hasFlag(WeaponType.F_PD_BAY)) {
             // Point Defense bays have a variable range, depending on the mode they're in
             if (mounted.hasModes() && mounted.curMode().equals("Point Defense")) {

@@ -154,7 +154,7 @@ public class LargeSupportTank extends SupportTank {
         HitData rv = new HitData(nArmorLoc);
         boolean bHitAimed = false;
         if ((aimedLocation != LOC_NONE) && !aimingMode.isNone()) {
-            if (Game.rulesManager.getRulesTarget().checkAimedLocation()) {
+            if (Game.rulesFor(game).getRulesTarget().checkAimedLocation()) {
                 rv = new HitData(aimedLocation, side == ToHitData.SIDE_REAR, true);
                 bHitAimed = true;
             }

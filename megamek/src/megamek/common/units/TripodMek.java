@@ -119,10 +119,10 @@ public class TripodMek extends MekWithArms {
 
     @Override
     public boolean isImmobile() {
-        if (Game.rulesManager.getRulesUnits().getDoesLegDestructionCauseImmobile(this)) {
+        if (Game.rulesFor(game).getRulesUnits().getDoesLegDestructionCauseImmobile(this)) {
             return true;
         }
-        if (getOriginalWalkMP() > 0 && Game.rulesManager.getRulesMovement().checkMPZeroCauseImmobile(getWalkMP(MPCalculationSetting.NO_HEAT_OR_EQUIPMENT))) {
+        if (getOriginalWalkMP() > 0 && Game.rulesFor(game).getRulesMovement().checkMPZeroCauseImmobile(getWalkMP(MPCalculationSetting.NO_HEAT_OR_EQUIPMENT))) {
             return true;
         }
         return super.isImmobile();
@@ -144,7 +144,7 @@ public class TripodMek extends MekWithArms {
 
         boolean bCumulativeLegDamage = true;
         if (game != null) {
-            bCumulativeLegDamage = Game.rulesManager.getRulesMovement().cumulativeLegDamage(gameOptions()
+            bCumulativeLegDamage = Game.rulesFor(game).getRulesMovement().cumulativeLegDamage(gameOptions()
                   .booleanOption(OptionsConstants.ADVANCED_GROUND_MOVEMENT_TAC_OPS_LEG_DAMAGE));
 
         }
@@ -184,17 +184,17 @@ public class TripodMek extends MekWithArms {
 
             if (mp > 0) {
                 if (hipHits > 0 && legsDestroyed == 0) {
-                    mp = Game.rulesManager.getRulesUnits().getMekMPReduction(hipHits, bCumulativeLegDamage, mp);
+                    mp = Game.rulesFor(game).getRulesUnits().getMekMPReduction(hipHits, bCumulativeLegDamage, mp);
                 }
                 mp -= actuatorHits;
             }
             if (legsDestroyed < 2 && mp <= 0) {
-                mp = Game.rulesManager.getRulesUnits().getMinimumMP(mp);
+                mp = Game.rulesFor(game).getRulesUnits().getMinimumMP(mp);
             }
         }
         if (!mpCalculationSetting.ignoreShield() && hasShield()) {
             int reduceMPbyShield = getNumberOfShields(MiscTypeFlag.S_SHIELD_LARGE) + getNumberOfShields(MiscTypeFlag.S_SHIELD_MEDIUM);
-            reduceMPbyShield = Game.rulesManager.getRulesMovement().reduceMovementWithShields(reduceMPbyShield,
+            reduceMPbyShield = Game.rulesFor(game).getRulesMovement().reduceMovementWithShields(reduceMPbyShield,
                   baseWalkMP);
             mp -= reduceMPbyShield;
         }
@@ -288,7 +288,7 @@ public class TripodMek extends MekWithArms {
             roll.addModifier(-1, "tripod bonus");
         }
 
-        Game.rulesManager.getRulesPSR().legDamageModifiers(this, roll, gameOptions()
+        Game.rulesFor(game).getRulesPSR().legDamageModifiers(this, roll, gameOptions()
               .booleanOption(OptionsConstants.ADVANCED_GROUND_MOVEMENT_TAC_OPS_LEG_DAMAGE));
 
         return super.addEntityBonuses(roll);
@@ -377,7 +377,7 @@ public class TripodMek extends MekWithArms {
         int roll;
 
         if ((aimedLocation != LOC_NONE) && !aimingMode.isNone()) {
-            if (Game.rulesManager.getRulesTarget().checkAimedLocation()) {
+            if (Game.rulesFor(game).getRulesTarget().checkAimedLocation()) {
                 return new HitData(aimedLocation, side == ToHitData.SIDE_REAR, true);
             }
         }

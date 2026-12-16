@@ -55,7 +55,7 @@ public class SRMAXHandler extends SRMHandler {
         super(t, w, g, m);
         sSalvoType = " acid-head missile(s) ";
 
-        nSalvoBonus = Game.rulesManager.getRulesAmmo().getAXMissileModifier();
+        nSalvoBonus = Game.rulesFor(game).getRulesAmmo().getAXMissileModifier();
         damageType = DamageType.ACID;
         generalDamageType = HitDamageType.DAMAGE_AX;
     }

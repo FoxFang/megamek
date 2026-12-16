@@ -71,7 +71,7 @@ public class FlamerHandler extends WeaponHandler {
     protected void handleEntityDamage(Entity entityTarget, Vector<Report> vPhaseReport, IBuilding bldg, int hits,
           int nCluster, int bldgAbsorbs) {
         boolean flamerHeatAndDamage =
-              Game.rulesManager.getRulesWeapons().flamerHeatAndDamage(game.getOptions().booleanOption(OptionsConstants.BASE_FLAMER_HEAT));
+              Game.rulesFor(game).getRulesWeapons().flamerHeatAndDamage(game.getOptions().booleanOption(OptionsConstants.BASE_FLAMER_HEAT));
         Entity entity = game.getEntity(weaponAttackAction.getEntityId());
 
         if (entity == null) {

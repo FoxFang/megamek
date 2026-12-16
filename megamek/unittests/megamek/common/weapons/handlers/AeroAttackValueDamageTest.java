@@ -66,9 +66,6 @@ import megamek.common.game.Game;
 import megamek.common.net.packets.Packet;
 import megamek.common.options.OptionsConstants;
 import megamek.common.rolls.Roll;
-import megamek.common.rules.RulesManager;
-import megamek.common.rules.core.CoreRulesManager;
-import megamek.common.rules.totalwarfare.TWRulesManager;
 import megamek.common.units.Aero;
 import megamek.common.units.AeroSpaceFighter;
 import megamek.common.units.BipedMek;
@@ -92,7 +89,6 @@ import megamek.common.weapons.capitalWeapons.naval.NL45Weapon;
 import megamek.common.weapons.capitalWeapons.naval.NL55Weapon;
 import megamek.common.weapons.subCapitalWeapons.SubCapLaserWeapon1;
 import megamek.server.totalWarfare.TWGameManager;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -123,7 +119,6 @@ class AeroAttackValueDamageTest extends GameBoardTestCase {
         );
     }
 
-    private final RulesManager originalRules = Game.rulesManager;
     private TWGameManager gameManager;
     private Game game;
     private Player attackerOwner;
@@ -160,11 +155,6 @@ class AeroAttackValueDamageTest extends GameBoardTestCase {
             target.initializeArmor(STARTING_ARMOR, location);
         }
         placeAirborne(target, new Coords(4, 4));
-    }
-
-    @AfterEach
-    void restoreRules() {
-        Game.rulesManager = originalRules;
     }
 
     private void placeAirborne(Entity entity, Coords position) {
@@ -307,7 +297,7 @@ class AeroAttackValueDamageTest extends GameBoardTestCase {
     @ParameterizedTest
     @ValueSource(booleans = { false, true })
     void aBayRollOfTwoBurnsOutOnlyCapacitorPpcsInRange(boolean aeroSanity) throws Exception {
-        Game.rulesManager = new TWRulesManager();
+        game.initializeRulesManager(OptionsConstants.RULES_TW);
         game.getOptions().getOption(OptionsConstants.ADVANCED_AERO_RULES_AERO_SANITY).setValue(aeroSanity);
         game.setBoard(Board.getSpaceBoard(16, 17));
         target.setPosition(new Coords(4, 13));
@@ -342,7 +332,7 @@ class AeroAttackValueDamageTest extends GameBoardTestCase {
     @ParameterizedTest
     @CsvSource({ "false, false", "false, true", "true, false", "true, true" })
     void aBayThatBurnsOutCannotStartAFire(boolean aeroSanity, boolean intentionalIgnition) throws Exception {
-        Game.rulesManager = new TWRulesManager();
+        game.initializeRulesManager(OptionsConstants.RULES_TW);
         game.getOptions().getOption(OptionsConstants.ADVANCED_AERO_RULES_AERO_SANITY).setValue(aeroSanity);
         target.setAltitude(0);
         Dropship dropShip = addDropShip();
@@ -497,7 +487,7 @@ class AeroAttackValueDamageTest extends GameBoardTestCase {
     @CsvSource({ "false, false, 2", "false, true, 0", "true, false, 2", "true, true, 0" })
     void plasmaBayHeatMeetsTheLastArmorBeforeDamage(boolean aeroSanity, boolean core, int expectedHeat)
           throws Exception {
-        Game.rulesManager = core ? new CoreRulesManager() : new TWRulesManager();
+        game.initializeRulesManager(core ? OptionsConstants.RULES_CORE : OptionsConstants.RULES_TW);
         game.getOptions().getOption(OptionsConstants.ADVANCED_AERO_RULES_AERO_SANITY).setValue(aeroSanity);
         Mek mek = addPlasmaTarget(EquipmentType.T_ARMOR_HEAT_DISSIPATING, 1);
         Dropship dropShip = addDropShip();

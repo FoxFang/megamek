@@ -2808,7 +2808,7 @@ public abstract class Mek extends Entity implements Fortifiable, RubbleClearer, 
         int roll;
 
         if ((aimedLocation != LOC_NONE) && !aimingMode.isNone()) {
-            if (Game.rulesManager.getRulesTarget().checkAimedLocation()) {
+            if (Game.rulesFor(game).getRulesTarget().checkAimedLocation()) {
                 return new HitData(aimedLocation, side == ToHitData.SIDE_REAR, true);
             }
         }
@@ -2983,10 +2983,10 @@ public abstract class Mek extends Entity implements Fortifiable, RubbleClearer, 
             }
 
             if (side == ToHitData.SIDE_FRONT || side == ToHitData.SIDE_LEFT || side == ToHitData.SIDE_RIGHT) {
-                return new HitData(Game.rulesManager.getRulesCharts().getPunchHitLocation(roll, side));
+                return new HitData(Game.rulesFor(game).getRulesCharts().getPunchHitLocation(roll, side));
             }
             if (side == ToHitData.SIDE_REAR) {
-                return new HitData(Game.rulesManager.getRulesCharts().getPunchHitLocation(roll, ToHitData.SIDE_REAR),
+                return new HitData(Game.rulesFor(game).getRulesCharts().getPunchHitLocation(roll, ToHitData.SIDE_REAR),
                       true);
             }
         }
@@ -4159,7 +4159,7 @@ public abstract class Mek extends Entity implements Fortifiable, RubbleClearer, 
                 gyroMessage = Messages.getString("PilotingRoll.Gyro.Gyro");
             }
             gyroMessage += " " + String.valueOf(gyroHits) + " " + Messages.getString("PilotingRoll.Gyro.Damaged");
-            roll.addModifier(Game.rulesManager.getRulesPSR().getGyroModifier(gyroHits, getGyroType()), gyroMessage);
+            roll.addModifier(Game.rulesFor(game).getRulesPSR().getGyroModifier(gyroHits, getGyroType()), gyroMessage);
         }
 
         // EI bonus?
@@ -4243,7 +4243,7 @@ public abstract class Mek extends Entity implements Fortifiable, RubbleClearer, 
 
     @Override
     public int getMaxElevationChange() {
-        return Game.rulesManager.getRulesMovement().reduceMaxElevation(this) ? 1 : getMaxDisplacementElevationChange();
+        return Game.rulesFor(game).getRulesMovement().reduceMaxElevation(this) ? 1 : getMaxDisplacementElevationChange();
     }
 
     /**
@@ -6331,7 +6331,7 @@ public abstract class Mek extends Entity implements Fortifiable, RubbleClearer, 
         // if it's a leg, the entity falls
         if (game != null && locationIsLeg(loc) && canFall()) {
             game.addPSR(new PilotingRollData(getId(), TargetRoll.AUTOMATIC_FAIL,
-                  Game.rulesManager.getRulesPSR().getLegDestroyedModifier(),
+                  Game.rulesFor(game).getRulesPSR().getLegDestroyedModifier(),
                   "leg "
                         + "destroyed"));
         }
@@ -7060,7 +7060,7 @@ public abstract class Mek extends Entity implements Fortifiable, RubbleClearer, 
         // as being immobilized as well, which makes sense because the 'Mek
         // certainly isn't leaving that hex under its own power anymore.
 
-        int hitsToDestroyGyro = Game.rulesManager.getRulesEquipment().hitsToDestroyGyro(gyroType);
+        int hitsToDestroyGyro = Game.rulesFor(game).getRulesEquipment().hitsToDestroyGyro(gyroType);
 
         return getGyroHits() >= hitsToDestroyGyro;
     }

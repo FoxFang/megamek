@@ -41,12 +41,9 @@ import megamek.common.board.Coords;
 import megamek.common.equipment.Engine;
 import megamek.common.equipment.EquipmentType;
 import megamek.common.game.Game;
-import megamek.common.rules.RulesManager;
-import megamek.common.rules.core.CoreRulesManager;
-import megamek.common.rules.totalwarfare.TWRulesManager;
+import megamek.common.options.OptionsConstants;
 import megamek.common.units.BipedMek;
 import megamek.common.units.Mek;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -57,7 +54,6 @@ import org.junit.jupiter.api.Test;
  * p.103).
  */
 class HeatPhaseOutsideHeatTest {
-    private RulesManager originalRules;
     private TWGameManager manager;
     private Mek mek;
 
@@ -68,7 +64,6 @@ class HeatPhaseOutsideHeatTest {
 
     @BeforeEach
     void deploy() {
-        originalRules = Game.rulesManager;
         manager = new TWGameManager();
         Game game = manager.getGame();
         game.setBoard(Board.createEmptyBoard(1, 1));
@@ -87,11 +82,6 @@ class HeatPhaseOutsideHeatTest {
         game.addEntity(mek);
     }
 
-    @AfterEach
-    void restoreRules() {
-        Game.rulesManager = originalRules;
-    }
-
     /** @return The heat the Heat Phase added to the Mek, which has no heat sinks and builds no heat of its own */
     private int outsideHeatInTheHeatPhase() {
         assertEquals(0, mek.getHeatCapacityWithWater());
@@ -102,7 +92,7 @@ class HeatPhaseOutsideHeatTest {
 
     @Test
     void totalWarfareHalvesEachHitBeforeTheCap() {
-        Game.rulesManager = new TWRulesManager();
+        manager.getGame().initializeRulesManager(OptionsConstants.RULES_TW);
         for (int hit = 0; hit < 4; hit++) {
             mek.addOutsideHeat(10, new HitData(Mek.LOC_LEFT_TORSO));
         }
@@ -113,7 +103,7 @@ class HeatPhaseOutsideHeatTest {
 
     @Test
     void totalWarfareArmorStrippedAfterTheHitKeepsItsHeatHalved() {
-        Game.rulesManager = new TWRulesManager();
+        manager.getGame().initializeRulesManager(OptionsConstants.RULES_TW);
         mek.addOutsideHeat(6, new HitData(Mek.LOC_LEFT_TORSO));
         mek.setArmor(0, Mek.LOC_LEFT_TORSO);
         mek.addOutsideHeat(6, new HitData(Mek.LOC_LEFT_TORSO));
@@ -124,7 +114,7 @@ class HeatPhaseOutsideHeatTest {
 
     @Test
     void totalWarfareJudgesTheArmorFaceTheHitStruck() {
-        Game.rulesManager = new TWRulesManager();
+        manager.getGame().initializeRulesManager(OptionsConstants.RULES_TW);
         mek.initializeRearArmor(5, Mek.LOC_LEFT_TORSO);
         mek.setArmor(0, Mek.LOC_LEFT_TORSO, true);
         mek.addOutsideHeat(6, new HitData(Mek.LOC_LEFT_TORSO, true));
@@ -136,7 +126,7 @@ class HeatPhaseOutsideHeatTest {
 
     @Test
     void coreNegatesTheHeatOfHitsOnLocationsThatKeepTheirArmor() {
-        Game.rulesManager = new CoreRulesManager();
+        manager.getGame().initializeRulesManager(OptionsConstants.RULES_CORE);
         mek.setArmor(0, Mek.LOC_RIGHT_TORSO);
         mek.addOutsideHeat(6, new HitData(Mek.LOC_LEFT_TORSO));
         mek.addOutsideHeat(6, new HitData(Mek.LOC_RIGHT_TORSO));
@@ -146,7 +136,7 @@ class HeatPhaseOutsideHeatTest {
 
     @Test
     void coreNegatesHeatWithoutALocationWhileAnyArmorIsLeft() {
-        Game.rulesManager = new CoreRulesManager();
+        manager.getGame().initializeRulesManager(OptionsConstants.RULES_CORE);
         for (int location = 1; location < mek.locations(); location++) {
             mek.setArmor(0, location);
         }

@@ -455,7 +455,7 @@ public class EquipmentType implements ITechnology {
         // Special case: discharged M- and B-pods shouldn't explode.
         if ((this instanceof MPodWeapon) || (this instanceof BPodWeapon)) {
             boolean explosivePods =
-                  Game.rulesManager.getRulesExplosions().arePodsExplosive(mounted);
+                  Game.rules().getRulesExplosions().arePodsExplosive(mounted);
             if (!explosivePods) {
                 return false;
             }
@@ -472,7 +472,7 @@ public class EquipmentType implements ITechnology {
         // special-case. RACs only explode when jammed, and only under rules that have that explosion
         if ((mounted.getType() instanceof WeaponType) &&
               (((WeaponType) mounted.getType()).getAmmoType() == AmmoType.AmmoTypeEnum.AC_ROTARY)) {
-            if (!mounted.isJammed() || !Game.rulesManager.getRulesExplosions().jammedRotaryAutocannonExplodes()) {
+            if (!mounted.isJammed() || !Game.rules().getRulesExplosions().jammedRotaryAutocannonExplodes()) {
                 return false;
             }
         }

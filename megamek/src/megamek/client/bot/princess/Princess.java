@@ -1287,7 +1287,7 @@ public class Princess extends BotClient {
      * @return {@code true} if the unit may enter the board during this round's movement phase
      */
     boolean canWalkOnThisRound(Entity entity) {
-        return Game.rulesManager.getRulesGame().canWalkOnThisRound(entity);
+        return Game.rulesFor(entity.getGame()).getRulesGame().canWalkOnThisRound(entity);
     }
 
     private @Nullable Coords getDeploymentCoords(final Entity entity,
@@ -3548,7 +3548,7 @@ public class Princess extends BotClient {
         int recurring = mover.getEngineCritHeat();
 
         if (!leavingThisHex && isStandingInFire(mover)) {
-            recurring += Game.rulesManager.getRulesArmor().reduceNonLocationHeat(mover, FIRE_HEAT_PER_TURN);
+            recurring += Game.rulesFor(mover.getGame()).getRulesArmor().reduceNonLocationHeat(mover, FIRE_HEAT_PER_TURN);
         }
 
         return recurring;

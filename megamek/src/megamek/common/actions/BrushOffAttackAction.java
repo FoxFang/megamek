@@ -158,7 +158,7 @@ public class BrushOffAttackAction extends AbstractAttackAction {
 
         // Under Core rules an attached pod stays until its location is destroyed
         if ((target.getTargetType() == Targetable.TYPE_I_NARC_POD)
-              && !Game.rulesManager.getRulesPhysical().canRemoveINarcPods()) {
+              && !Game.rulesFor(game).getRulesPhysical().canRemoveINarcPods()) {
             return new ToHitData(TargetRoll.IMPOSSIBLE, "iNarc pods can not be removed under Core rules");
         }
 

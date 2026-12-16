@@ -483,7 +483,7 @@ public class ClubAttackAction extends PhysicalAttackAction {
 
         // Can we club the prone mek?
         if ((target instanceof Entity) && ((Entity) target).isProne()) {
-            if (Game.rulesManager.getRulesPhysical().cannotClubProne(targetElevation, attackerElevation)) {
+            if (Game.rulesFor(game).getRulesPhysical().cannotClubProne(targetElevation, attackerElevation)) {
                 return new ToHitData(TargetRoll.IMPOSSIBLE,
                       Messages.getString("PhysicalAttackAction.ProneMekClub"));
             }

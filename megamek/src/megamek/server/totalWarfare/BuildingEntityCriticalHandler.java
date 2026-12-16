@@ -155,7 +155,7 @@ class BuildingEntityCriticalHandler extends AbstractTWRuleHandler {
         WeaponMounted weapon = candidates.get(Compute.randomInt(candidates.size()));
         weapon.setHit(true);
         // An autocannon can ignore its first critical hit, whatever unit mounts it (Core pp.92, 183)
-        Game.rulesManager.getRulesWeapons().setACHit(null, weapon, reports, building.getId());
+        Game.rulesFor(getGame()).getRulesWeapons().setACHit(null, weapon, reports, building.getId());
         if (!weapon.isHit()) {
             return;
         }

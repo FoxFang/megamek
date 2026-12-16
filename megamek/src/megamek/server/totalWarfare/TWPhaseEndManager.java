@@ -37,9 +37,7 @@ import megamek.common.Player;
 import megamek.common.Report;
 import megamek.common.enums.GamePhase;
 import megamek.common.event.GameVictoryEvent;
-import megamek.common.options.IOption;
 import megamek.common.options.OptionsConstants;
-import megamek.common.rules.core.CoreRulesManager;
 import megamek.common.units.Entity;
 import megamek.logging.MMLogger;
 import megamek.server.ServerHelper;
@@ -68,15 +66,7 @@ record TWPhaseEndManager(TWGameManager gameManager) {
         switch (gameManager.getGame().getPhase()) {
             case LOUNGE:
                 gameManager.getGame().addReports(gameManager.getMainPhaseReport());
-                // Case for if the options didn't set the rules properly
-                IOption rules_system = gameManager.getGame().getOptions().getOption(OptionsConstants.RULES_SYSTEM);
-                String loadedOption = (gameManager.getGame().rulesManager instanceof CoreRulesManager) ?
-                      OptionsConstants.RULES_CORE : OptionsConstants.RULES_TW;
-                if (rules_system == null) {
-                    gameManager.getGame().initializeRulesManager(OptionsConstants.RULES_CORE);
-                } else if (!rules_system.stringValue().equals(loadedOption)) {
-                    gameManager.getGame().initializeRulesManager(rules_system.stringValue());
-                }
+                gameManager.getGame().refreshRulesFromOptions();
                 gameManager.changePhase(GamePhase.EXCHANGE);
                 break;
             case EXCHANGE:

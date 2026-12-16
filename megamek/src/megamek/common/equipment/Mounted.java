@@ -574,7 +574,7 @@ public class Mounted<T extends EquipmentType> implements Serializable, RoundUpda
         jammed = jammedThisPhase;
 
         if ((type instanceof MiscType) && type.hasFlag(MiscType.F_SHIELD) &&
-              Game.rulesManager.getRulesPhysical().phaseChangeShield() &&
+              Game.rulesFor(entity == null ? null : entity.getGame()).getRulesPhysical().phaseChangeShield() &&
               !this.curMode().equals(MiscType.S_NO_SHIELD)) {
             if (!this.getEntity().isCharging() || phase.isEnd()) {
                 this.setMode(MiscType.S_NO_SHIELD);
@@ -1051,7 +1051,7 @@ public class Mounted<T extends EquipmentType> implements Serializable, RoundUpda
     }
 
     public void setPendingDump(boolean b) {
-        if (Game.rulesManager.getRulesGame().ammoDumping()) {
+        if (Game.rulesFor(entity == null ? null : entity.getGame()).getRulesGame().ammoDumping()) {
             m_bPendingDump = b;
         } else {
             m_bPendingDump = false;
@@ -1063,7 +1063,7 @@ public class Mounted<T extends EquipmentType> implements Serializable, RoundUpda
     }
 
     public void setDumping(boolean b) {
-        if (Game.rulesManager.getRulesGame().ammoDumping()) {
+        if (Game.rulesFor(entity == null ? null : entity.getGame()).getRulesGame().ammoDumping()) {
             m_bDumping = b;
         } else {
             m_bDumping = false;

@@ -85,7 +85,7 @@ public class ThunderBoltWeaponHandler extends MissileWeaponHandler {
         } else {
             minRange = weaponType.getMinimumRange();
         }
-        toReturn = Game.rulesManager.getRulesWeapons()
+        toReturn = Game.rulesFor(game).getRulesWeapons()
                                     .thunderboltMinimum(toReturn, nRange, minRange, weapon.isHotLoaded());
 
         if (target.isConventionalInfantry()) {
@@ -197,7 +197,7 @@ public class ThunderBoltWeaponHandler extends MissileWeaponHandler {
             vPhaseReport.add(r);
             Roll diceRoll = Compute.rollD6(1);
 
-            if (Game.rulesManager.getRulesEquipment().checkAMSSingleMissile(diceRoll.getIntValue())) {
+            if (Game.rulesFor(game).getRulesEquipment().checkAMSSingleMissile(diceRoll.getIntValue())) {
                 r = new Report(3240);
                 r.subject = subjectId;
                 r.add("missile");

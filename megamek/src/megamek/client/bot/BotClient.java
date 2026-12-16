@@ -323,6 +323,10 @@ public abstract class BotClient extends Client {
     public class CalculateBotTurn implements Runnable {
         @Override
         public void run() {
+            getGame().runInContext(this::calculateTurn);
+        }
+
+        private void calculateTurn() {
             // Lifecycle bracket plus a Throwable net: a calc thread that dies uncaught leaves the
             // server waiting on a move forever, with nothing in any log. Both freeze investigations
             // needed exactly these lines.
@@ -459,7 +463,7 @@ public abstract class BotClient extends Client {
 
                         // If AMS can make multiple attacks
                         WeaponAttackAction secondWaa = null;
-                        if (Game.rulesManager.getRulesEquipment().getAMSMultiShot()) {
+                        if (Game.rulesFor(game).getRulesEquipment().getAMSMultiShot()) {
                             secondWaa = Compute.getSecondHighestExpectedDamage(game, evt.getWAAs(), true);
                         }
 

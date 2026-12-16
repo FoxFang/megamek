@@ -418,7 +418,7 @@ public abstract class MekWithArms extends Mek {
     }
 
     private void addAttemptStandingPenalties(PilotingRollData roll) {
-        Game.rulesManager.getRulesPSR().standing(roll);
+        Game.rulesFor(game).getRulesPSR().standing(roll);
 
         if (hasQuirk(OptionsConstants.QUIRK_NEG_NO_ARMS)) {
             roll.addModifier(2, "no/minimal arms");
@@ -446,7 +446,7 @@ public abstract class MekWithArms extends Mek {
 
     @Override
     public int getRunMP(MPCalculationSetting mpCalculationSetting) {
-        return Game.rulesManager.getRulesMovement().getMekRunMP(countBadLegs(), getWalkMP(mpCalculationSetting),
+        return Game.rulesFor(game).getRulesMovement().getMekRunMP(countBadLegs(), getWalkMP(mpCalculationSetting),
               super.getRunMP(mpCalculationSetting), false);
     }
 

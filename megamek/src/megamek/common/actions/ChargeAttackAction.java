@@ -302,7 +302,7 @@ public class ChargeAttackAction extends DisplacementAttackAction {
             toHit.addModifier(+1, "attacker is spotting");
         }
         // piloting skill differential
-        int pilotDiffModifier = Game.rulesManager.getRulesPhysical()
+        int pilotDiffModifier = Game.rulesFor(game).getRulesPhysical()
               .getPilotDiffModifier(attackingEntity.getCrew().getPiloting(), te.getCrew().getPiloting(), te.isImmobile());
         if (pilotDiffModifier != 0) {
             toHit.addModifier(pilotDiffModifier, "piloting skill differential");
@@ -521,7 +521,7 @@ public class ChargeAttackAction extends DisplacementAttackAction {
     }
 
     public static int getDamageFor(Entity entity, Entity target, boolean tacOps, int mos, int hexesMoved) {
-        return Game.rulesManager.getRulesPhysical().getChargeDamage(entity, target, tacOps, mos, hexesMoved);
+        return Game.rulesFor(entity.getGame()).getRulesPhysical().getChargeDamage(entity, target, tacOps, mos, hexesMoved);
     }
 
     /**
@@ -546,7 +546,7 @@ public class ChargeAttackAction extends DisplacementAttackAction {
         // (same as buildings which have no tonnage)
         double effectiveTargetWeight = (target instanceof Dropship) ? entity.getWeight() : target.getWeight();
 
-        int damageTaken = Game.rulesManager.getRulesPhysical().getChargeDamageTakenBy(entity, effectiveTargetWeight,
+        int damageTaken = Game.rulesFor(entity.getGame()).getRulesPhysical().getChargeDamageTakenBy(entity, effectiveTargetWeight,
               tacOps, distance);
 
         // A charging bulldozer takes half the usual damage, rounded down (TacOps). This stacks

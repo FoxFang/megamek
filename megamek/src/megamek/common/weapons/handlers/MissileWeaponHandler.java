@@ -91,7 +91,7 @@ public class MissileWeaponHandler extends AmmoWeaponHandler {
         super(t, w, g, m);
         generalDamageType = HitDamageType.DAMAGE_MISSILE;
         advancedAMS =
-              Game.rulesManager.getRulesEquipment().getAMSReduction(g.getOptions().booleanOption(OptionsConstants.ADVANCED_COMBAT_TAC_OPS_AMS));
+              Game.rulesFor(game).getRulesEquipment().getAMSReduction(g.getOptions().booleanOption(OptionsConstants.ADVANCED_COMBAT_TAC_OPS_AMS));
         advancedPD = g.getOptions().booleanOption(OptionsConstants.ADVANCED_AERO_RULES_STRATOPS_ADV_POINT_DEFENSE);
         multiAMS = g.getOptions().booleanOption(OptionsConstants.ADVANCED_COMBAT_MULTI_USE_AMS);
         sSalvoType = " missile(s) ";
@@ -197,9 +197,9 @@ public class MissileWeaponHandler extends AmmoWeaponHandler {
             }
         } else if (EquipmentActivation.isGuidanceActive(mLinker, MiscType.F_APOLLO)
               && (ammoType.getAmmoType() == AmmoType.AmmoTypeEnum.MRM)) {
-            nMissilesModifier += Game.rulesManager.getRulesWeapons().getMRMClusterModifier(true);
+            nMissilesModifier += Game.rulesFor(game).getRulesWeapons().getMRMClusterModifier(true);
         } else if (ammoType.getAmmoType() == AmmoType.AmmoTypeEnum.MRM) {
-            nMissilesModifier += Game.rulesManager.getRulesWeapons().getMRMClusterModifier(false);
+            nMissilesModifier += Game.rulesFor(game).getRulesWeapons().getMRMClusterModifier(false);
         } else if (ammoType.getAmmoType() == AmmoType.AmmoTypeEnum.ATM) {
             if (bECMAffected) {
                 // ECM prevents bonus
@@ -591,12 +591,12 @@ public class MissileWeaponHandler extends AmmoWeaponHandler {
                     }
 
                     // Can we fire the AMS multiple times?
-                    if (!multiAMS && !Game.rulesManager.getRulesEquipment().getAMSMultiShot()) {
+                    if (!multiAMS && !Game.rulesFor(game).getRulesEquipment().getAMSMultiShot()) {
                         // set the ams as having fired
                         counter.setUsedThisRound(true);
                     }
 
-                    if (Game.rulesManager.getRulesEquipment().getAMSMultiShot()) {
+                    if (Game.rulesFor(game).getRulesEquipment().getAMSMultiShot()) {
                         if (!multiAMS && !isAMS) {
                             counter.setUsedThisRound(true);
                         }

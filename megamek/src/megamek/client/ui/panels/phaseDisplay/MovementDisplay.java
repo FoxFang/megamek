@@ -709,13 +709,13 @@ public class MovementDisplay extends ActionPhaseDisplay {
         }
 
         // If it has not deployed yet, draw the deployment
-        if (Game.rulesManager.getRulesGame().isWalkOnDeployment() && !selectedEntity.isDeployed()) {
+        if (Game.rulesFor(game).getRulesGame().isWalkOnDeployment() && !selectedEntity.isDeployed()) {
             markDeploymentHexes(selectedEntity);
             DeploymentHelper facingHelper = new DeploymentHelper(clientgui);
-            if (game != null && Game.rulesManager.getRulesGame().canWalkOnThisRound(selectedEntity)) {
+            if (game != null && Game.rulesFor(game).getRulesGame().canWalkOnThisRound(selectedEntity)) {
                 facingHelper.setStartingFacing(selectedEntity, game.getPlayersList(), null);
             }
-        } else if (Game.rulesManager.getRulesGame().isWalkOnDeployment() && selectedEntity.isDeployed()) {
+        } else if (Game.rulesFor(game).getRulesGame().isWalkOnDeployment() && selectedEntity.isDeployed()) {
             markDeploymentHexes(null);
         }
 
@@ -986,7 +986,7 @@ public class MovementDisplay extends ActionPhaseDisplay {
         getBtn(MoveCommand.MOVE_DESCEND).setToolTipText(
                 Messages.getString("MovementDisplay.moveDescendTip"));
         boolean clearDeployEnabled = ((selectedUnit.isDeployed() && (cmd != null) && cmd.contains(MoveStepType.DEPLOY) ||
-                                       !selectedUnit.isDeployed() && Game.rulesManager.getRulesGame()
+                                       !selectedUnit.isDeployed() && Game.rulesFor(game).getRulesGame()
                                                                                       .canWalkOnThisRound(selectedUnit)));
         getBtn(MoveCommand.MOVE_CLEAR_DEPLOY).setEnabled(clearDeployEnabled);
         getBtn(MoveCommand.MOVE_CLEAR_DEPLOY).setToolTipText(Messages.getString("MovementDisplay.moveClearDeployTip"));
@@ -2927,7 +2927,7 @@ public class MovementDisplay extends ActionPhaseDisplay {
             return;
         }
 
-        if (Game.rulesManager.getRulesGame().isWalkOnDeployment() && currentlySelectedEntity != null) {
+        if (Game.rulesFor(game).getRulesGame().isWalkOnDeployment() && currentlySelectedEntity != null) {
             if (cmd == null) {
                 cmd = new MovePath(game, currentlySelectedEntity);
             }
@@ -3001,7 +3001,7 @@ public class MovementDisplay extends ActionPhaseDisplay {
         if (shiftHeld &&
             (cmd != null) &&
             cmd.getLastStep() != null &&
-            Game.rulesManager.getRulesGame().isWalkOnDeployment()) {
+            Game.rulesFor(game).getRulesGame().isWalkOnDeployment()) {
             MoveStep lastStep = cmd.getLastStep();
             if (lastStep.getType() == MoveStepType.START_JUMP) {
                 lastStep = cmd.getStep(0);
@@ -3307,7 +3307,7 @@ public class MovementDisplay extends ActionPhaseDisplay {
                         // Calculate piloting roll to stay standing after DFA
                         PilotingRollData pilotRoll = currentlySelectedEntity.getBasePilotingRoll(
                                 EntityMovementType.MOVE_JUMP);
-                        pilotRoll.addModifier(Game.rulesManager.getRulesPSR().getSuccessfulDFAModifier(),
+                        pilotRoll.addModifier(Game.rulesFor(game).getRulesPSR().getSuccessfulDFAModifier(),
                                               Messages.getString(
                                                       "MovementDisplay"
                                                       + ".DFADialog"

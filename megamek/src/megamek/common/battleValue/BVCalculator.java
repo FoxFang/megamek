@@ -1436,7 +1436,7 @@ public abstract class BVCalculator {
         bvReport.addLine("TAG Bonus (" + tagCount + " Tag" + (tagCount == 1 ? "" : "s") + "):", "", "");
         // In the lobby, bombs are represented as a bombChoices array, only later is it
         // real Mounted.
-        double modifiedBV = Game.rulesManager.getRulesGame().tagBVBump(entity, bvReport, adjustedBV, tagCount,
+        double modifiedBV = Game.rulesFor(entity.getGame()).getRulesGame().tagBVBump(entity, bvReport, adjustedBV, tagCount,
               onlyRearTag);
         boolean hasGuided = modifiedBV != adjustedBV;
         adjustedBV = modifiedBV;

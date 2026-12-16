@@ -122,7 +122,7 @@ public class ATMHandler extends MissileWeaponHandler {
 
     @Override
     protected int calculateNumCluster() {
-        return Game.rulesManager.getRulesWeapons().getATMClusterSize();
+        return Game.rulesFor(game).getRulesWeapons().getATMClusterSize();
     }
 
     /**

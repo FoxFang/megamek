@@ -136,7 +136,7 @@ public class WeaponMounted extends Mounted<WeaponType> {
             return getType().getRackSize() * damagePerShot;
         }
 
-        return Game.rulesManager.getRulesExplosions().equipmentDamage(this, getType());
+        return Game.rulesFor(getEntity() == null ? null : getEntity().getGame()).getRulesExplosions().equipmentDamage(this, getType());
     }
 
     /**

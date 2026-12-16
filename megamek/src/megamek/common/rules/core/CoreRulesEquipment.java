@@ -113,7 +113,7 @@ public class CoreRulesEquipment extends RulesEquipment {
     @Override
     public int getMascFailure(int nLevel) {
         nLevel += 1;
-        return Game.rulesManager.getRulesCharts().escalatingFailure(nLevel);
+        return Game.rules().getRulesCharts().escalatingFailure(nLevel);
     }
 
     /**
@@ -122,7 +122,7 @@ public class CoreRulesEquipment extends RulesEquipment {
      */
     @Override
     public int getBlueShieldTarget(int blueShieldRounds) {
-        return Game.rulesManager.getRulesCharts().escalatingFailure(blueShieldRounds - 5);
+        return Game.rules().getRulesCharts().escalatingFailure(blueShieldRounds - 5);
     }
 
     /**
@@ -131,7 +131,7 @@ public class CoreRulesEquipment extends RulesEquipment {
      */
     @Override
     public int radicalHeatSinkSuccessTarget(int consecutiveRounds) {
-        return Game.rulesManager.getRulesCharts().escalatingFailure(consecutiveRounds);
+        return Game.rules().getRulesCharts().escalatingFailure(consecutiveRounds);
     }
 
     /**

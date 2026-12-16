@@ -116,7 +116,7 @@ public class CoreRulesUnits extends RulesUnits {
                 roll.addModifier(2, "2 legs destroyed");
                 break;
             case 3:
-                roll.addModifier(Game.rulesManager.getRulesPSR().getLegDestroyedModifier(), "3 legs destroyed");
+                roll.addModifier(Game.rules().getRulesPSR().getLegDestroyedModifier(), "3 legs destroyed");
                 break;
         }
     }

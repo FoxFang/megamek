@@ -79,11 +79,11 @@ public enum TaserEffects {
         OptionalInt armorModifier = switch (armorType) {
             case EquipmentType.T_ARMOR_ANTI_PENETRATIVE_ABLATION -> {
                 // Core p.201 negates the effect at impact. IO:AE p.80 gives -2 only if armor remains.
-                if (Game.rulesManager.getRulesArmor().blocksAblationTaserEffect()) {
+                if (Game.rules().getRulesArmor().blocksAblationTaserEffect()) {
                     yield OptionalInt.empty();
                 }
                 yield OptionalInt.of(entityTarget.getArmor(hit) > 0
-                      ? Game.rulesManager.getRulesArmor().ablationArmorPiercingModifier() : 0);
+                      ? Game.rules().getRulesArmor().ablationArmorPiercingModifier() : 0);
             }
             case EquipmentType.T_ARMOR_REACTIVE, EquipmentType.T_ARMOR_BA_REACTIVE -> OptionalInt.empty();
             // Battle armor-grade reflective armor has none of the drawbacks (TO:AUE p.93).

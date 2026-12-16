@@ -92,7 +92,7 @@ public final class ScanMission {
     public static RulesScanning scanningRules(@Nullable Game game) {
         boolean isTacOpsScanning = (game != null)
               && game.getOptions().booleanOption(OptionsConstants.ADVANCED_TAC_OPS_SCANNING);
-        return isTacOpsScanning ? TAC_OPS_SCANNING : Game.rulesManager.getRulesScanning();
+        return isTacOpsScanning ? TAC_OPS_SCANNING : Game.rulesFor(game).getRulesScanning();
     }
 
     /**

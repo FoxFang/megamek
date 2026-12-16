@@ -110,7 +110,6 @@ import megamek.common.rolls.Roll;
 import megamek.common.rolls.TargetRoll;
 import megamek.common.rules.RulesPSR;
 import megamek.common.rules.RulesUnderwater;
-import megamek.common.rules.core.CoreRulesManager;
 import megamek.common.turns.CounterGrappleTurn;
 import megamek.common.turns.PrephaseTurn;
 import megamek.common.turns.SpecificEntityTurn;
@@ -239,7 +238,7 @@ public class TWGameManager extends AbstractGameManager {
 
         for (Entity entity : game.inGameTWEntities()) {
             if (entity.getCrew().hasPendingConRolls()) {
-                Vector<Report> tempReport = Game.rulesManager.getRulesPilot().rollConRolls(entity, toughness);
+                Vector<Report> tempReport = Game.rulesFor(game).getRulesPilot().rollConRolls(entity, toughness);
                 if (tempReport != null) {
                     vPhaseReport.addAll(tempReport);
                 }
@@ -293,7 +292,7 @@ public class TWGameManager extends AbstractGameManager {
         EquipmentType.initializeTypes();
         game.getOptions().initialize();
         game.getOptions().loadOptions();
-        initializeRules();
+        game.refreshRulesFromOptions();
 
         game.setPhase(GamePhase.LOUNGE);
         MapSettings mapSettings = game.getMapSettings();
@@ -316,19 +315,6 @@ public class TWGameManager extends AbstractGameManager {
     public TWGameManager(@Nullable TWDamageManager damageManager) {
         this();
         setDamageManager(damageManager);
-    }
-
-    private void initializeRules() {
-        IOption rules_system = null;
-        rules_system = game.getOptions().getOption(OptionsConstants.RULES_SYSTEM);
-
-        String loadedOption = (game.rulesManager instanceof CoreRulesManager) ?
-                              OptionsConstants.RULES_CORE : OptionsConstants.RULES_TW;
-        if (rules_system == null) {
-            game.initializeRulesManager(OptionsConstants.RULES_CORE);
-        } else if (!rules_system.stringValue().equals(loadedOption)) {
-            game.initializeRulesManager(rules_system.stringValue());
-        }
     }
 
     public void setDamageManager(TWDamageManager damageManager) {
@@ -1034,6 +1020,10 @@ public class TWGameManager extends AbstractGameManager {
 
     @Override
     public void handlePacket(int connectionId, Packet packet) {
+        game.runInContext(() -> handleGamePacket(connectionId, packet));
+    }
+
+    private void handleGamePacket(int connectionId, Packet packet) {
         super.handlePacket(connectionId, packet);
         final Player player = game.getPlayer(connectionId);
         try {
@@ -2280,11 +2270,15 @@ public class TWGameManager extends AbstractGameManager {
 
     @Override
     protected void prepareForCurrentPhase() {
-        phasePreparationManager.managePhase();
+        game.runInContext(phasePreparationManager::managePhase);
     }
 
     @Override
     protected void executeCurrentPhase() {
+        game.runInContext(this::executeGamePhase);
+    }
+
+    private void executeGamePhase() {
         switch (game.getPhase()) {
             case EXCHANGE:
                 resetPlayersDone();
@@ -2497,7 +2491,7 @@ public class TWGameManager extends AbstractGameManager {
 
     @Override
     protected void endCurrentPhase() {
-        phaseEndManager.managePhase();
+        game.runInContext(phaseEndManager::managePhase);
     }
 
     void sendSpecialHexDisplayPackets() {
@@ -2952,12 +2946,12 @@ public class TWGameManager extends AbstractGameManager {
         while (team_order.hasMoreElements()) {
             Entity entity = (Entity) team_order.nextElement();
             if (phase.isDeployment()) {
-                if (Game.rulesManager.getRulesGame().canWalkOnThisRound(entity)) {
+                if (Game.rulesFor(game).getRulesGame().canWalkOnThisRound(entity)) {
                     continue;
                 }
             }
 
-            if (entity.isSelectableThisTurn() && Game.rulesManager.getRulesGame().eligibleForPhase(entity, phase)) {
+            if (entity.isSelectableThisTurn() && Game.rulesFor(game).getRulesGame().eligibleForPhase(entity, phase)) {
                 if (!protoMeksMoveMulti && (entity instanceof ProtoMek) && (entity.getUnitNumber() != Entity.NONE)) {
                     turns.addElement(new UnitNumberTurn(entity.getOwnerId(), entity.getUnitNumber()));
                 } else {
@@ -3074,10 +3068,10 @@ public class TWGameManager extends AbstractGameManager {
         for (Entity entity : game.inGameTWEntities()) {
             if (entity.isSelectableThisTurn()) {
                 final Player player = entity.getOwner();
-                if (phase.isDeployment() && Game.rulesManager.getRulesGame().canWalkOnThisRound(entity)) {
+                if (phase.isDeployment() && Game.rulesFor(game).getRulesGame().canWalkOnThisRound(entity)) {
                     continue;
                 }
-                if (!Game.rulesManager.getRulesGame().eligibleForPhase(entity, phase)) {
+                if (!Game.rulesFor(game).getRulesGame().eligibleForPhase(entity, phase)) {
                     continue;
                 }
                 if ((entity instanceof SpaceStation) &&
@@ -3589,7 +3583,7 @@ public class TWGameManager extends AbstractGameManager {
             for (Entity entity : game.getEntitiesVector()) {
                 if (!entity.isEligibleFor(phase)) {
                     assistants.addElement(entity);
-                } else if (!Game.rulesManager.getRulesGame().eligibleForPhase(entity, phase)) {
+                } else if (!Game.rulesFor(game).getRulesGame().eligibleForPhase(entity, phase)) {
                     // determineTurnOrder gives this unit no turn, so it must not stay selectable: a unit that can
                     // be picked without a turn of its own spends a turn that belongs to another unit.
                     LOGGER.info("[TurnOrder] {} gets no {} turn under the active rules system; marking it done",
@@ -9364,9 +9358,9 @@ public class TWGameManager extends AbstractGameManager {
             return false;
         }
         // deal damage to target
-        int damage = Game.rulesManager.getRulesPhysical().fallFromAboveDamage(
+        int damage = Game.rulesFor(game).getRulesPhysical().fallFromAboveDamage(
               Compute.getAccidentalFallFromAboveDamageFor(faller,
-                    Game.rulesManager.getRulesMovement().getAccidentalFallElevation(fallElevation, target.getHeight())),
+                    Game.rulesFor(game).getRulesMovement().getAccidentalFallElevation(fallElevation, target.getHeight())),
               target);
         report = new Report(2220);
         report.subject = target.getId();
@@ -9375,7 +9369,7 @@ public class TWGameManager extends AbstractGameManager {
         reports.add(report);
         while (damage > 0) {
             int cluster = Math.min(5, damage);
-            HitData hit = Game.rulesManager.getRulesPhysical().getFallFromAboveTable(target);
+            HitData hit = Game.rulesFor(game).getRulesPhysical().getFallFromAboveTable(target);
             hit.setGeneralDamageType(HitDamageType.DAMAGE_PHYSICAL_NONATTACK);
             reports.addAll(damageEntity(target, hit, cluster));
             damage -= cluster;
@@ -9760,12 +9754,12 @@ public class TWGameManager extends AbstractGameManager {
             // Can the violating unit move out of the way?
             MovePath stepForward = new MovePath(game, violation);
             MovePath stepBackwards = new MovePath(game, violation);
-            boolean bNoCost = !Game.rulesManager.getRulesMovement().getDominoDisplacementCostsMP();
+            boolean bNoCost = !Game.rulesFor(game).getRulesMovement().getDominoDisplacementCostsMP();
             stepForward.addStep(MoveStepType.FORWARDS, bNoCost);
             stepBackwards.addStep(MoveStepType.BACKWARDS, bNoCost);
             stepForward.compile(getGame(), violation, false);
             stepBackwards.compile(getGame(), violation, false);
-            if (Game.rulesManager.getRulesMovement().dominoEffectMovementCriteria(direction, entity, stepForward,
+            if (Game.rulesFor(game).getRulesMovement().dominoEffectMovementCriteria(direction, entity, stepForward,
                   stepBackwards, violation) && !violation.isProne() && !violation.isImmobile()) {
                 // First, the unit already in the hex makes a PSR to see if it can step out
                 Roll diceRoll = Compute.rollD6(2);
@@ -10579,7 +10573,7 @@ public class TWGameManager extends AbstractGameManager {
                       || ((weapon.getType() instanceof WeaponType weaponType)
                       && ARROW_IV_AMMO.contains(weaponType.getAmmoType()))
                       || ((firedAmmo != null) && ARROW_IV_AMMO.contains(firedAmmo.getType().getAmmoType()));
-                if (firesArrowIV && !Game.rulesManager.getRulesEquipment().antiMissileSystemsEngageArrowIV()) {
+                if (firesArrowIV && !Game.rulesFor(game).getRulesEquipment().antiMissileSystemsEngageArrowIV()) {
                     continue;
                 }
 
@@ -11653,7 +11647,7 @@ public class TWGameManager extends AbstractGameManager {
         Report r;
         final int TN = entity.getCrew().getGunnery() + 3;
         if (game.getOptions().booleanOption(OptionsConstants.ADVANCED_COMBAT_UNJAM_UAC)
-              && game.rulesManager.getRulesWeapons().canUACsJam()) {
+              && Game.rulesFor(game).getRulesWeapons().canUACsJam()) {
             r = new Report(3026);
         } else {
             r = new Report(3025);
@@ -11690,7 +11684,7 @@ public class TWGameManager extends AbstractGameManager {
                       (weaponType.getAmmoType() == AmmoType.AmmoTypeEnum.PAC) ||
                       (weaponType.getAmmoType() == AmmoType.AmmoTypeEnum.LAC)) &&
                       game.getOptions().booleanOption(OptionsConstants.ADVANCED_COMBAT_UNJAM_UAC) &&
-                      game.rulesManager.getRulesWeapons().canUACsJam()) {
+                      Game.rulesFor(game).getRulesWeapons().canUACsJam()) {
                     Roll diceRoll = Compute.rollD6(2);
                     r = new Report(3030);
                     r.indent();
@@ -12493,7 +12487,7 @@ public class TWGameManager extends AbstractGameManager {
                     // blade retracts to its original mode
                     // attackingEntity.extendBlade(paa.getArm());
                     // check for breaking a nail
-                    if (Game.rulesManager.getRulesPhysical().checkRetractableBladeBroke()) {
+                    if (Game.rulesFor(game).getRulesPhysical().checkRetractableBladeBroke()) {
                         addNewLines();
                         r = new Report(4456);
                         r.indent(2);
@@ -14232,7 +14226,7 @@ public class TWGameManager extends AbstractGameManager {
             r.subject = ae.getId();
             addReport(r);
 
-            if (Game.rulesManager.getRulesPhysical().getMaceMissedPSR()) {
+            if (Game.rulesFor(game).getRulesPhysical().getMaceMissedPSR()) {
                 if (caa.getClub().getType().hasFlag(MiscTypeFlag.S_MACE)) {
                     if (ae instanceof LandAirMek && ae.isAirborneVTOLorWIGE()) {
                         game.addControlRoll(new PilotingRollData(ae.getId(), 2, "missed a mace attack"));
@@ -14353,7 +14347,7 @@ public class TWGameManager extends AbstractGameManager {
             // A lance hitting a mek/Vehicle may cause 1 point of
             // internal damage
             if (caa.getClub().getType().hasFlag(MiscTypeFlag.S_LANCE) &&
-                  (te.getArmor(hit) > 0) && Game.rulesManager.getRulesArmor()
+                  (te.getArmor(hit) > 0) && Game.rulesFor(game).getRulesArmor()
                   .checkLancePenetration(te.getArmorType(hit.getLocation()))) {
                 Roll diceRoll2 = Compute.rollD6(2);
                 // Pierce checking report
@@ -14364,7 +14358,7 @@ public class TWGameManager extends AbstractGameManager {
                 r.add(diceRoll2);
                 addReport(r);
 
-                if (diceRoll2.getIntValue() >= Game.rulesManager.getRulesPhysical().getLanceTarget()) {
+                if (diceRoll2.getIntValue() >= Game.rulesFor(game).getRulesPhysical().getLanceTarget()) {
                     hit.makeGlancingBlow();
                     addReport(damageEntity(te, hit, 1, false, DamageType.NONE, true, false, throughFront));
                 }
@@ -14384,7 +14378,7 @@ public class TWGameManager extends AbstractGameManager {
 
             // Only an attack that hits makes the target roll to stay standing (Core p.79)
             if (te.canFall() && caa.getClub().getType().hasFlag(MiscTypeFlag.S_CLUB)) {
-                Game.rulesManager.getRulesPSR().clubImpact(game, te);
+                Game.rulesFor(game).getRulesPSR().clubImpact(game, te);
             }
 
             // Chain whips can entangle 'Mek and ProtoMek limbs. This
@@ -15894,7 +15888,7 @@ public class TWGameManager extends AbstractGameManager {
             cluster = checkForSpikes(ae, hit.getLocation(), cluster, te, Mek.LOC_CENTER_TORSO);
 
             if (ae.hasShield()) {
-                HitData hitShield = Game.rulesManager.getRulesPhysical().shieldChargeDamage(ae);
+                HitData hitShield = Game.rulesFor(game).getRulesPhysical().shieldChargeDamage(ae);
                 if (hitShield != null) {
                     r = new Report(4247);
                     r.subject = ae.getId();
@@ -15996,7 +15990,7 @@ public class TWGameManager extends AbstractGameManager {
                 }
                 cluster = checkForSpikes(te, hit.getLocation(), cluster, ae, Mek.LOC_CENTER_TORSO);
 
-                if (Game.rulesManager.getRulesPhysical().isLanceCharging() && firstCluster) {
+                if (Game.rulesFor(game).getRulesPhysical().isLanceCharging() && firstCluster) {
                     boolean hasLance = false;
                     boolean secondLance = false;
                     for (MiscMounted getClub : ae.getClubs()) {
@@ -16974,7 +16968,7 @@ public class TWGameManager extends AbstractGameManager {
         addReport(doEntityDisplacement(ae,
               dest,
               dest,
-              new PilotingRollData(ae.getId(), Game.rulesManager.getRulesPSR().getSuccessfulDFAModifier(),
+              new PilotingRollData(ae.getId(), Game.rulesFor(game).getRulesPSR().getSuccessfulDFAModifier(),
                     "executed death from above")));
 
         // entity isn't DFA-ing anymore
@@ -17016,7 +17010,7 @@ public class TWGameManager extends AbstractGameManager {
                   attacker.getPosition(),
                   dfaAttack.getTargetPos(),
                   new PilotingRollData(attacker.getId(),
-                        Game.rulesManager.getRulesPSR().getSuccessfulDFAModifier(),
+                        Game.rulesFor(game).getRulesPSR().getSuccessfulDFAModifier(),
                         "executed death from above")));
         }
         // entity isn't DFA-ing anymore
@@ -17767,7 +17761,7 @@ public class TWGameManager extends AbstractGameManager {
         for (Entity entity : game.inGameTWEntities()) {
             if (!(entity instanceof Aero) && entity.hasActiveBlueShield() && (entity.getBlueShieldRounds() >= 6)) {
                 Roll diceRoll = Compute.rollD6(2);
-                int target = Game.rulesManager.getRulesEquipment().getBlueShieldTarget(entity.getBlueShieldRounds());
+                int target = Game.rulesFor(game).getRulesEquipment().getBlueShieldTarget(entity.getBlueShieldRounds());
                 r = new Report(1240);
                 r.addDesc(entity);
                 r.add(target);
@@ -18767,7 +18761,7 @@ public class TWGameManager extends AbstractGameManager {
                     r.add(crew.getHits(pos));
                     vDesc.addElement(r);
                     if (crew.isDead(pos)) {
-                        r = Game.rulesManager.getRulesPilot().createCrewTakeoverReport(en, pos, wasPilot, wasGunner);
+                        r = Game.rulesFor(game).getRulesPilot().createCrewTakeoverReport(en, pos, wasPilot, wasGunner);
                         if (r != null) {
                             vDesc.addElement(r);
                         }
@@ -18871,7 +18865,7 @@ public class TWGameManager extends AbstractGameManager {
             return vDesc;
         }
 
-        return Game.rulesManager.getRulesPilot()
+        return Game.rulesFor(game).getRulesPilot()
               .pilotHits(e,
                     totalHits,
                     damage,
@@ -18905,7 +18899,7 @@ public class TWGameManager extends AbstractGameManager {
                             rollCalc = rollValue + " [" + diceRoll.getIntValue() + " + 1] max 12";
                         }
 
-                        int rollTarget = Game.rulesManager.getRulesCharts()
+                        int rollTarget = Game.rulesFor(game).getRulesCharts()
                               .escalatingFailure(entity.getCrew().getHits(pos));
                         Report r = new Report(6029);
                         r.subject = entity.getId();
@@ -20619,7 +20613,7 @@ public class TWGameManager extends AbstractGameManager {
             mounted.setHit(true);
         }
 
-        Game.rulesManager.getRulesWeapons().setACHit(cs, mounted, reports, en.getId());
+        Game.rulesFor(game).getRulesWeapons().setACHit(cs, mounted, reports, en.getId());
 
         if ((eqType instanceof MiscType) && eqType.hasFlag(MiscType.F_EMERGENCY_COOLANT_SYSTEM)) {
             ((Mek) en).setHasDamagedCoolantSystem(true);
@@ -20730,7 +20724,7 @@ public class TWGameManager extends AbstractGameManager {
                     r.addDesc(en);
                     r.add(en.getCrew().getName(crewSlot));
                     reports.addElement(r);
-                    r = Game.rulesManager.getRulesPilot().createCrewTakeoverReport(en, crewSlot, wasPilot, wasGunner);
+                    r = Game.rulesFor(game).getRulesPilot().createCrewTakeoverReport(en, crewSlot, wasPilot, wasGunner);
                     if (r != null) {
                         reports.add(r);
                     }
@@ -20778,7 +20772,7 @@ public class TWGameManager extends AbstractGameManager {
             case Mek.ACTUATOR_FOOT:
             case Mek.ACTUATOR_HIP:
                 if (en.canFall(true)) {
-                    Game.rulesManager.getRulesPSR().hitActuator(game, en, loc, cs.getIndex());
+                    Game.rulesFor(game).getRulesPSR().hitActuator(game, en, loc, cs.getIndex());
                 }
                 break;
             case LandAirMek.LAM_AVIONICS:
@@ -20795,7 +20789,7 @@ public class TWGameManager extends AbstractGameManager {
         }
 
         // Check if we need to reduce the PSR rolls
-        Game.rulesManager.getRulesPSR().checkLegActuatorPsrRolls(game, en);
+        Game.rulesFor(game).getRulesPSR().checkLegActuatorPsrRolls(game, en);
 
         return reports;
     }
@@ -21425,7 +21419,7 @@ public class TWGameManager extends AbstractGameManager {
                         Mounted<?> mounted = slot1.getMount();
                         if (mounted.equals(equipmentHit)) {
                             slot1.setHit(true);
-                            Game.rulesManager.getRulesWeapons().setACHit(slot1, mounted, reports, aero.getId());
+                            Game.rulesFor(game).getRulesWeapons().setACHit(slot1, mounted, reports, aero.getId());
                             if (slot1.isHit()) {
                                 aero.hitAllCriticalSlots(loc, i);
                             }
@@ -21446,7 +21440,7 @@ public class TWGameManager extends AbstractGameManager {
                                 Mounted<?> mounted = slot1.getMount();
                                 if (mounted.equals(bayWeapon)) {
                                     slot1.setHit(true);
-                                    Game.rulesManager.getRulesWeapons().setACHit(slot1, mounted, reports, aero.getId());
+                                    Game.rulesFor(game).getRulesWeapons().setACHit(slot1, mounted, reports, aero.getId());
                                     if (slot1.isHit()) {
                                         aero.hitAllCriticalSlots(loc, i);
                                     }
@@ -21852,9 +21846,8 @@ public class TWGameManager extends AbstractGameManager {
     // Randomly select subset of Mounted items.
     private <T extends Mounted<?>> List<T> randomlySubSelectList(List<T> list, int size) {
         List<T> subset = new ArrayList<>();
-        Random random_method = new Random();
         for (int i = 0; i < size; i++) {
-            subset.add(list.get(random_method.nextInt(list.size())));
+            subset.add(list.get(game.getRandomSource().randomInt(list.size())));
         }
         return subset;
     }
@@ -21902,7 +21895,7 @@ public class TWGameManager extends AbstractGameManager {
      * @param actualGyroHits the number of gyro critical hits taken
      */
     private void handleHeavyDutyGyroHit(Entity en, int actualGyroHits) {
-        Game.rulesManager.getRulesPSR().handleHDGyroHits(game, en, actualGyroHits);
+        Game.rulesFor(game).getRulesPSR().handleHDGyroHits(game, en, actualGyroHits);
     }
 
     /**
@@ -21927,7 +21920,7 @@ public class TWGameManager extends AbstractGameManager {
             case 1:
                 // 1st hit to standard gyro
                 game.addPSR(new PilotingRollData(en.getId(),
-                      Game.rulesManager.getRulesPSR().getGyroModifier(actualGyroHits, Mek.GYRO_STANDARD),
+                      Game.rulesFor(game).getRulesPSR().getGyroModifier(actualGyroHits, Mek.GYRO_STANDARD),
                       "gyro hit"));
                 break;
             default:
@@ -22263,7 +22256,7 @@ public class TWGameManager extends AbstractGameManager {
                     Mounted<?> mounted = slot1.getMount();
                     if (mounted.equals(weapon)) {
                         slot1.setHit(true);
-                        Game.rulesManager.getRulesWeapons().setACHit(slot1, mounted, reports, tank.getId());
+                        Game.rulesFor(game).getRulesWeapons().setACHit(slot1, mounted, reports, tank.getId());
                         if (slot1.isHit()) {
                             tank.hitAllCriticalSlots(loc, i);
                         }
@@ -23298,7 +23291,7 @@ public class TWGameManager extends AbstractGameManager {
               (entity.isSurfaceNaval() && (loc != ((Tank) entity).getLocTurret()))) {
             // Does the location have armor (check rear armor on Mek)
             // and is the check due to damage?
-            RulesUnderwater breachRules = Game.rulesManager.getRulesUnderwater();
+            RulesUnderwater breachRules = Game.rulesFor(game).getRulesUnderwater();
             boolean lowFail = breachRules.breachOnLowRoll();
             int breachRoll = lowFail ? 12 : 0;
             int target = breachRules.getBreachTarget();
@@ -23338,7 +23331,7 @@ public class TWGameManager extends AbstractGameManager {
 
                 // Check for impact resistant armor
                 if ((entity.getArmorType(loc) == EquipmentType.T_ARMOR_IMPACT_RESISTANT)) {
-                    int impactChange = Game.rulesManager.getRulesArmor().impactArmorBreach();
+                    int impactChange = Game.rulesFor(game).getRulesArmor().impactArmorBreach();
                     target = (lowFail) ? target + impactChange : target - impactChange;
                     if (impactChange != 0) {
                         r = new Report(6344);
@@ -23445,7 +23438,7 @@ public class TWGameManager extends AbstractGameManager {
                 return vDesc;
             }
             boolean breachedLegIsDestroyed = entity.locationIsLeg(loc) &&
-                  Game.rulesManager.getRulesUnderwater().treatBreachedLegAsDestroyed();
+                  Game.rulesFor(game).getRulesUnderwater().treatBreachedLegAsDestroyed();
             // equipment and crits will be marked in applyDamage?
 
             // equipment marked missing
@@ -23510,7 +23503,7 @@ public class TWGameManager extends AbstractGameManager {
                 // Core pp.90, 127: a breached leg causes an automatic fall. The newly breached location already
                 // supplies the destroyed-leg modifier through isLocationBad(), so do not add it a second time.
                 game.addPSR(new PilotingRollData(entity.getId(), TargetRoll.AUTOMATIC_FAIL, "leg breached", loc));
-                Game.rulesManager.getRulesPSR().checkLegActuatorPsrRolls(game, entity);
+                Game.rulesFor(game).getRulesPSR().checkLegActuatorPsrRolls(game, entity);
             }
 
             // Did the hull breach destroy the engine?
@@ -24297,7 +24290,7 @@ public class TWGameManager extends AbstractGameManager {
 
         mounted.setShotsLeft(0);
 
-        int pilotDamage = Game.rulesManager.getRulesPilot().getExplosionPilotHits();
+        int pilotDamage = Game.rulesFor(game).getRulesPilot().getExplosionPilotHits();
 
         if (en instanceof Aero) {
             pilotDamage = 1;
@@ -24386,7 +24379,7 @@ public class TWGameManager extends AbstractGameManager {
             }
         }
 
-        CriticalSlot slotExplode = Game.rulesManager.getRulesHeat().explodeAmmo(ammoCriticals);
+        CriticalSlot slotExplode = Game.rulesFor(game).getRulesHeat().explodeAmmo(ammoCriticals);
 
         int criticalIndex = ammoCriticals.indexOf(slotExplode);
         if (slotExplode != null) {
@@ -24633,7 +24626,7 @@ public class TWGameManager extends AbstractGameManager {
         int waterDamage = 0;
 
         if (waterDepth > 0) {
-            RulesPSR.FallDamageInWater fallDamage = Game.rulesManager.getRulesPSR()
+            RulesPSR.FallDamageInWater fallDamage = Game.rulesFor(game).getRulesPSR()
                   .reduceFallDamageIntoWater(damage, waterDepth, fallHeight,
                         entity.getWeight());
             damage = fallDamage.damage();
@@ -24684,7 +24677,7 @@ public class TWGameManager extends AbstractGameManager {
         entity.setElevation(newElevation);
         // Only 'meks change facing when they fall
         if (entity instanceof Mek) {
-            Game.rulesManager.getRulesPSR().facingChangeAfterFall(entity, facing);
+            Game.rulesFor(game).getRulesPSR().facingChangeAfterFall(entity, facing);
         }
 
         // if falling into a bog-down hex, the entity automatically gets stuck (except
@@ -24835,7 +24828,7 @@ public class TWGameManager extends AbstractGameManager {
         roll.removeAutos();
 
         if (fallHeight >= 1) {
-            roll.addModifier(Game.rulesManager.getRulesPilot().getSeatbeltHeightModifier(fallHeight), "height of "
+            roll.addModifier(Game.rulesFor(game).getRulesPilot().getSeatbeltHeightModifier(fallHeight), "height of "
                   + "fall");
         }
 
@@ -24857,7 +24850,7 @@ public class TWGameManager extends AbstractGameManager {
                 } else if (entity.getCrew().isUnconscious(pos)) {
                     prd = new PilotingRollData(entity.getId(), TargetRoll.AUTOMATIC_FAIL, "Crew member unconscious");
                 } else {
-                    prd = Game.rulesManager.getRulesPilot().getSeatbeltRoll(entity, fallHeight,
+                    prd = Game.rulesFor(game).getRulesPilot().getSeatbeltRoll(entity, fallHeight,
                           entity.getCrew().getPiloting(pos), modifiers, roll);
                 }
                 reports.addAll(resolvePilotDamageFromFall(entity, prd, pos));
@@ -24867,7 +24860,7 @@ public class TWGameManager extends AbstractGameManager {
             if (entity.getCrew().isUnconscious()) {
                 pilotingRoll = new PilotingRollData(entity.getId(), TargetRoll.AUTOMATIC_FAIL, "Pilot unconscious");
             } else {
-                pilotingRoll = Game.rulesManager.getRulesPilot().getSeatbeltRoll(entity, fallHeight,
+                pilotingRoll = Game.rulesFor(game).getRulesPilot().getSeatbeltRoll(entity, fallHeight,
                       entity.getCrew().getPiloting(), null, roll);
             }
             reports.addAll(resolvePilotDamageFromFall(entity, pilotingRoll, 0));
@@ -24915,7 +24908,7 @@ public class TWGameManager extends AbstractGameManager {
      */
     private Vector<Report> doEntityFall(Entity entity, Coords fallPos, int height, PilotingRollData roll) {
         return doEntityFall(entity, fallPos, height,
-              Game.rulesManager.getRulesCharts().getFacingForFall(),
+              Game.rulesFor(game).getRulesCharts().getFacingForFall(),
               roll,
               false,
               false);
@@ -26676,7 +26669,8 @@ public class TWGameManager extends AbstractGameManager {
         }
 
         // Set proper RNG
-        Compute.setRNG(game.getOptions().intOption(OptionsConstants.BASE_RNG_TYPE));
+        game.applyRandomOptions();
+        game.refreshRulesFromOptions();
 
         if (changed > 0) {
             revokeGameMasterIfDisallowed();
@@ -28085,7 +28079,7 @@ public class TWGameManager extends AbstractGameManager {
                 weapon.setHit(true);
                 // An autocannon can ignore its first critical hit, whatever unit mounts it (Core pp.92, 183)
                 Vector<Report> autocannonReports = new Vector<>();
-                Game.rulesManager.getRulesWeapons().setACHit(null, weapon, autocannonReports, weapon.getEntity().getId());
+                Game.rulesFor(game).getRulesWeapons().setACHit(null, weapon, autocannonReports, weapon.getEntity().getId());
                 if (weapon.isHit()) {
                     r = new Report(3840);
                     r.type = Report.PUBLIC;
@@ -30325,7 +30319,7 @@ public class TWGameManager extends AbstractGameManager {
      * when the rules do not allow removing pods (Core rules).
      */
     void resolveVeeINarcPodRemoval() {
-        if (!Game.rulesManager.getRulesPhysical().canRemoveINarcPods()) {
+        if (!Game.rulesFor(game).getRulesPhysical().canRemoveINarcPods()) {
             return;
         }
         Iterator<Entity> vees = game.getSelectedEntities(entity -> (entity instanceof Tank) && (entity.mpUsed == 0));
@@ -31560,7 +31554,7 @@ public class TWGameManager extends AbstractGameManager {
      * @return A report showing the results of the roll
      */
     Report checkBreakSpikes(Entity e, int loc) {
-        return Game.rulesManager.getRulesPhysical().checkBreakSpikes(e, loc);
+        return Game.rulesFor(game).getRulesPhysical().checkBreakSpikes(e, loc);
     }
 
     /**

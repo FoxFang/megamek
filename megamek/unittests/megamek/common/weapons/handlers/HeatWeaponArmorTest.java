@@ -35,9 +35,6 @@ import megamek.common.equipment.IArmorState;
 import megamek.common.equipment.WeaponMounted;
 import megamek.common.game.Game;
 import megamek.common.options.OptionsConstants;
-import megamek.common.rules.RulesManager;
-import megamek.common.rules.core.CoreRulesManager;
-import megamek.common.rules.totalwarfare.TWRulesManager;
 import megamek.common.units.BipedMek;
 import megamek.common.units.IBuilding;
 import megamek.common.units.Mek;
@@ -65,11 +62,10 @@ class HeatWeaponArmorTest {
     })
     void reflectiveArmorAppliesTheRulesetToPlasmaHeat(String weaponName, boolean core, int expectedHeat)
           throws Exception {
-        RulesManager originalRules = Game.rulesManager;
         try (var dice = mockStatic(Compute.class, CALLS_REAL_METHODS)) {
             TWGameManager manager = new TWGameManager();
             Game game = manager.getGame();
-            Game.rulesManager = core ? new CoreRulesManager() : new TWRulesManager();
+            game.initializeRulesManager(core ? OptionsConstants.RULES_CORE : OptionsConstants.RULES_TW);
             game.setBoard(Board.createEmptyBoard(2, 1));
             Mek attacker = deployMek(game, 0);
             Mek target = deployMek(game, 1);
@@ -102,8 +98,6 @@ class HeatWeaponArmorTest {
             }
             assertEquals(expectedHeat, target.heatFromExternal);
             assertEquals(expectedHeat == 5 ? 3400 : 3406, reports.lastElement().messageId);
-        } finally {
-            Game.rulesManager = originalRules;
         }
     }
 
@@ -111,11 +105,10 @@ class HeatWeaponArmorTest {
     @CsvSource({ "false, true, 2", "true, true, 0", "false, false, 5", "true, false, 5" })
     void plasmaHeatMeetsTheArmorOfTheLocationThatTakesTheHit(boolean core, boolean armMissing, int expectedHeat)
           throws Exception {
-        RulesManager originalRules = Game.rulesManager;
         try (var dice = mockStatic(Compute.class, CALLS_REAL_METHODS)) {
             TWGameManager manager = new TWGameManager();
             Game game = manager.getGame();
-            Game.rulesManager = core ? new CoreRulesManager() : new TWRulesManager();
+            game.initializeRulesManager(core ? OptionsConstants.RULES_CORE : OptionsConstants.RULES_TW);
             game.setBoard(Board.createEmptyBoard(2, 1));
             Mek attacker = deployMek(game, 0);
             Mek target = deployMek(game, 1, spy(new BipedMek()));
@@ -142,8 +135,6 @@ class HeatWeaponArmorTest {
             handler.handleEntityDamage(target, new Vector<>(), null, 1, 1, 0);
 
             assertEquals(expectedHeat, target.heatFromExternal);
-        } finally {
-            Game.rulesManager = originalRules;
         }
     }
 
@@ -155,11 +146,10 @@ class HeatWeaponArmorTest {
     @ParameterizedTest
     @CsvSource({ "ISPlasmaRifle, false, 2", "ISPlasmaRifle, true, 0", "ISFlamer, false, 1", "ISFlamer, true, 0" })
     void heatMeetsTheArmorBeforeTheHitsOwnDamage(String weaponName, boolean core, int expectedHeat) throws Exception {
-        RulesManager originalRules = Game.rulesManager;
         try (var dice = mockStatic(Compute.class, CALLS_REAL_METHODS)) {
             TWGameManager manager = new TWGameManager();
             Game game = manager.getGame();
-            Game.rulesManager = core ? new CoreRulesManager() : new TWRulesManager();
+            game.initializeRulesManager(core ? OptionsConstants.RULES_CORE : OptionsConstants.RULES_TW);
             // Under TW a flamer deals heat along with damage only with this option (Core always)
             game.getOptions().getOption(OptionsConstants.BASE_FLAMER_HEAT).setValue(true);
             game.setBoard(Board.createEmptyBoard(2, 1));
@@ -184,38 +174,31 @@ class HeatWeaponArmorTest {
             // The hit's damage stripped the single armor point it met
             assertTrue(target.getArmor(Mek.LOC_LEFT_TORSO) <= 0);
             assertEquals(expectedHeat, target.heatFromExternal);
-        } finally {
-            Game.rulesManager = originalRules;
         }
     }
 
     /** Heat isn't damage: a flamer whose damage the building around its target absorbs still heats the Mek (TW p.171) */
     @Test
     void aFlamerHeatsAMekWhoseBuildingAbsorbsTheDamage() throws Exception {
-        RulesManager originalRules = Game.rulesManager;
-        try {
-            TWGameManager manager = spy(new TWGameManager());
-            doReturn(new Vector<Report>()).when(manager).damageBuilding(any(), anyInt(), any());
-            Game game = manager.getGame();
-            // Under Core a flamer always deals heat along with its damage
-            Game.rulesManager = new CoreRulesManager();
-            game.setBoard(Board.createEmptyBoard(2, 1));
-            Mek attacker = deployMek(game, 0);
-            Mek target = deployMek(game, 1);
-            WeaponMounted flamer = (WeaponMounted) attacker.addEquipment(EquipmentType.get("ISFlamer"),
-                  Mek.LOC_LEFT_ARM);
-            WeaponAttackAction attack = new WeaponAttackAction(attacker.getId(), target.getId(),
-                  flamer.getEquipmentNum());
-            WeaponHandler handler = (WeaponHandler) ((Weapon) flamer.getType()).getCorrectHandler(new ToHitData(),
-                  attack, game, manager);
-            handler.nDamPerHit = 2;
+        TWGameManager manager = spy(new TWGameManager());
+        doReturn(new Vector<Report>()).when(manager).damageBuilding(any(), anyInt(), any());
+        Game game = manager.getGame();
+        // Under Core a flamer always deals heat along with its damage
+        game.initializeRulesManager(OptionsConstants.RULES_CORE);
+        game.setBoard(Board.createEmptyBoard(2, 1));
+        Mek attacker = deployMek(game, 0);
+        Mek target = deployMek(game, 1);
+        WeaponMounted flamer = (WeaponMounted) attacker.addEquipment(EquipmentType.get("ISFlamer"),
+              Mek.LOC_LEFT_ARM);
+        WeaponAttackAction attack = new WeaponAttackAction(attacker.getId(), target.getId(),
+              flamer.getEquipmentNum());
+        WeaponHandler handler = (WeaponHandler) ((Weapon) flamer.getType()).getCorrectHandler(new ToHitData(),
+              attack, game, manager);
+        handler.nDamPerHit = 2;
 
-            handler.handleEntityDamage(target, new Vector<>(), mock(IBuilding.class), 1, 1, 10);
+        handler.handleEntityDamage(target, new Vector<>(), mock(IBuilding.class), 1, 1, 10);
 
-            assertEquals(2, target.heatFromExternal);
-        } finally {
-            Game.rulesManager = originalRules;
-        }
+        assertEquals(2, target.heatFromExternal);
     }
 
     private static Mek deployMek(Game game, int x) {

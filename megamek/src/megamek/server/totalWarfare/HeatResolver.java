@@ -179,7 +179,7 @@ class HeatResolver extends AbstractTWRuleHandler {
                 // then look up the target number based on the updated count.
                 entity.setConsecutiveRHSUses(entity.getConsecutiveRHSUses() + 1);
                 int targetNumber =
-                      Game.rulesManager.getRulesEquipment().radicalHeatSinkSuccessTarget(entity.getConsecutiveRHSUses());
+                      Game.rulesFor(getGame()).getRulesEquipment().radicalHeatSinkSuccessTarget(entity.getConsecutiveRHSUses());
                 boolean rhsFailure = diceRoll.getIntValue() < targetNumber;
 
                 report = new Report(5541);
@@ -201,7 +201,7 @@ class HeatResolver extends AbstractTWRuleHandler {
                     rhsReports.add(report);
 
                     int nextTargetNumber =
-                          Game.rulesManager.getRulesEquipment().radicalHeatSinkSuccessTarget(entity.getConsecutiveRHSUses() + 1);
+                          Game.rulesFor(getGame()).getRulesEquipment().radicalHeatSinkSuccessTarget(entity.getConsecutiveRHSUses() + 1);
                     report = new Report(5547);
                     report.indent(2);
                     report.subject = entity.getId();
@@ -242,7 +242,7 @@ class HeatResolver extends AbstractTWRuleHandler {
                 int reducedStress = Math.max(0, currentStress - decrement);
                 // If activated next turn, stress will increment from reduced level
                 int nextActivationTN =
-                      Game.rulesManager.getRulesEquipment().radicalHeatSinkSuccessTarget(reducedStress + 1);
+                      Game.rulesFor(getGame()).getRulesEquipment().radicalHeatSinkSuccessTarget(reducedStress + 1);
                 report = new Report(5548);
                 report.indent();
                 report.subject = entity.getId();
@@ -830,7 +830,7 @@ class HeatResolver extends AbstractTWRuleHandler {
                 int damageToCrew = 0;
 
                 RulesHeat.LifeSupportHeat lifeSupportHeat =
-                      Game.rulesManager.getRulesHeat().checkLifeSupportHeat(damageHeat,
+                      Game.rulesFor(getGame()).getRulesHeat().checkLifeSupportHeat(damageHeat,
                       torsoMountedCockpit, mtHeat, entity.hasAbility(OptionsConstants.MD_PAIN_SHUNT));
                 if (lifeSupportHeat != null) {
                     heatLimitDesc = lifeSupportHeat.heatLevel();
@@ -1324,7 +1324,7 @@ class HeatResolver extends AbstractTWRuleHandler {
             return;
         } else {
             if (getGame().getPlanetaryConditions().getTemperature() > 50) {
-                int heatToAdd = Game.rulesManager.getRulesArmor().reduceExtremeHeat(entity, tempDiff);
+                int heatToAdd = Game.rulesFor(getGame()).getRulesArmor().reduceExtremeHeat(entity, tempDiff);
                 entity.heatFromExternal += heatToAdd;
                 report = new Report(5020);
                 report.subject = entity.getId();
@@ -1356,7 +1356,7 @@ class HeatResolver extends AbstractTWRuleHandler {
     TargetRoll shutdownAvoidanceTarget(Entity entity, int hotDogModifier) {
         boolean isAvoidingShutdownOptionOn = getGame().getOptions()
               .booleanOption(OptionsConstants.ADVANCED_COMBAT_TAC_OPS_AVOIDING_SHUTDOWN);
-        boolean usesAvoidingShutdown = Game.rulesManager.getRulesHeat().usesAvoidingShutdown(isAvoidingShutdownOptionOn);
+        boolean usesAvoidingShutdown = Game.rulesFor(getGame()).getRulesHeat().usesAvoidingShutdown(isAvoidingShutdownOptionOn);
         TargetRoll target = HeatShutdownTargets.shutdownAvoidance(entity.heat, entity.getCrew().getPiloting(),
               hotDogModifier, usesAvoidingShutdown);
         LOGGER.debug("[HeatShutdown] {} at heat {}: avoid on {} ({}); Avoiding Shutdown option {}, in play {}",

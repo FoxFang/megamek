@@ -353,7 +353,7 @@ public class DfaAttackAction extends DisplacementAttackAction {
         toHit.append(Compute.getTargetMovementModifier(game, targetId));
 
         // piloting skill differential
-        int pilotDiffModifier = Game.rulesManager.getRulesPhysical()
+        int pilotDiffModifier = Game.rulesFor(game).getRulesPhysical()
               .getPilotDiffModifier(ae.getCrew().getPiloting(), te.getCrew().getPiloting(), te.isImmobile());
         if (pilotDiffModifier != 0) {
             toHit.addModifier(pilotDiffModifier, "piloting skill differential");
@@ -425,7 +425,7 @@ public class DfaAttackAction extends DisplacementAttackAction {
 
     public static boolean hasTalons(Entity entity) {
         if (entity instanceof Mek) {
-            return Game.rulesManager.getRulesPhysical().hasTalons(entity);
+            return Game.rulesFor(entity.getGame()).getRulesPhysical().hasTalons(entity);
         }
         return false;
     }

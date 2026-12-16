@@ -250,7 +250,7 @@ public class ServerHelper {
      */
     public static boolean detectMinefields(Game game, Entity entity, Coords coords,
           Vector<Report> vPhaseReport, TWGameManager gameManager) {
-        if (!Game.rulesManager.getRulesGame().allowMinefields(game.getOptions().booleanOption(OptionsConstants.ADVANCED_MINEFIELDS))) {
+        if (!Game.rulesFor(game).getRulesGame().allowMinefields(game.getOptions().booleanOption(OptionsConstants.ADVANCED_MINEFIELDS))) {
             return false;
         }
 

@@ -159,7 +159,12 @@ public class Compute {
           EntityMovementType.MOVE_VTOL_RUN,
           EntityMovementType.MOVE_VTOL_SPRINT);
 
-    private static MMRandom random = MMRandom.generate(MMRandom.R_DEFAULT);
+    private static volatile MMRandom random = MMRandom.generate(MMRandom.R_DEFAULT);
+
+    private static MMRandom randomSource() {
+        Game game = Game.currentGame();
+        return game == null ? random : game.getRandomSource();
+    }
 
     private static final int[][] clusterHitsTable = new int[][] {
           { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 },
@@ -194,6 +199,15 @@ public class Compute {
           { 30, 10, 10, 12, 18, 18, 18, 18, 24, 24, 30, 30 },
           { 40, 12, 12, 18, 24, 24, 24, 24, 32, 32, 40, 40 } };
 
+    private static void logRoll(Roll roll) {
+        Server server = Server.getServerInstance();
+        Game current = Game.currentGame();
+        if (server != null && (current == null || current == server.getGame())
+              && server.getGame().getOptions().booleanOption(OptionsConstants.BASE_RNG_LOG)) {
+            server.reportRoll(roll);
+        }
+    }
+
     /**
      * Wrapper to random#d6()
      */
@@ -219,13 +233,8 @@ public class Compute {
      * Wrapper to random#d6(n)
      */
     public static Roll rollD6(int dice) {
-        Roll roll = random.d6(dice);
-        if (Server.getServerInstance() != null) {
-            if (Server.getServerInstance().getGame().getOptions()
-                  .booleanOption(OptionsConstants.BASE_RNG_LOG)) {
-                Server.getServerInstance().reportRoll(roll);
-            }
-        }
+        Roll roll = randomSource().d6(dice);
+        logRoll(roll);
         return roll;
     }
 
@@ -233,13 +242,8 @@ public class Compute {
      * Wrapper to random#d6(n)
      */
     public static Roll rollD6(int dice, int keep) {
-        Roll roll = random.d6(dice, keep);
-        if (Server.getServerInstance() != null) {
-            if (Server.getServerInstance().getGame().getOptions()
-                  .booleanOption(OptionsConstants.BASE_RNG_LOG)) {
-                Server.getServerInstance().reportRoll(roll);
-            }
-        }
+        Roll roll = randomSource().d6(dice, keep);
+        logRoll(roll);
         return roll;
     }
 
@@ -346,7 +350,7 @@ public class Compute {
      * 1, or 2.
      */
     public static int randomInt(int maxValue) {
-        Roll roll = new MMRoll(random, maxValue);
+        Roll roll = new MMRoll(randomSource(), maxValue);
         return roll.getIntValue();
     }
 
@@ -355,7 +359,7 @@ public class Compute {
      * 1, 2 or 3.
      */
     public static int randomIntInclusive(int maxValue) {
-        Roll roll = new MMRoll(random, maxValue + 1);
+        Roll roll = new MMRoll(randomSource(), maxValue + 1);
         return roll.getIntValue();
     }
 
@@ -365,7 +369,7 @@ public class Compute {
      * or 3.
      */
     public static int randomRealIntInclusive(int maxValue) {
-        Roll roll = new MMRoll(random, maxValue);
+        Roll roll = new MMRoll(randomSource(), maxValue);
         return roll.getIntValue() + 1;
     }
 
@@ -373,7 +377,7 @@ public class Compute {
      * Wrapper to random#randomFloat()
      */
     public static float randomFloat() {
-        return random.randomFloat();
+        return randomSource().randomFloat();
     }
 
     /**
@@ -394,20 +398,33 @@ public class Compute {
         }
     }
 
-    /**
-     * Sets the RNG to the desired type
-     */
-    public static void setRNG(int type) {
-        random = MMRandom.generate(type);
+    /** Fisher-Yates shuffle using the same stream as the other decisions in this game. */
+    public static <T> void shuffle(List<T> items) {
+        MMRandom source = randomSource();
+        for (int remaining = items.size(); remaining > 1; remaining--) {
+            Collections.swap(items, remaining - 1, source.randomInt(remaining));
+        }
     }
 
     /**
-     * Sets the RNG to the specific instance.
+     * Sets the active game's RNG, or the legacy default when called outside a game.
+     */
+    public static void setRNG(int type) {
+        setRNG(MMRandom.generate(type));
+    }
+
+    /**
+     * Sets the active game's RNG, or the legacy default when called outside a game.
      *
      * @param random A non-null instance of {@link MMRandom} to use for all random number generation.
      */
     public static void setRNG(MMRandom random) {
-        Compute.random = Objects.requireNonNull(random);
+        Game current = Game.currentGame();
+        if (current == null) {
+            Compute.random = Objects.requireNonNull(random);
+        } else {
+            current.setRandomSource(random);
+        }
     }
 
     /**
@@ -871,7 +888,7 @@ public class Compute {
               || (entity instanceof QuadVee && entity.getConversionMode() == QuadVee.CONV_MODE_VEHICLE))
               && (destHex.terrainLevel(Terrains.WATER) > 0)
               && !isPavementStep
-              && Game.rulesManager.getRulesMovement()
+              && Game.rulesFor(game).getRulesMovement()
               .isMoveIntoWaterDangerous(movementType, entity.getMovementMode())) {
             return true;
         }
@@ -927,7 +944,7 @@ public class Compute {
               && (entity.getMovementMode() != EntityMovementMode.HOVER)
               && (entity.getMovementMode() != EntityMovementMode.WIGE)
               && isTurning && !isInfantry
-              && Game.rulesManager.getRulesMovement().skidEnabled()) {
+              && Game.rulesFor(game).getRulesMovement().skidEnabled()) {
             return true;
         }
 
@@ -1093,7 +1110,7 @@ public class Compute {
     @Nullable
     public static Coords getAccidentalFallDisplacement(Game game, int entityId, Coords src, int direction,
           boolean fallerMissed) {
-        return Game.rulesManager.getRulesMovement().getAccidentalFallDisplacement(game, entityId, src, direction,
+        return Game.rulesFor(game).getRulesMovement().getAccidentalFallDisplacement(game, entityId, src, direction,
               getDisplacementRange(game, src), fallerMissed);
     }
 
@@ -1183,7 +1200,7 @@ public class Compute {
      * returns the base hex if they're impassible.
      */
     public static Coords getMissedChargeDisplacement(Game game, int entityId, Coords src, int direction) {
-        return Game.rulesManager.getRulesPhysical().getMissedChargeDisplacement(game, entityId, src, direction);
+        return Game.rulesFor(game).getRulesPhysical().getMissedChargeDisplacement(game, entityId, src, direction);
     }
 
     /**
@@ -1539,7 +1556,7 @@ public class Compute {
 
         if (weaponUnderwater) {
             weaponRanges = weaponType.getWRanges();
-            useLOSRange &= Game.rulesManager.getRulesUnderwater().allowsLosRange(weaponType);
+            useLOSRange &= Game.rulesFor(game).getRulesUnderwater().allowsLosRange(weaponType);
             boolean MPM = false;
             if ((weaponType.getAmmoType() == AmmoTypeEnum.SRM)
                   || (weaponType.getAmmoType() == AmmoTypeEnum.SRM_IMP)
@@ -1708,7 +1725,7 @@ public class Compute {
         // determine which range we're using
         boolean usingC3 = false;
 
-        int usingRange = Game.rulesManager.getRulesC3().getC3RangeToUse(range, c3range, c3ecmRange);
+        int usingRange = Game.rulesFor(game).getRulesC3().getC3RangeToUse(range, c3range, c3ecmRange);
         if (usingRange != RangeType.RANGE_OUT) {
             usingC3 = true;
         } else {
@@ -1771,7 +1788,7 @@ public class Compute {
         } else {
             // report c3 adjustment
             int rangeModifier = 0;
-            Game.rulesManager.getRulesC3().getC3RangeModifier(mods, range, usingRange, c3ecmRange, c3range,
+            Game.rulesFor(game).getRulesC3().getC3RangeModifier(mods, range, usingRange, c3ecmRange, c3range,
                   c3spotterWithECM.getC3ecmAffected(), attackingEntity);
         }
 
@@ -2493,7 +2510,7 @@ public class Compute {
                 int l3ProneFiringArm = Entity.LOC_NONE;
 
                 if (attacker.isLocationBad(Mek.LOC_RIGHT_ARM) || attacker.isLocationBad(Mek.LOC_LEFT_ARM)) {
-                    if (Game.rulesManager.getRulesTarget().proneFireWithOneArm(
+                    if (Game.rulesFor(game).getRulesTarget().proneFireWithOneArm(
                           game.getOptions().booleanOption(OptionsConstants.ADVANCED_COMBAT_TAC_OPS_PRONE_FIRE))) {
                         // Can fire with only one arm
                         if (attacker.isLocationBad(Mek.LOC_RIGHT_ARM) && attacker.isLocationBad(Mek.LOC_LEFT_ARM)) {
@@ -2542,7 +2559,7 @@ public class Compute {
                     mods.addModifier(2, Messages.getString("WeaponAttackAction.AeProne"));
                 }
 
-                if (l3ProneFiringArm != Entity.LOC_NONE && !Game.rulesManager.getRulesTarget()
+                if (l3ProneFiringArm != Entity.LOC_NONE && !Game.rulesFor(game).getRulesTarget()
                                                                              .proneFireWithOneArm(false)) {
                     mods.addModifier(1, Messages.getString("WeaponAttackAction.AePronePropping"));
                 }
@@ -2551,7 +2568,7 @@ public class Compute {
             int l3ProneFiringArm = Entity.LOC_NONE;
 
             if (attacker.isLocationBad(Mek.LOC_RIGHT_ARM) || attacker.isLocationBad(Mek.LOC_LEFT_ARM)) {
-                if (Game.rulesManager.getRulesTarget().proneFireWithOneArm(
+                if (Game.rulesFor(game).getRulesTarget().proneFireWithOneArm(
                       game.getOptions().booleanOption(OptionsConstants.ADVANCED_COMBAT_TAC_OPS_PRONE_FIRE))) {
                     // Can fire with only one arm
                     if (attacker.isLocationBad(Mek.LOC_RIGHT_ARM) && attacker.isLocationBad(Mek.LOC_LEFT_ARM)) {
@@ -2595,7 +2612,7 @@ public class Compute {
                 mods.addModifier(2, Messages.getString("WeaponAttackAction.AeProne"));
             }
 
-            if (l3ProneFiringArm != Entity.LOC_NONE && !Game.rulesManager.getRulesTarget()
+            if (l3ProneFiringArm != Entity.LOC_NONE && !Game.rulesFor(game).getRulesTarget()
                                                                          .proneFireWithOneArm(false)) {
                 mods.addModifier(1, Messages.getString("WeaponAttackAction.AePronePropping"));
             }
@@ -2696,7 +2713,7 @@ public class Compute {
                     mods.addModifier(4, "shoulder actuator destroyed");
                 } else {
                     // no shoulder hits, add other arm hits
-                    int actuatorHits = Game.rulesManager.getRulesTarget().getArmActuatorHitMod(attacker, location);
+                    int actuatorHits = Game.rulesFor(attacker.getGame()).getRulesTarget().getArmActuatorHitMod(attacker, location);
                     if (actuatorHits > 0) {
                         mods.addModifier(actuatorHits, actuatorHits + " destroyed arm actuators");
                     }
@@ -2861,10 +2878,10 @@ public class Compute {
         }
 
         // Secondary target default value
-        int mod = Game.rulesManager.getRulesTarget().getSecondaryTargetModifier();
+        int mod = Game.rulesFor(game).getRulesTarget().getSecondaryTargetModifier();
         // Check for secondary arc and change as needed
         if (!curInFrontArc && !(attacker instanceof BattleArmor)) {
-            mod = Game.rulesManager.getRulesTarget().getSecondaryArcModifier();
+            mod = Game.rulesFor(game).getRulesTarget().getSecondaryArcModifier();
         }
         if (attacker.hasAbility(OptionsConstants.GUNNERY_MULTI_TASKER)) {
             mod--;

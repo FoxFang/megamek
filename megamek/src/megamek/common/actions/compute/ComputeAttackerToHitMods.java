@@ -304,7 +304,7 @@ public class ComputeAttackerToHitMods {
         if (attacker.hasShield() && (weapon != null)) {
             // active shield has already been checked as it makes shots impossible
             // Check if shields cause any other issues
-            Game.rulesManager.getRulesPhysical().getShieldToHitModifier(toHit, attacker, weapon);
+            Game.rulesFor(game).getRulesPhysical().getShieldToHitModifier(toHit, attacker, weapon);
         }
 
         // add targeting computer aimed shot modifiers (except with LBX cluster ammo)

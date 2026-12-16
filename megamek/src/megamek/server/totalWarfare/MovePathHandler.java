@@ -2332,7 +2332,7 @@ class MovePathHandler extends AbstractTWRuleHandler {
     private boolean setLocationsExposure(Hex hex, boolean isJump, int elevation) {
         int badLegs = (entity instanceof Mek mek) ? mek.countBadLegs() : 0;
         addReport(gameManager.doSetLocationsExposure(entity, hex, isJump, elevation));
-        if ((entity instanceof Mek mek) && Game.rulesManager.getRulesUnderwater().treatBreachedLegAsDestroyed() &&
+        if ((entity instanceof Mek mek) && Game.rulesFor(getGame()).getRulesUnderwater().treatBreachedLegAsDestroyed() &&
               (mek.countBadLegs() > badLegs)) {
             entity.setPosition(curPos);
             entity.setFacing(curFacing);
@@ -3128,7 +3128,7 @@ class MovePathHandler extends AbstractTWRuleHandler {
                                                                        && ((entity.getEngine()
                                                                                   .getEngineType() == Engine.COMBUSTION_ENGINE) || (entity.getEngine()
                                                                                                                                           .getEngineType() == Engine.FUEL_CELL)))) {
-                    entity.heatBuildup += Game.rulesManager.getRulesHeat().standingHeat();
+                    entity.heatBuildup += Game.rulesFor(getGame()).getRulesHeat().standingHeat();
                 }
                 entity.setProne(false);
                 // entity.setHullDown(false);
@@ -3318,7 +3318,7 @@ class MovePathHandler extends AbstractTWRuleHandler {
 
                     DfaAttackAction daa = new DfaAttackAction(entity.getId(), targetType, targetID, step.getPosition());
                     entity.setDisplacementAttack(daa);
-                    entity.setElevation(Game.rulesManager.getRulesMovement()
+                    entity.setElevation(Game.rulesFor(getGame()).getRulesMovement()
                                                          .getDFAElevation(entity.getGame(),
                                                                           entity.getId(),
                                                                           targetID,

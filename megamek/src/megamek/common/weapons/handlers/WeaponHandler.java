@@ -2202,7 +2202,7 @@ public class WeaponHandler implements AttackHandler, Serializable {
         boolean reflected = weaponType.hasFlag(WeaponType.F_FLAMER) || weaponType.hasFlag(WeaponType.F_PLASMA)
               || (weaponType.getAtClass() == WeaponType.CLASS_PLASMA);
         int reflectedHeat = (reflected && (entityTarget.getArmor(struck) > 0))
-              ? Game.rulesManager.getRulesArmor().reduceHeatDamageByArmor(
+              ? Game.rulesFor(entityTarget.getGame()).getRulesArmor().reduceHeatDamageByArmor(
                     entityTarget.getArmorType(struck.getLocation()), heat)
               : heat;
         int appliedHeat = entityTarget.addOutsideHeat(reflectedHeat, struck);

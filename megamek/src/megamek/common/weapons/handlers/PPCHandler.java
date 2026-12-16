@@ -236,7 +236,7 @@ public class PPCHandler extends EnergyWeaponHandler {
     protected boolean specialResolution(Vector<Report> vPhaseReport, Entity entityTarget) {
         // The bay checks its own roll for capacitor burnout before resolving its individual weapons.
         if (chargedCapacitor && (parentBayHandler == null)) {
-            Report r = Game.rulesManager.getRulesWeapons().checkPPCCapacitor(roll.getIntValue(), attackingEntity,
+            Report r = Game.rulesFor(game).getRulesWeapons().checkPPCCapacitor(roll.getIntValue(), attackingEntity,
                   weapon);
             if (r != null) {
                 vPhaseReport.add(r);

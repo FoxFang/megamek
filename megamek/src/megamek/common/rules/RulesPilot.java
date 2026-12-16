@@ -66,7 +66,7 @@ public abstract class RulesPilot {
         Vector<Report> vDesc = new Vector<>();
 
         for (int hit = totalHits - damage + 1; hit <= totalHits; hit++) {
-            int rollTarget = Game.rulesManager.getRulesCharts().escalatingFailure(hit);
+            int rollTarget = Game.rules().getRulesCharts().escalatingFailure(hit);
 
             if (toughness) {
                 rollTarget -= e.getCrew().getToughness(crewPos);

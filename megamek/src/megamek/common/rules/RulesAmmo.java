@@ -33,11 +33,9 @@ package megamek.common.rules;
  */
 
 
-import java.util.List;
 
 import megamek.common.ToHitData;
 import megamek.common.equipment.AmmoType;
-import megamek.common.equipment.EquipmentType;
 import megamek.server.totalWarfare.TWDamageManager;
 
 public abstract class RulesAmmo {
@@ -54,14 +52,10 @@ public abstract class RulesAmmo {
     /** Whether armor-piercing ammunition can cause a critical check on an aerospace unit. */
     public abstract boolean armorPiercingAffectsAerospace();
 
+    /** @deprecated AmmoType resolves alternate BV per game. */
+    @Deprecated
     public void updateAmmoBVs() {
-        List<EquipmentType> equipmentTypes = EquipmentType.allTypes();
-        for (EquipmentType equipmentType : equipmentTypes) {
-            // Only call the update for ammos which are alternate (they have a base type)
-            if (equipmentType instanceof AmmoType && ((AmmoType) equipmentType).getBaseAmmo() != null) {
-                ((AmmoType) equipmentType).updateBV();
-            }
-        }
+        // Kept for binary compatibility.
     }
 
     /**

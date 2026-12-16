@@ -131,7 +131,7 @@ public class BayWeaponHandler extends WeaponHandler {
     protected boolean doChecks(Vector<Report> vPhaseReport) {
         for (WeaponMounted m : weapon.getBayWeapons()) {
             if (firesWithBay(m) && m.firesCapacitorCharge()) {
-                Report report = Game.rulesManager.getRulesWeapons().checkPPCCapacitor(roll.getIntValue(),
+                Report report = Game.rulesFor(game).getRulesWeapons().checkPPCCapacitor(roll.getIntValue(),
                       attackingEntity, m);
                 if (report != null) {
                     vPhaseReport.add(report);

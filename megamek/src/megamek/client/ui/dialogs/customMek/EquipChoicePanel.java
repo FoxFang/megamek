@@ -731,7 +731,7 @@ public class EquipChoicePanel extends JPanel {
                     continue;
                 }
 
-                if (!Game.rulesManager.getRulesGame()
+                if (!Game.rulesFor(game).getRulesGame()
                       .allowMinefields(gameOpts.booleanOption(OptionsConstants.ADVANCED_MINEFIELDS)) &&
                       AmmoType.canDeliverMinefield(atCheck)) {
                     continue;

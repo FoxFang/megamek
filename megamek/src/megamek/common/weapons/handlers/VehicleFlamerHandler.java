@@ -95,7 +95,7 @@ public class VehicleFlamerHandler extends AmmoWeaponHandler {
               && currentWeaponMode.equals(Weapon.MODE_FLAMER_HEAT);
         boolean flamerDoesOnlyDamage = currentWeaponMode != null && currentWeaponMode.equals(Weapon.MODE_FLAMER_DAMAGE);
 
-        if (Game.rulesManager.getRulesWeapons().flamerHeatAndDamage(bmmFlamerDamage) || flamerDoesOnlyDamage || (flamerDoesHeatOnlyDamage && !entityTarget.tracksHeat())) {
+        if (Game.rulesFor(game).getRulesWeapons().flamerHeatAndDamage(bmmFlamerDamage) || flamerDoesOnlyDamage || (flamerDoesHeatOnlyDamage && !entityTarget.tracksHeat())) {
             if (hit != null) {
                 hit.setHeatWeapon(true);
             }

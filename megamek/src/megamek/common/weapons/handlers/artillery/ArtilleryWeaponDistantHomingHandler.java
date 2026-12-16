@@ -80,7 +80,7 @@ public class ArtilleryWeaponDistantHomingHandler extends ArtilleryWeaponDistantF
                                                TWGameManager gameManager) throws EntityLoadingException {
         super(toHitData, weaponAttackAction, game, gameManager);
         advancedAMS =
-              Game.rulesManager.getRulesEquipment().getAMSReduction(game.getOptions().booleanOption(OptionsConstants.ADVANCED_COMBAT_TAC_OPS_AMS));
+              Game.rulesFor(game).getRulesEquipment().getAMSReduction(game.getOptions().booleanOption(OptionsConstants.ADVANCED_COMBAT_TAC_OPS_AMS));
         advancedPD = game.getOptions().booleanOption(OptionsConstants.ADVANCED_AERO_RULES_STRATOPS_ADV_POINT_DEFENSE);
     }
 

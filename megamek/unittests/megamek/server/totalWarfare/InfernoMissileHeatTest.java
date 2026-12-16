@@ -26,19 +26,15 @@ import megamek.common.board.Board;
 import megamek.common.board.Coords;
 import megamek.common.equipment.EquipmentType;
 import megamek.common.game.Game;
-import megamek.common.rules.RulesManager;
-import megamek.common.rules.core.CoreRulesManager;
-import megamek.common.rules.totalwarfare.TWRulesManager;
+import megamek.common.options.OptionsConstants;
 import megamek.common.units.BipedMek;
 import megamek.common.units.ConvInfantry;
 import megamek.common.units.Mek;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class InfernoMissileHeatTest {
-    private RulesManager originalRules;
     private TWGameManager manager;
     private Mek attacker;
     private Mek target;
@@ -50,7 +46,6 @@ class InfernoMissileHeatTest {
 
     @BeforeEach
     void deploy() {
-        originalRules = Game.rulesManager;
         manager = new TWGameManager();
         Game game = manager.getGame();
         Board board = Board.createEmptyBoard(1, 3);
@@ -71,11 +66,6 @@ class InfernoMissileHeatTest {
         assertEquals(LosEffects.COVER_HORIZONTAL, LosEffects.calculateLOS(game, attacker, target).getTargetCover());
     }
 
-    @AfterEach
-    void restoreRules() {
-        Game.rulesManager = originalRules;
-    }
-
     /** Rolls a leg (behind the cover), the armored rear right torso, then the bare front right torso. */
     private void rollLegThenRearThenFront() {
         doReturn(new HitData(Mek.LOC_LEFT_LEG), new HitData(Mek.LOC_RIGHT_TORSO, true),
@@ -85,7 +75,7 @@ class InfernoMissileHeatTest {
     @Test
     void coreRollsEachMissileForCoverAndNegatesHeatWhereArmorIsLeft() {
         // Xotl's ruling (Core forum, 19 Oct 2026): roll locations whenever cover or stripped armor can matter
-        Game.rulesManager = new CoreRulesManager();
+        manager.getGame().initializeRulesManager(OptionsConstants.RULES_CORE);
         rollLegThenRearThenFront();
 
         manager.deliverInfernoMissiles(attacker, target, 3);
@@ -97,7 +87,7 @@ class InfernoMissileHeatTest {
 
     @Test
     void fullDetailInfantryKeepsItsInfernoEffectUnderCore() {
-        Game.rulesManager = new CoreRulesManager();
+        manager.getGame().initializeRulesManager(OptionsConstants.RULES_CORE);
         ConvInfantry platoon = new ConvInfantry();
         platoon.setOwner(attacker.getOwner());
         platoon.setPosition(target.getPosition());
@@ -113,7 +103,7 @@ class InfernoMissileHeatTest {
 
     @Test
     void totalWarfareChecksEachMissileForCoverAndArmorOnTheStruckFacing() {
-        Game.rulesManager = new TWRulesManager();
+        manager.getGame().initializeRulesManager(OptionsConstants.RULES_TW);
         rollLegThenRearThenFront();
 
         manager.deliverInfernoMissiles(attacker, target, 3);
@@ -128,7 +118,7 @@ class InfernoMissileHeatTest {
 
     @Test
     void totalWarfareAreaEffectHitUsesTheLocationlessArmorRule() {
-        Game.rulesManager = new TWRulesManager();
+        manager.getGame().initializeRulesManager(OptionsConstants.RULES_TW);
         for (int location = 0; location < target.locations(); location++) {
             target.setArmorType(EquipmentType.T_ARMOR_HEAT_DISSIPATING, location);
             target.initializeArmor(1, location);

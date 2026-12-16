@@ -184,6 +184,7 @@ class ChargeAttackActionTest {
             Entity target = createMockMek(75, false);
             Game game = new Game();
             game.initializeRulesManager(OptionsConstants.RULES_TW);
+            when(attacker.getGame()).thenReturn(game);
 
             int damage = ChargeAttackAction.getDamageTakenBy(attacker, target, true, 3);
 
@@ -203,6 +204,7 @@ class ChargeAttackActionTest {
             Dropship target = createMockDropship(3500);
             Game game = new Game();
             game.initializeRulesManager(OptionsConstants.RULES_TW);
+            when(attacker.getGame()).thenReturn(game);
 
             int damage = ChargeAttackAction.getDamageTakenBy(attacker, target, true, 3);
 
@@ -222,6 +224,7 @@ class ChargeAttackActionTest {
             Entity target = createMockMek(50, false);
             Game game = new Game();
             game.initializeRulesManager(OptionsConstants.RULES_TW);
+            when(attacker.getGame()).thenReturn(game);
 
             int damage = ChargeAttackAction.getDamageTakenBy(attacker, target, true, 4);
 
@@ -239,6 +242,7 @@ class ChargeAttackActionTest {
             Entity target = createMockMek(100, false);
             Game game = new Game();
             game.initializeRulesManager(OptionsConstants.RULES_TW);
+            when(attacker.getGame()).thenReturn(game);
 
             int damage = ChargeAttackAction.getDamageTakenBy(attacker, target, true, 1);
 

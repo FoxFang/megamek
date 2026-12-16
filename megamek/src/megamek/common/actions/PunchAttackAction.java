@@ -257,7 +257,7 @@ public class PunchAttackAction extends PhysicalAttackAction {
 
         toHit = new ToHitData(base, "base");
 
-        toHit.addModifier(Game.rulesManager.getRulesPhysical().getPunchModifier(), "Punch");
+        toHit.addModifier(Game.rulesFor(game).getRulesPhysical().getPunchModifier(), "Punch");
 
         PhysicalAttackAction.setCommonModifiers(toHit, game, ae, target);
 
@@ -327,7 +327,7 @@ public class PunchAttackAction extends PhysicalAttackAction {
               || ((arm == PunchAttackAction.LEFT) && !ae.hasQuirk(OptionsConstants.QUIRK_POS_BARREL_FIST_LA)))) {
             toHit.addModifier(1, "Hand actuator missing or destroyed");
         } else if (hasClaws) {
-            toHit.addModifier(Game.rulesManager.getRulesPhysical().getClawToHitModifier(), "Using Claws");
+            toHit.addModifier(Game.rulesFor(game).getRulesPhysical().getClawToHitModifier(), "Using Claws");
         }
 
         if (hasHandActuator
@@ -409,7 +409,7 @@ public class PunchAttackAction extends PhysicalAttackAction {
         }
 
         // Add Damage with a shield to the base
-        damage += Game.rulesManager.getRulesPhysical().getShieldDamageBoost(entity, armLoc);
+        damage += Game.rulesFor(entity.getGame()).getRulesPhysical().getShieldDamageBoost(entity, armLoc);
 
         // CamOps, pg. 82 add damage to the base
         if (zweihandering) {

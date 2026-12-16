@@ -1073,10 +1073,10 @@ public class WeaponType extends EquipmentType {
     public int[] getWRanges() {
         return new int[] {
               minimumRange,
-              Game.rulesManager.getRulesUnderwater().getShortRange(this),
-              Game.rulesManager.getRulesUnderwater().getMediumRange(this),
-              Game.rulesManager.getRulesUnderwater().getLongRange(this),
-              Game.rulesManager.getRulesUnderwater().getExtremeRange(this),
+              Game.rules().getRulesUnderwater().getShortRange(this),
+              Game.rules().getRulesUnderwater().getMediumRange(this),
+              Game.rules().getRulesUnderwater().getLongRange(this),
+              Game.rules().getRulesUnderwater().getExtremeRange(this),
         };
     }
 

@@ -445,7 +445,7 @@ public class MovePath implements Cloneable,
             }
         }
 
-        if (steps.size() > 1 && entity instanceof Mek && ((Mek) entity).countBadLegs() > 0 && Game.rulesManager instanceof CoreRulesManager) {
+        if (steps.size() > 1 && entity instanceof Mek && ((Mek) entity).countBadLegs() > 0 && Game.rulesFor(getGame()) instanceof CoreRulesManager) {
             MoveStep lastStep = steps.getLast();
             MoveStep prevStep = steps.getFirst();
             if ((lastStep.getPosition().equals(prevStep.getPosition())

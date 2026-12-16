@@ -616,7 +616,7 @@ class AirborneVehicleCrashHandler extends AbstractTWRuleHandler {
             // facing after fall
             String side;
             int table;
-            int facing = Game.rulesManager.getRulesCharts().getFacingForFall();
+            int facing = Game.rulesFor(getGame()).getRulesCharts().getFacingForFall();
             table = switch (facing) {
                 case 1, 2 -> {
                     side = "right side";

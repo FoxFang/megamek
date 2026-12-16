@@ -292,7 +292,7 @@ public class KickAttackAction extends PhysicalAttackAction {
                 mounted.isUsedThisRound() &&
                 legLocs.contains(mounted.getLocation()) &&
                 muleKick &&
-                Game.rulesManager.getRulesPhysical().muleWeaponsCheck()) {
+                Game.rulesFor(game).getRulesPhysical().muleWeaponsCheck()) {
                 return new ToHitData(TargetRoll.IMPOSSIBLE,
                                      "Weapons fired from rear legs this turn");
             }
@@ -360,7 +360,7 @@ public class KickAttackAction extends PhysicalAttackAction {
         // Start the To-Hit
         toHit = new ToHitData(base, "base");
 
-        toHit.addModifier(Game.rulesManager.getRulesPhysical().getKickModifier(), "Kick");
+        toHit.addModifier(Game.rulesFor(game).getRulesPhysical().getKickModifier(), "Kick");
 
         PhysicalAttackAction.setCommonModifiers(toHit, game, attackingEntity, target);
 
@@ -372,7 +372,7 @@ public class KickAttackAction extends PhysicalAttackAction {
 
         // Mule kick?
         if (muleKick) {
-            int muleModifier = Game.rulesManager.getRulesUnits().getMuleKickModifier();
+            int muleModifier = Game.rulesFor(game).getRulesUnits().getMuleKickModifier();
             if (muleModifier > 0) {
                 toHit.addModifier(muleModifier, "Quad Mek making a mule kick");
             }

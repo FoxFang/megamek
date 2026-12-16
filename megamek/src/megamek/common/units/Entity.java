@@ -3652,7 +3652,7 @@ public abstract class Entity extends TurnOrdered
                 mounted.isJammed() &&
                 !mounted.isDestroyed() &&
                 gameOptions().booleanOption(OptionsConstants.ADVANCED_COMBAT_UNJAM_UAC) &&
-                game.rulesManager.getRulesWeapons().canUACsJam()) {
+                Game.rulesFor(game).getRulesWeapons().canUACsJam()) {
                 return true;
             }
         }
@@ -4785,7 +4785,7 @@ public abstract class Entity extends TurnOrdered
         return (getInternal(loc) == IArmorState.ARMOR_DESTROYED) ||
               (isLocationBlownOff(loc) && !isLocationBlownOffThisPhase(loc)) ||
               (locationIsLeg(loc) && (getLocationStatus(loc) == ILocationExposureStatus.BREACHED) &&
-                    Game.rulesManager.getRulesUnderwater().treatBreachedLegAsDestroyed());
+                    Game.rulesFor(game).getRulesUnderwater().treatBreachedLegAsDestroyed());
     }
 
     public boolean isLocationTrulyDestroyed(int loc) {
@@ -6848,7 +6848,7 @@ public abstract class Entity extends TurnOrdered
                     continue;
                 }
                 if (type.hasFlag(MiscType.F_ECM) && !m.isInoperable() && !m.isModeTurnedOff()) {
-                    int toReturn = Game.rulesManager.getRulesEquipment().getECMRanges(type);
+                    int toReturn = Game.rulesFor(game).getRulesEquipment().getECMRanges(type);
                     if (toReturn == 0) {
                         return 0;
                     }
@@ -6884,7 +6884,7 @@ public abstract class Entity extends TurnOrdered
         }
         MiscMounted probe = EquipmentActivation.activeProbe(this);
         if (probe != null) {
-            return game == null || Game.rulesManager.getRulesEquipment()
+            return game == null || Game.rulesFor(game).getRulesEquipment()
                   .isBAPActive(checkECM, probe.getType(), this, getPosition());
         }
 
@@ -6990,7 +6990,7 @@ public abstract class Entity extends TurnOrdered
             }
             String internalName = type.getInternalName();
             if (type.hasFlag(MiscType.F_WATCHDOG)) {
-                return Game.rulesManager.getRulesEquipment().getWatchdogProbeRange()
+                return Game.rulesFor(game).getRulesEquipment().getWatchdogProbeRange()
                       + cyberProbeBonus + quirkBonus + spaBonus;
             }
             if (internalName.equals(Sensor.CLAN_AP) ||
@@ -7763,7 +7763,7 @@ public abstract class Entity extends TurnOrdered
         while ((master != null) &&
                !master.equals(m) &&
                master.hasC3()) {
-            if (Game.rulesManager.getRulesC3().c3AllowedWithECM()) {
+            if (Game.rulesFor(game).getRulesC3().c3AllowedWithECM()) {
                 // Even with ECM we can always talk to the master
                 m = master;
                 master = m.getC3Master();
@@ -7998,7 +7998,7 @@ public abstract class Entity extends TurnOrdered
             if (ignoreECM) {
                 return true;
             }
-            if (Game.rulesManager.getRulesC3().c3AllowedWithECM()) {
+            if (Game.rulesFor(game).getRulesC3().c3AllowedWithECM()) {
                 return true;
             }
             return !(ComputeECM.isAffectedByECM(e, e.getPosition(), e.getPosition())) &&
@@ -8030,7 +8030,7 @@ public abstract class Entity extends TurnOrdered
             ECMInfo srcInfo = ComputeECM.getECMEffects(e, e.getPosition(), e.getPosition(), true, null);
             ECMInfo dstInfo = ComputeECM.getECMEffects(this, getPosition(), getPosition(), true, null);
 
-            if (Game.rulesManager.getRulesC3().c3AllowedWithECM()) {
+            if (Game.rulesFor(game).getRulesC3().c3AllowedWithECM()) {
                 return true;
             }
             return !((srcInfo != null) && srcInfo.isNovaECM()) && !((dstInfo != null) && dstInfo.isNovaECM());
@@ -8525,7 +8525,7 @@ public abstract class Entity extends TurnOrdered
                 if (waa != null) {
                     waa.addCounterEquipment(ams);
                 }
-            } else if (Game.rulesManager.getRulesEquipment().getAMSMultiShot()) {
+            } else if (Game.rulesFor(game).getRulesEquipment().getAMSMultiShot()) {
                 // Assuming AMS has not been used at all yet, so both shots are available.
                 final WeaponAttackAction waa = Compute.getHighestExpectedDamage(getGame(), attacksInArc, true);
                 if (waa != null) {
@@ -8893,7 +8893,7 @@ public abstract class Entity extends TurnOrdered
             moveType != EntityMovementType.MOVE_VTOL_RUN) {
             return new PilotingRollData(entityId,
                                         TargetRoll.AUTOMATIC_FAIL,
-                                        Game.rulesManager.getRulesPilot()
+                                        Game.rulesFor(game).getRulesPilot()
                                                          .getSeatbeltGyroModifier(getCrew().getPiloting()),
                                         "Gyro destroyed");
         }
@@ -8905,14 +8905,14 @@ public abstract class Entity extends TurnOrdered
             (moveType != EntityMovementType.MOVE_VTOL_RUN)) {
             return new PilotingRollData(entityId,
                                         TargetRoll.AUTOMATIC_FAIL,
-                                        Game.rulesManager.getRulesPilot()
+                                        Game.rulesFor(game).getRulesPilot()
                                                          .getSeatbeltLegModifier(getCrew().getPiloting(), 2),
                                         "Both legs destroyed");
         } else if (this instanceof QuadMek) {
             if (((QuadMek) this).countBadLegs() >= 3) {
                 return new PilotingRollData(entityId,
                                             TargetRoll.AUTOMATIC_FAIL,
-                                            Game.rulesManager.getRulesPilot()
+                                            Game.rulesFor(game).getRulesPilot()
                                                              .getSeatbeltLegModifier(getCrew().getPiloting(),
                                                                                      ((Mek) this).countBadLegs()),
                                             "legs destroyed");
@@ -8922,7 +8922,7 @@ public abstract class Entity extends TurnOrdered
         if (isShutDown() && isShutDownThisPhase()) {
             return new PilotingRollData(entityId,
                                         TargetRoll.AUTOMATIC_FAIL,
-                                        Game.rulesManager.getRulesPilot().getSeatbeltShutdown(getCrew().getPiloting()),
+                                        Game.rulesFor(game).getRulesPilot().getSeatbeltShutdown(getCrew().getPiloting()),
                                         "Reactor shut down");
         } else if (isShutDown()) {
             return new PilotingRollData(entityId,
@@ -9157,7 +9157,7 @@ public abstract class Entity extends TurnOrdered
 
         int gyroDamage = getBadCriticalSlots(CriticalSlot.TYPE_SYSTEM, Mek.SYSTEM_GYRO, Mek.LOC_CENTER_TORSO);
 
-        int checks = Game.rulesManager.getRulesPSR()
+        int checks = Game.rulesFor(game).getRulesPSR()
               .checkRunningWithDamage(this, roll, gyroDamage, overallMoveType, distance);
 
         addPilotingModifierForTerrain(roll);
@@ -9336,15 +9336,15 @@ public abstract class Entity extends TurnOrdered
 
         int gyroHits = getBadCriticalSlots(CriticalSlot.TYPE_SYSTEM, Mek.SYSTEM_GYRO, Mek.LOC_CENTER_TORSO);
         // Compensate for values in critical damage if needed
-        int gyroModifier = Game.rulesManager.getRulesPSR().getGyroJumpModifier(gyroHits, getGyroType());
+        int gyroModifier = Game.rulesFor(game).getRulesPSR().getGyroJumpModifier(gyroHits, getGyroType());
 
         // Heavy-duty gyro does not force PSR until second hit (Only under Total Warfare)
         if ((getGyroType() == Mek.GYRO_HEAVY_DUTY || getGyroType() == Mek.GYRO_SUPERHEAVY)
-            && Game.rulesManager instanceof TWRulesManager) {
+            && Game.rulesFor(game) instanceof TWRulesManager) {
             gyroHits--;
         }
 
-        int checks = Game.rulesManager.getRulesPSR().landingWithDamageChecks(this, gyroHits);
+        int checks = Game.rulesFor(game).getRulesPSR().landingWithDamageChecks(this, gyroHits);
         if (checks == 0) {
             return List.of();
         }
@@ -9496,7 +9496,7 @@ public abstract class Entity extends TurnOrdered
             return new PilotingRollData(id, TargetRoll.CHECK_FALSE, "units don't skid from getting up");
         }
 
-        if (!Game.rulesManager.getRulesMovement().skidEnabled()) {
+        if (!Game.rulesFor(game).getRulesMovement().skidEnabled()) {
             return new PilotingRollData(id, TargetRoll.CHECK_FALSE, "skidding not enabled");
         }
 
@@ -9670,7 +9670,7 @@ public abstract class Entity extends TurnOrdered
         }
 
         int mod;
-        mod = Game.rulesManager.getRulesPSR().getWaterLevelModifier(waterLevel);
+        mod = Game.rulesFor(game).getRulesPSR().getWaterLevelModifier(waterLevel);
 
         if ((waterLevel > 1) &&
             hasAbility(OptionsConstants.PILOT_TM_FROGMAN) &&
@@ -9678,7 +9678,7 @@ public abstract class Entity extends TurnOrdered
             roll.append(new PilotingRollData(getId(), -1, "Frogman"));
         }
         if (waterLevel > 0) {
-            if (!Game.rulesManager.getRulesPSR().psrForWaterEntry(overallMoveType)) {
+            if (!Game.rulesFor(game).getRulesPSR().psrForWaterEntry(overallMoveType)) {
                 roll.addModifier(TargetRoll.CHECK_FALSE, "No roll required for walk");
             } else {
                 roll.append(new PilotingRollData(getId(), mod, "entering Depth " + waterLevel + " Water"));
@@ -11830,9 +11830,9 @@ public abstract class Entity extends TurnOrdered
             if (!isDeployed() && phase.isSetArtilleryAutoHitHexes() && isEligibleForArtyAutoHitHexes()) {
                 LOGGER.debug("Artillery Units Present and Advanced PreDesignate option enabled");
             } else {
-                if (Game.rulesManager.getRulesGame().isWalkOnDeployment() && phase.isMovement()) {
+                if (Game.rulesFor(game).getRulesGame().isWalkOnDeployment() && phase.isMovement()) {
                     // If they have not deployed yet and it is movement phase and walk on deployment is active
-                    if (!Game.rulesManager.getRulesGame().canWalkOnThisRound(this)) {
+                    if (!Game.rulesFor(game).getRulesGame().canWalkOnThisRound(this)) {
                         return false;
                     }
                 } else {
@@ -11885,7 +11885,7 @@ public abstract class Entity extends TurnOrdered
             return false;
         }
 
-        if (!Game.rulesManager.getRulesGame().eligibleForPhase(this, phase)) {
+        if (!Game.rulesFor(game).getRulesGame().eligibleForPhase(this, phase)) {
             return false;
         }
 
@@ -11912,7 +11912,7 @@ public abstract class Entity extends TurnOrdered
         }
 
         // if you're charging, no shooting
-        if ((isUnjammingRAC() && Game.rulesManager.getRulesWeapons().getRACUnjamRestriction())
+        if ((isUnjammingRAC() && Game.rulesFor(game).getRulesWeapons().getRACUnjamRestriction())
             || isCharging()
             || isMakingDfa()
             || isRamming()) {
@@ -11969,7 +11969,7 @@ public abstract class Entity extends TurnOrdered
                            !destroyed &&
                            getCrew().isActive() &&
                            !unloadedThisTurn &&
-                           (deployed || Game.rulesManager.getRulesGame().canWalkOnThisRound(this));
+                           (deployed || Game.rulesFor(game).getRulesGame().canWalkOnThisRound(this));
         return isActive &&
                (!isImmobile() ||
                 isManualShutdown() ||
@@ -11984,7 +11984,7 @@ public abstract class Entity extends TurnOrdered
         }
 
         // if you're charging, no shooting
-        if (!Game.rulesManager.getRulesGame().eligibleForPhase(this, GamePhase.OFFBOARD)) {
+        if (!Game.rulesFor(game).getRulesGame().eligibleForPhase(this, GamePhase.OFFBOARD)) {
             return false;
         }
         if (isCharging() || isMakingDfa()) {
@@ -12049,7 +12049,7 @@ public abstract class Entity extends TurnOrdered
             isAssaultDropInProgress() ||
             isDropping() ||
             isBracing()) {
-            if (isCharging() && Game.rulesManager.getRulesPhysical().canChargeCancel()
+            if (isCharging() && Game.rulesFor(game).getRulesPhysical().canChargeCancel()
                 && getDisplacementAttack() instanceof ChargeAttackAction) {
                 ChargeAttackAction chargeAttack = (ChargeAttackAction) getDisplacementAttack();
                 if (!(chargeAttack.getTarget(game) instanceof Entity target)) {
@@ -12073,7 +12073,7 @@ public abstract class Entity extends TurnOrdered
             }
         }
         // if you're finding a club or unjamming a RAC, it's already declared
-        if (!Game.rulesManager.getRulesGame().eligibleForPhase(this, GamePhase.PHYSICAL)) {
+        if (!Game.rulesFor(game).getRulesGame().eligibleForPhase(this, GamePhase.PHYSICAL)) {
             return false;
         }
 
@@ -16565,13 +16565,13 @@ public abstract class Entity extends TurnOrdered
      */
     private int getMASCorSuperchargerTarget(int nLevel) {
         if ((game != null) && gameOptions().booleanOption(OptionsConstants.ADVANCED_ALTERNATE_MASC_ENHANCED)
-            && Game.rulesManager instanceof TWRulesManager) {
+            && Game.rulesFor(game) instanceof TWRulesManager) {
             return ALTERNATE_MASC_FAILURE_ENHANCED[nLevel];
         } else if (game != null && gameOptions().booleanOption(OptionsConstants.ADVANCED_ALTERNATE_MASC)
-                   && Game.rulesManager instanceof TWRulesManager) {
+                   && Game.rulesFor(game) instanceof TWRulesManager) {
             return ALTERNATE_MASC_FAILURE[nLevel];
         } else {
-            return Game.rulesManager.getRulesEquipment().getMascFailure(nLevel);
+            return Game.rulesFor(game).getRulesEquipment().getMascFailure(nLevel);
         }
     }
 
@@ -16647,7 +16647,7 @@ public abstract class Entity extends TurnOrdered
             String rollCalc = String.valueOf(rollValue);
             boolean isSupercharger = masc.getType().hasFlag(MiscTypeFlag.S_SUPERCHARGER);
             int activationModifier = isSupercharger
-                  ? Game.rulesManager.getRulesEquipment().getSuperchargerActivationModifier(this) : 0;
+                  ? Game.rulesFor(game).getRulesEquipment().getSuperchargerActivationModifier(this) : 0;
             if (activationModifier != 0) {
                 rollValue += activationModifier;
                 rollCalc = rollValue + " [" + diceRoll.getIntValue() + " - " + (-activationModifier) + "]";
@@ -16676,7 +16676,7 @@ public abstract class Entity extends TurnOrdered
                 r.choose(false);
                 vDesc.addElement(r);
 
-                int hits = Game.rulesManager.getRulesEquipment().getMascSuperChargerFailureHits(getId(), vDesc,
+                int hits = Game.rulesFor(game).getRulesEquipment().getMascSuperChargerFailureHits(getId(), vDesc,
                                                                                                 isSupercharger);
 
                 if (isSupercharger && hits > 0) {
@@ -16740,7 +16740,7 @@ public abstract class Entity extends TurnOrdered
                     }
 
                 } else if (!isSupercharger) {
-                    Game.rulesManager.getRulesEquipment().doMascFailureCrits(this, vCriticalSlots, hits);
+                    Game.rulesFor(game).getRulesEquipment().doMascFailureCrits(this, vCriticalSlots, hits);
                 }
                 // failed a PSR, check for stalling
                 doCheckEngineStallRoll(vDesc);
@@ -17793,7 +17793,7 @@ public abstract class Entity extends TurnOrdered
 
     private int addOutsideHeat(int heat, int location, boolean rear) {
         int added = (heat > 0)
-              ? Game.rulesManager.getRulesArmor().heatAfterDissipatingArmor(this, heat, location, rear)
+              ? Game.rulesFor(game).getRulesArmor().heatAfterDissipatingArmor(this, heat, location, rear)
               : 0;
         heatFromExternal += added;
         return added;
@@ -17821,7 +17821,7 @@ public abstract class Entity extends TurnOrdered
      */
     private int magneticPulseHalfWarheads(int missiles, HitData hit) {
         HitData struck = heatReceivingLocation(hit);
-        return Game.rulesManager.getRulesArmor()
+        return Game.rulesFor(game).getRulesArmor()
               .heatAfterDissipatingArmor(this, 2 * missiles, struck.getLocation(), struck.isRear());
     }
 

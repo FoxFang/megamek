@@ -116,10 +116,10 @@ public class QuadMek extends Mek {
 
     @Override
     public boolean isImmobile() {
-        if (Game.rulesManager.getRulesUnits().getDoesLegDestructionCauseImmobile(this)) {
+        if (Game.rulesFor(game).getRulesUnits().getDoesLegDestructionCauseImmobile(this)) {
             return true;
         }
-        if (getOriginalWalkMP() > 0 && Game.rulesManager.getRulesMovement().checkMPZeroCauseImmobile(getWalkMP(MPCalculationSetting.NO_HEAT_OR_EQUIPMENT))) {
+        if (getOriginalWalkMP() > 0 && Game.rulesFor(game).getRulesMovement().checkMPZeroCauseImmobile(getWalkMP(MPCalculationSetting.NO_HEAT_OR_EQUIPMENT))) {
             return true;
         }
         return super.isImmobile();
@@ -134,7 +134,7 @@ public class QuadMek extends Mek {
 
         boolean bCumulativeLegDamage = true;
         if (game != null) {
-            bCumulativeLegDamage = Game.rulesManager.getRulesMovement().cumulativeLegDamage(gameOptions()
+            bCumulativeLegDamage = Game.rulesFor(game).getRulesMovement().cumulativeLegDamage(gameOptions()
                   .booleanOption(OptionsConstants.ADVANCED_GROUND_MOVEMENT_TAC_OPS_LEG_DAMAGE));
         }
 
@@ -166,7 +166,7 @@ public class QuadMek extends Mek {
             }
         }
         // leg damage effects
-        mp = Game.rulesManager.getRulesUnits().reduceQuadWalkMP(mp, legsDestroyed, hipHits, actuatorHits,
+        mp = Game.rulesFor(game).getRulesUnits().reduceQuadWalkMP(mp, legsDestroyed, hipHits, actuatorHits,
               bCumulativeLegDamage);
 
         if (!mpCalculationSetting.ignoreModularArmor() && hasModularArmor()) {
@@ -242,7 +242,7 @@ public class QuadMek extends Mek {
         if (this instanceof QuadVee && getConversionMode() == QuadVee.CONV_MODE_VEHICLE && !convertingNow) {
             return super.getRunMP(mpCalculationSetting);
         }
-        return Game.rulesManager.getRulesMovement().getMekRunMP(countBadLegs(), getWalkMP(mpCalculationSetting),
+        return Game.rulesFor(game).getRulesMovement().getMekRunMP(countBadLegs(), getWalkMP(mpCalculationSetting),
               super.getRunMP(mpCalculationSetting), true);
     }
 
@@ -338,8 +338,8 @@ public class QuadMek extends Mek {
             roll.addModifier(-2, "AES bonus");
         }
 
-        Game.rulesManager.getRulesUnits().quadPilotModForLegsDestroyed(destroyedLegs, roll);
-        Game.rulesManager.getRulesPSR().legDamageModifiers(this, roll, gameOptions()
+        Game.rulesFor(game).getRulesUnits().quadPilotModForLegsDestroyed(destroyedLegs, roll);
+        Game.rulesFor(game).getRulesPSR().legDamageModifiers(this, roll, gameOptions()
               .booleanOption(OptionsConstants.ADVANCED_GROUND_MOVEMENT_TAC_OPS_LEG_DAMAGE));
 
         return super.addEntityBonuses(roll);
@@ -386,7 +386,7 @@ public class QuadMek extends Mek {
         int roll;
 
         if ((aimedLocation != LOC_NONE) && !aimingMode.isNone()) {
-            if (Game.rulesManager.getRulesTarget().checkAimedLocation()) {
+            if (Game.rulesFor(game).getRulesTarget().checkAimedLocation()) {
                 return new HitData(aimedLocation, side == ToHitData.SIDE_REAR, true);
             }
         }
@@ -519,10 +519,10 @@ public class QuadMek extends Mek {
                 logger.error("", t);
             }
             if (side == ToHitData.SIDE_FRONT || side == ToHitData.SIDE_LEFT || side == ToHitData.SIDE_RIGHT) {
-                return new HitData(Game.rulesManager.getRulesCharts().getPunchHitLocation(roll, side, true));
+                return new HitData(Game.rulesFor(game).getRulesCharts().getPunchHitLocation(roll, side, true));
             }
             if (side == ToHitData.SIDE_REAR) {
-                return new HitData(Game.rulesManager.getRulesCharts().getPunchHitLocation(roll, ToHitData.SIDE_REAR,
+                return new HitData(Game.rulesFor(game).getRulesCharts().getPunchHitLocation(roll, ToHitData.SIDE_REAR,
                       true), true);
             }
         } else if (table == ToHitData.HIT_KICK) {

@@ -60,6 +60,7 @@ import megamek.common.enums.BasementType;
 import megamek.common.equipment.FuelTank;
 import megamek.common.event.board.BoardEvent;
 import megamek.common.event.board.BoardListener;
+import megamek.common.game.Game;
 import megamek.common.hexArea.HexArea;
 import megamek.common.loaders.MapSettings;
 import megamek.common.units.AbstractBuildingEntity;
@@ -988,7 +989,7 @@ public class Board implements Serializable {
         int startingWidth = e.getStartingWidth();
         // For Walk On Deployment, we need to restrict the deployment width if it not the deployment phase.
         if (!(e.getGame().getPhase().isDeployment())) {
-            startingWidth = e.getGame().rulesManager.getRulesGame()
+            startingWidth = Game.rulesFor(e.getGame()).getRulesGame()
                                                     .getDeploymentWidth(e.getOwner(),
                                                                         e.getStartingPos(), e.getStartingWidth());
         }
@@ -996,13 +997,13 @@ public class Board implements Serializable {
         // A walk-on train enters tractor first, its trailers following it in from the edge, so it may start as many
         // hexes deep as it is long; a one-hex strip cannot hold a straight train of three hexes or more. This applies
         // in the deployment phase too, so the train's walk-on area can be shown there.
-        if (!e.getAllTowedUnits().isEmpty() && e.getGame().rulesManager.getRulesGame().canWalkOnThisRound(e)) {
+        if (!e.getAllTowedUnits().isEmpty() && Game.rulesFor(e.getGame()).getRulesGame().canWalkOnThisRound(e)) {
             int trainLength = TrainLayout.trainLengthInHexes(e.getGame(), e);
             // Large support vehicles take up their entire hex, so their first trailer cannot share it
             if ((e instanceof SupportTank) && (e.getWeightClass() == EntityWeightClass.WEIGHT_LARGE_SUPPORT)) {
                 trainLength++;
             }
-            int walkOnWidth = e.getGame().rulesManager.getRulesGame()
+            int walkOnWidth = Game.rulesFor(e.getGame()).getRulesGame()
                                     .getDeploymentWidth(e.getOwner(), e.getStartingPos(), e.getStartingWidth());
             startingWidth = Math.max(walkOnWidth, trainLength);
         }

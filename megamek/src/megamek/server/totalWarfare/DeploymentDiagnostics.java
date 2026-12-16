@@ -81,7 +81,7 @@ final class DeploymentDiagnostics {
             }
             String description = entity.getShortName() + " (" + ownerNameOf(entity) + ") due round "
                   + entity.getDeployRound();
-            if (Game.rulesManager.getRulesGame().canWalkOnThisRound(entity)) {
+            if (Game.rulesFor(game).getRulesGame().canWalkOnThisRound(entity)) {
                 walkingOn.add(description);
             } else {
                 waiting.add(description);

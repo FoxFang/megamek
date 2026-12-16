@@ -213,9 +213,9 @@ public class PhysicalAttackAction extends AbstractAttackAction {
 
         // RULES large targets check
         int largeTarget = (game.getEntity(target.getId()) == null) ? 0 :
-              Game.rulesManager.getRulesTarget().largeTargetModifier(game.getEntity(target.getId()).getWeightClass());
+              Game.rulesFor(game).getRulesTarget().largeTargetModifier(game.getEntity(target.getId()).getWeightClass());
         // RULESFUTURE Call this with the 2nd parameter when objectives that are large are added
-        if (largeTarget != 0 && !(game.rulesManager instanceof TWRulesManager)) {
+        if (largeTarget != 0 && !(Game.rulesFor(game) instanceof TWRulesManager)) {
             toHit.addModifier(largeTarget, "large target");
         }
 

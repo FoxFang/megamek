@@ -463,7 +463,7 @@ public class PhysicalDisplay extends AttackPhaseDisplay {
         target(null);
         if (entity instanceof Mek) {
             int grapple = entity.getGrappled();
-            if (Game.rulesManager.getRulesUnits().getPhysicalTwistEnabled()) {
+            if (Game.rulesFor(game).getRulesUnits().getPhysicalTwistEnabled()) {
                 setTwistEnabled(entity.canChangeSecondaryFacing()
                       && entity.getCrew().isActive());
             }
@@ -780,7 +780,7 @@ public class PhysicalDisplay extends AttackPhaseDisplay {
             boolean rightBladeExtend = false;
             if ((en instanceof Mek)
                   && (target instanceof Entity)
-                  && Game.rulesManager.getRulesPhysical().retractableBladeArmCheck(game.getOptions()
+                  && Game.rulesFor(game).getRulesPhysical().retractableBladeArmCheck(game.getOptions()
                   .booleanOption(OptionsConstants.ADVANCED_COMBAT_TAC_OPS_RETRACTABLE_BLADES))
                   && (leftArm.getValue() != TargetRoll.IMPOSSIBLE)
                   && ((Mek) currentEntity()).hasRetractedBlade(Mek.LOC_LEFT_ARM)) {
@@ -792,7 +792,7 @@ public class PhysicalDisplay extends AttackPhaseDisplay {
             if ((en instanceof Mek)
                   && (target instanceof Entity)
                   && (rightArm.getValue() != TargetRoll.IMPOSSIBLE)
-                  && Game.rulesManager.getRulesPhysical().retractableBladeArmCheck(game.getOptions()
+                  && Game.rulesFor(game).getRulesPhysical().retractableBladeArmCheck(game.getOptions()
                   .booleanOption(OptionsConstants.ADVANCED_COMBAT_TAC_OPS_RETRACTABLE_BLADES))
                   && ((Mek) en).hasRetractedBlade(Mek.LOC_RIGHT_ARM)) {
                 rightBladeExtend = clientgui.doYesNoDialog(
@@ -2092,7 +2092,7 @@ public class PhysicalDisplay extends AttackPhaseDisplay {
         // the hex has not changed, and hexSelected() answers it by asking the player which unit in the hex to
         // attack. A second select() for the same click therefore opens that target dialog a second time.
         if (event.getType() == BoardViewEvent.BOARD_HEX_DRAGGED) {
-            if ((shiftHeld || twisting) && isMyTurn() && Game.rulesManager.getRulesUnits().getPhysicalTwistEnabled()) {
+            if ((shiftHeld || twisting) && isMyTurn() && Game.rulesFor(game).getRulesUnits().getPhysicalTwistEnabled()) {
                 if ((currentEntity() != null) && !currentEntity().getAlreadyTwisted()) {
                     torsoTwist(event.getCoords());
                 }
@@ -2484,7 +2484,7 @@ public class PhysicalDisplay extends AttackPhaseDisplay {
     public static List<Targetable> getINarcPods(Entity attacker, Coords pos) {
         List<Targetable> targets = new ArrayList<>();
         // Add any iNarc pods attached to the entity if the attacker is targeting its own hex
-        if (attacker.getPosition().equals(pos) && Game.rulesManager.getRulesPhysical().canRemoveINarcPods()) {
+        if (attacker.getPosition().equals(pos) && Game.rulesFor(attacker.getGame()).getRulesPhysical().canRemoveINarcPods()) {
             Iterator<INarcPod> pods = attacker.getINarcPodsAttached();
             while (pods.hasNext()) {
                 Targetable choice = pods.next();

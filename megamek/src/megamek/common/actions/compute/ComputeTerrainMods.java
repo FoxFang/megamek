@@ -171,7 +171,7 @@ public class ComputeTerrainMods {
               && (ammoType != null)
               && ammoType.getMunitionType().contains(AmmoType.Munitions.M_SEMIGUIDED)
               && Compute.isTargetTaggedByFriend(attacker, target, game) &&
-              Game.rulesManager.getRulesAmmo().semiGuidedIgnoresCover());
+              Game.rulesFor(game).getRulesAmmo().semiGuidedIgnoresCover());
 
 
         // TW p.111
@@ -206,7 +206,7 @@ public class ComputeTerrainMods {
             // Water cover the LOS did not already give is added below as +1
             int keptCover = !coverKept ? 0
                   : (coverFromWater && (los.getTargetCover() == LosEffects.COVER_NONE)) ? 1 : coverMod;
-            int semiGuidedTerrain = Game.rulesManager.getRulesAmmo()
+            int semiGuidedTerrain = Game.rulesFor(game).getRulesAmmo()
                   .getSemiGuidedAdjustment(terrainModifier.getValue() + keptCover, false, true);
             if (!coverKept) {
                 semiGuidedTerrain += coverMod;
@@ -352,7 +352,7 @@ public class ComputeTerrainMods {
         }
         // Reduces smoke modifiers for Active Probes if the rules support it.
         if (attacker.hasBAP(true) && (los.getLightSmoke() + los.getHeavySmoke() > 0) && los.canSee()) {
-            int smokeReduction = Game.rulesManager.getRulesTarget().getBAPSmokeReduction(los);
+            int smokeReduction = Game.rulesFor(game).getRulesTarget().getBAPSmokeReduction(los);
             if (smokeReduction > 0) {
                 toHit.addModifier(-smokeReduction, Messages.getString("WeaponAttackAction.BAPSmokeReduction"));
             }

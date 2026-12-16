@@ -166,7 +166,7 @@ public class HitData {
 
     public void makeArmorPiercing(AmmoType inType, int modifier) {
         specCrit = true;
-        specCritMod = Game.rulesManager.getRulesAmmo().armorPiercingMod(inType);
+        specCritMod = Game.rules().getRulesAmmo().armorPiercingMod(inType);
         specCritMod += modifier;
     }
 
@@ -257,7 +257,7 @@ public class HitData {
 
     public boolean getHeatWeapon() {
         boolean isHeat = heat_weapon || generalDamageType == HitDamageType.DAMAGE_HEAT;
-        return Game.rulesManager.getRulesArmor().allowHeatWeapon(isHeat);
+        return Game.rules().getRulesArmor().allowHeatWeapon(isHeat);
     }
 
     public void setGeneralDamageType(HitDamageType type) {

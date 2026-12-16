@@ -406,7 +406,7 @@ public class ScenarioV1 extends HashMap<String, Collection<String>> implements S
         }
 
         if (AmmoType.canDeliverMinefield(newAmmoType) &&
-              !Game.rulesManager.getRulesGame().allowMinefields(game.getOptions().booleanOption(OptionsConstants.ADVANCED_MINEFIELDS))) {
+              !Game.rulesFor(game).getRulesGame().allowMinefields(game.getOptions().booleanOption(OptionsConstants.ADVANCED_MINEFIELDS))) {
             LOGGER.warn("Minefield-creating ammo type {} forbidden by game rules", newAmmoType.getName());
             return null;
         }

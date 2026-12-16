@@ -107,7 +107,7 @@ public class ACBayHandler extends AmmoBayWeaponHandler {
                 }
             } else if (bayWType.getAmmoType() == AmmoType.AmmoTypeEnum.AC_ULTRA) {
                 // Core writes the ultra autocannon, of every kind, without a jam (Core p.183)
-                if (roll.getIntValue() == 2 && ammoUsed == 2 && Game.rulesManager.getRulesWeapons().canUACsJam()) {
+                if (roll.getIntValue() == 2 && ammoUsed == 2 && Game.rulesFor(game).getRulesWeapons().canUACsJam()) {
                     Report r = new Report();
                     r.subject = subjectId;
                     r.messageId = 3160;

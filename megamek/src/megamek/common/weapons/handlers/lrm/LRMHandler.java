@@ -194,7 +194,7 @@ public class LRMHandler extends MissileWeaponHandler {
     protected int getSemiGuidedClusterModifier() {
         boolean isTargetTagged = Compute.isTargetTaggedByFriend(attackingEntity, target, game);
         boolean isIndirectFire = weapon.curMode().equals("Indirect");
-        return Game.rulesManager.getRulesAmmo().getSemiGuidedNMissiles(isTargetTagged, isIndirectFire);
+        return Game.rulesFor(game).getRulesAmmo().getSemiGuidedNMissiles(isTargetTagged, isIndirectFire);
     }
 
     @Override
@@ -363,7 +363,7 @@ public class LRMHandler extends MissileWeaponHandler {
         // Ignore this for space combat. 1 hex is 18km across.
         if (weaponType instanceof ExtendedLRMWeapon && !game.getBoard().isSpace()
               && (nRange <= weaponType.getMinimumRange())) {
-            int reducedRackSize = Game.rulesManager.getRulesWeapons().getELRMMinimumRackSize(rackSize);
+            int reducedRackSize = Game.rulesFor(game).getRulesWeapons().getELRMMinimumRackSize(rackSize);
             if (reducedRackSize < rackSize) {
                 minRangeELRMAttack = true;
                 rackSize = reducedRackSize;

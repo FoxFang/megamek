@@ -1356,7 +1356,7 @@ public class CustomMekDialog extends AbstractButtonDialog
 
         choDeploymentRound.removeAllItems();
         int walkOnOffset = 0;
-        if (Game.rulesManager.getRulesGame().isWalkOnDeployment()) {
+        if (Game.rulesFor(client.getGame()).getRulesGame().isWalkOnDeployment()) {
             choDeploymentRound.addItem(Messages.getString("CustomMekDialog.PreGame"));
             walkOnOffset = 1;
         }
@@ -1437,7 +1437,7 @@ public class CustomMekDialog extends AbstractButtonDialog
         txtDeploymentWidth.setEnabled(editableDeployment);
         choDeploymentRound.setEnabled(editableDeployment);
 
-        if (Game.rulesManager.getRulesGame().restrictDeploymentWidth(null, choDeploymentZone.getSelectedIndex() - 1)) {
+        if (Game.rulesFor(client.getGame()).getRulesGame().restrictDeploymentWidth(null, choDeploymentZone.getSelectedIndex() - 1)) {
             txtDeploymentWidth.setEnabled(false);
         } else {
             if (editableDeployment) {
@@ -2031,7 +2031,7 @@ public class CustomMekDialog extends AbstractButtonDialog
             txtDeploymentOffset.setEnabled(enableDeploymentZoneControls);
             txtDeploymentWidth.setEnabled(enableDeploymentZoneControls);
             int deploymentZone = choDeploymentZone.getSelectedIndex() - 1;
-            if (enableDeploymentZoneControls && Game.rulesManager.getRulesGame()
+            if (enableDeploymentZoneControls && Game.rulesFor(client.getGame()).getRulesGame()
                                                                  .restrictDeploymentWidth(null, deploymentZone)) {
                 txtDeploymentWidth.setEnabled(false);
             }

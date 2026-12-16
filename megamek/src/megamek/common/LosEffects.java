@@ -900,7 +900,7 @@ public class LosEffects {
             los.targetLoc = ai.targetPos;
             return los;
         }
-        if (Game.rulesManager.getRulesUnderwater().waterBlocksLOS() && crossesWaterSurface(ai)) {
+        if (Game.rulesFor(game).getRulesUnderwater().waterBlocksLOS() && crossesWaterSurface(ai)) {
             logger.debug("LOS blocked by the water surface: attacker underwater:{} hover on water:{} | "
                         + "target underwater:{} hover on water:{}",
                   ai.attUnderWater, ai.attHoverOnWater, ai.targetUnderWater, ai.targetHoverOnWater);
@@ -1219,7 +1219,7 @@ public class LosEffects {
             los.blocked = true;
         }
 
-        if (!Game.rulesManager.getRulesUnderwater().waterBlocksLOS() && crossesWaterSurface(ai)) {
+        if (!Game.rulesFor(game).getRulesUnderwater().waterBlocksLOS() && crossesWaterSurface(ai)) {
             los.shotBlockedByWater = true;
         }
 
@@ -1294,7 +1294,7 @@ public class LosEffects {
             los.add(losForCoords(game, ai, in.get(i), los.getThruBldg(), diagramLoS, partialCover));
         }
 
-        if (!Game.rulesManager.getRulesUnderwater().waterBlocksLOS() && crossesWaterSurface(ai)) {
+        if (!Game.rulesFor(game).getRulesUnderwater().waterBlocksLOS() && crossesWaterSurface(ai)) {
             los.shotBlockedByWater = true;
         }
 

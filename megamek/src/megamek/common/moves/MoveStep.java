@@ -773,7 +773,7 @@ public class MoveStep implements Serializable {
             addNightwalkerLightCost(game, cachedEntityState);
         }
         // check for water
-        if (Game.rulesManager.getRulesMovement().cannotRunInWater(entity.getMovementMode(),
+        if (Game.rulesFor(game).getRulesMovement().cannotRunInWater(entity.getMovementMode(),
                                                                   cachedEntityState.hasWorkingMisc(MiscType.F_FULLY_AMPHIBIOUS))
             && !isPavementStep()
             && (destHex.terrainLevel(Terrains.WATER) > 0)
@@ -1159,7 +1159,7 @@ public class MoveStep implements Serializable {
                 (nMove != EntityMovementMode.HYDROFOIL) &&
                 (nMove != EntityMovementMode.SUBMARINE) &&
                 (nMove != EntityMovementMode.INF_UMU)) {
-                if (Game.rulesManager.getRulesMovement().cannotRunInWater(nMove, false)) {
+                if (Game.rulesFor(game).getRulesMovement().cannotRunInWater(nMove, false)) {
                     isRunProhibited = true;
                 }
             }
@@ -3532,7 +3532,7 @@ public class MoveStep implements Serializable {
                                && ((entity instanceof Mek) || (entity instanceof ProtoMek))) {
                         mp += 2;
                     } else {
-                        mp += Game.rulesManager.getRulesMovement().getUnderwaterMPCost();
+                        mp += Game.rulesFor(game).getRulesMovement().getUnderwaterMPCost();
                     }
                 }
                 // if using non-careful movement on ice then reduce cost
@@ -3546,7 +3546,7 @@ public class MoveStep implements Serializable {
         // non-WIGEs pay for elevation differences
         if ((nSrcEl != nDestEl) && (moveMode != EntityMovementMode.WIGE)) {
             int deltaElevation = Math.abs(nSrcEl - nDestEl);
-            if (isMek && (deltaElevation > Game.rulesManager.getRulesTerrain().getMaxElevationChangeAllowed(srcHex,
+            if (isMek && (deltaElevation > Game.rulesFor(game).getRulesTerrain().getMaxElevationChangeAllowed(srcHex,
                                                                                                             destHex,
                                                                                                             getEntity().getMaxElevationChange()))) {
                 LOGGER.debug("calcMovementCostFor elevation: prevEl={}, elevation={}, " +
@@ -3556,7 +3556,7 @@ public class MoveStep implements Serializable {
             }
             if (game.getOptions().booleanOption(OptionsConstants.ADVANCED_GROUND_MOVEMENT_TAC_OPS_LEAPING) &&
                 isMek &&
-                (deltaElevation > Game.rulesManager.getRulesTerrain().getMaxElevationChangeAllowed(srcHex,
+                (deltaElevation > Game.rulesFor(game).getRulesTerrain().getMaxElevationChangeAllowed(srcHex,
                                                                                                    destHex,
                                                                                                    getEntity().getMaxElevationChange())) &&
                 (nDestEl < nSrcEl)) {
@@ -3590,7 +3590,7 @@ public class MoveStep implements Serializable {
             // drop, so no step that showed the dialog before is pushed past walking MP now. Like a leap,
             // it replaces the hex and terrain cost: the server bills an edge descent only per level descended.
             boolean isCliffDrop = (nDestEl < nSrcEl)
-                                  && (deltaElevation > Game.rulesManager.getRulesTerrain()
+                                  && (deltaElevation > Game.rulesFor(game).getRulesTerrain()
                                                                         .getMaxElevationChangeAllowed(srcHex,
                                                                                                       destHex,
                                                                                                       entity.getMaxElevationChange()));
@@ -3639,7 +3639,7 @@ public class MoveStep implements Serializable {
                 // Non-flying infantry, ground vehicles and ground Assets are charged double.
                 deltaElevation *= 2;
             }
-            int elevationCostReduction = Game.rulesManager.getRulesTerrain()
+            int elevationCostReduction = Game.rulesFor(game).getRulesTerrain()
                                                           .getRoadElevationCostDifference(srcHex, destHex,
                                                                                                    deltaElevation);
             if (entity.hasAbility(OptionsConstants.PILOT_TM_MOUNTAINEER)) {
@@ -3905,7 +3905,7 @@ public class MoveStep implements Serializable {
 
         // Can we backup up hills?
         boolean bBackwardsElevationChange =
-                Game.rulesManager.getRulesMovement()
+                Game.rulesFor(game).getRulesMovement()
                                  .enableBackwardsElevationChange(game.getOptions()
                                                                      .booleanOption(OptionsConstants.ADVANCED_GROUND_MOVEMENT_TAC_OPS_WALK_BACKWARDS),
                                                                  entity);
@@ -3989,7 +3989,7 @@ public class MoveStep implements Serializable {
               (movementType == EntityMovementType.MOVE_VTOL_SPRINT);
 
         if ((movementType != EntityMovementType.MOVE_JUMP) && !isVTOLFlight) {
-            int maxDown = Game.rulesManager.getRulesTerrain().getMaxElevationChangeAllowed(srcHex, destHex,
+            int maxDown = Game.rulesFor(game).getRulesTerrain().getMaxElevationChangeAllowed(srcHex, destHex,
                                                                                            entity.getMaxElevationDown(
                                                                                                    srcAlt));
             if (movementMode == EntityMovementMode.WIGE &&
@@ -4094,7 +4094,7 @@ public class MoveStep implements Serializable {
             !(entity instanceof VTOL) &&
             !(isJumping() && isUsingMekJumpBooster)) {
             // Generally forbidden without TacOps Expanded Backward Movement p.22
-            if (!Game.rulesManager.getRulesMovement()
+            if (!Game.rulesFor(game).getRulesMovement()
                                   .enableBackwardsElevationChange(game.getOptions()
                                                                       .booleanOption(OptionsConstants.ADVANCED_GROUND_MOVEMENT_TAC_OPS_WALK_BACKWARDS),
                                                                   entity)) {
@@ -4131,7 +4131,7 @@ public class MoveStep implements Serializable {
              (movementType == EntityMovementType.MOVE_SPRINT) ||
              (movementType == EntityMovementType.MOVE_VTOL_RUN) ||
              (movementType == EntityMovementType.MOVE_VTOL_SPRINT)) &&
-            Game.rulesManager.getRulesMovement().cannotRunInWater(nMove,
+            Game.rulesFor(game).getRulesMovement().cannotRunInWater(nMove,
                                                                   cachedEntityState.hasWorkingMisc(MiscType.F_FULLY_AMPHIBIOUS)) &&
             (destHex.terrainLevel(Terrains.WATER) > 0) &&
             !(destHex.containsTerrain(Terrains.ICE) && (elevation >= 0)) &&

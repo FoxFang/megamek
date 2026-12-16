@@ -66,7 +66,7 @@ public class CoreRulesPilot extends RulesPilot {
         if (totalHits == 0 || entity.getCrew().isDead(crewPos)) {
             return vDesc;
         }
-        int rollTarget = Game.rulesManager.getRulesCharts().escalatingFailure(totalHits);
+        int rollTarget = Game.rules().getRulesCharts().escalatingFailure(totalHits);
 
         if (toughness) {
             rollTarget -= entity.getCrew().getToughness(crewPos);

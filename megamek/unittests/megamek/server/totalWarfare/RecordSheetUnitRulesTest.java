@@ -53,7 +53,6 @@ import megamek.common.exceptions.LocationFullException;
 import megamek.common.game.Game;
 import megamek.common.net.packets.Packet;
 import megamek.common.options.OptionsConstants;
-import megamek.common.rules.RulesManager;
 import megamek.common.units.BipedMek;
 import megamek.common.units.Entity;
 import megamek.common.units.Mek;
@@ -61,14 +60,12 @@ import megamek.common.units.ProtoMek;
 import megamek.common.units.Tank;
 import megamek.common.weapons.DamageType;
 import megamek.common.weapons.autoCannons.clan.CLProtoMekAC2;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class RecordSheetUnitRulesTest {
-    private RulesManager previousRules;
     private TWGameManager manager;
     private Game game;
 
@@ -79,17 +76,11 @@ class RecordSheetUnitRulesTest {
 
     @BeforeEach
     void setUp() {
-        previousRules = Game.rulesManager;
         manager = spy(new TWGameManager());
         doNothing().when(manager).send(any(Packet.class));
         game = manager.getGame();
         game.setBoard(new Board(1, 1, new Hex[] { new Hex() }));
         game.addPlayer(0, new Player(0, "Test"));
-    }
-
-    @AfterEach
-    void restoreRules() {
-        Game.rulesManager = previousRules;
     }
 
     private void deploy(Entity unit, String rules) {
@@ -142,7 +133,7 @@ class RecordSheetUnitRulesTest {
     void novaSensorBracketUsesSelectedRuleset(String rules) {
         game.initializeRulesManager(rules);
         assertEquals(rules.equals(OptionsConstants.RULES_CORE) ? 15 : 9,
-              new Sensor(Sensor.TYPE_NOVA).getRangeByBracket());
+              game.callInContext(() -> new Sensor(Sensor.TYPE_NOVA).getRangeByBracket()));
     }
 
     @ParameterizedTest
@@ -154,8 +145,8 @@ class RecordSheetUnitRulesTest {
         assertEquals(rules.equals(OptionsConstants.RULES_CORE) ? 5 : 3, mek.getBAPRange());
         mek.getCrew().setPiloting(5, 0);
         assertEquals(rules.equals(OptionsConstants.RULES_CORE) ? 6 : 7,
-              Game.rulesManager.getRulesScanning().scanTargetRoll(mek, null).getValue());
+              game.getRulesManager().getRulesScanning().scanTargetRoll(mek, null).getValue());
         assertEquals(6, mek.getECMRange());
-        assertEquals(9, Game.rulesManager.getRulesEquipment().getSensorRanges(Sensor.TYPE_WATCHDOG));
+        assertEquals(9, game.getRulesManager().getRulesEquipment().getSensorRanges(Sensor.TYPE_WATCHDOG));
     }
 }

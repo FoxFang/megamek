@@ -96,7 +96,7 @@ public class ComputeC3Spotter {
             spotters.sort(Comparator.comparingInt(SpotterInfo::rangeToTarget));
 
             // Do C3 spotters need LOS?
-            boolean spotterNeedsLOS = Game.rulesManager.getRulesC3().c3SpotterLOSRequired();
+            boolean spotterNeedsLOS = Game.rulesFor(game).getRulesC3().c3SpotterLOSRequired();
 
             // Memoizes canCompleteNodePath results for the duration of this lookup. Uncached, the recursive search
             // explores every increasing-index path through the network - exponential in a dense, ECM-heavy network,

@@ -56,6 +56,11 @@ public abstract class MMRandom {
     public static final int R_CRYPTO = 1;
     public static final int R_POOL36 = 2;
 
+    /** A fresh repeatable stream, independent of the user's configured RNG. */
+    public static MMRandom seeded(long seed) {
+        return new SunRandom(seed);
+    }
+
     /**
      * Gives you the type asked for, defaulting to SunRandom if there are any errors.
      */
@@ -139,7 +144,15 @@ public abstract class MMRandom {
      * Uses com.sun.java.util.collections.Random
      */
     static class SunRandom extends MMRandom {
-        Random random = new Random();
+        final Random random;
+
+        SunRandom() {
+            random = new Random();
+        }
+
+        SunRandom(long seed) {
+            random = new Random(seed);
+        }
 
         @Override
         public int randomInt(int maxValue) {

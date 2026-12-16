@@ -575,7 +575,7 @@ class SystemPanel extends PicMap
 
                         if ((m.getType() instanceof MiscType)
                               && ((MiscType) m.getType()).hasFlag(MiscType.F_SHIELD)
-                              && !Game.rulesManager.getRulesPhysical().phaseChangeShield()
+                              && !Game.rulesFor(clientgui.getClient().getGame()).getRulesPhysical().phaseChangeShield()
                               && !clientgui.getClient().getGame().getPhase().isFiring()) {
                             clientgui.systemMessage(Messages.getString("MekDisplay.ShieldModePhase"));
                             return;
@@ -928,11 +928,11 @@ class SystemPanel extends PicMap
                       && (client.getGame().getOptions().intOption(OptionsConstants.BASE_DUMPING_FROM_ROUND) <= client
                       .getGame().getRoundCount())
                       && !carryingBAsOnBack && !invalidEnvironment) {
-                    m_bDumpAmmo.setEnabled(Game.rulesManager.getRulesGame().ammoDumping());
+                    m_bDumpAmmo.setEnabled(Game.rulesFor(client.getGame()).getRulesGame().ammoDumping());
                 } else if ((mounted != null) && bOwner
                       && (mounted.getType() instanceof WeaponType)
                       && !mounted.isMissing() && mounted.isDWPMounted()) {
-                    m_bDumpAmmo.setEnabled(Game.rulesManager.getRulesGame().ammoDumping());
+                    m_bDumpAmmo.setEnabled(Game.rulesFor(client.getGame()).getRulesGame().ammoDumping());
                     // Allow dumping of body-mounted missile launchers on BA
                 } else if ((mounted != null) && bOwner
                       && (en instanceof BattleArmor)
@@ -941,7 +941,7 @@ class SystemPanel extends PicMap
                       && mounted.getType().hasFlag(WeaponType.F_MISSILE)
                       && (mounted.getLinked() != null)
                       && (mounted.getLinked().getUsableShotsLeft() > 0)) {
-                    m_bDumpAmmo.setEnabled(Game.rulesManager.getRulesGame().ammoDumping());
+                    m_bDumpAmmo.setEnabled(Game.rulesFor(client.getGame()).getRulesGame().ammoDumping());
                 }
                 int round = client.getGame().getRoundCount();
                 boolean inSquadron = en.isPartOfFighterSquadron();
@@ -1036,7 +1036,7 @@ class SystemPanel extends PicMap
                               || mountedType.hasFlag(MiscType.F_CHAMELEON_SHIELD)
                               || mountedType.hasFlag(MiscType.F_VOID_SIG)
                               || mountedType.hasFlag(MiscType.F_NULL_SIG))
-                              && Game.rulesManager.getRulesEquipment()
+                              && Game.rulesFor(client.getGame()).getRulesEquipment()
                               .blueShieldStealth(mounted.getEntity().hasActiveBlueShield())) {
                             continue;
                         }
@@ -1048,7 +1048,7 @@ class SystemPanel extends PicMap
                               || en.isNullSigOn()
                               || en.isVoidSigOn()
                               || en.isChameleonShieldOn())
-                              && Game.rulesManager.getRulesEquipment().blueShieldStealth()) {
+                              && Game.rulesFor(client.getGame()).getRulesEquipment().blueShieldStealth()) {
                             continue;
                         }
                         // The mode the combo will end up selected on describes the equipment's state; every

@@ -862,7 +862,7 @@ public class ComputeToHit {
         // Autocannon Munitions
 
         // Armor Piercing ammo checks. Modified toHit if needed.
-        Game.rulesManager.getRulesAmmo().armorPiercingAttackMod(ammoType.getAmmoType(), toHit,
+        Game.rulesFor(game).getRulesAmmo().armorPiercingAttackMod(ammoType.getAmmoType(), toHit,
               munition.contains(AmmoType.Munitions.M_ARMOR_PIERCING));
 
         // Bombs
@@ -893,7 +893,7 @@ public class ComputeToHit {
 
         // Apollo FCS for MRMs
         if (bApollo) {
-            toHit.addModifier(Game.rulesManager.getRulesWeapons().getApolloToHit(), Messages.getString(
+            toHit.addModifier(Game.rulesFor(game).getRulesWeapons().getApolloToHit(), Messages.getString(
                   "WeaponAttackAction"
                         + ".ApolloFcs"));
         }
@@ -964,7 +964,7 @@ public class ComputeToHit {
 
         // Narc-capable missiles homing on an iNarc beacon
         if (isINarcGuided) {
-            Game.rulesManager.getRulesAmmo().iNarcHomingTarget(toHit);
+            Game.rulesFor(game).getRulesAmmo().iNarcHomingTarget(toHit);
         }
 
         // Listen-Kill ammo from War of 3039 sourcebook?
@@ -1687,7 +1687,7 @@ public class ComputeToHit {
             boolean semiGuidedTagged = (ammoType != null) && bSemiGuided
                   && Compute.isTargetTaggedByFriend(ae, target, game);
             if (semiGuidedTagged
-                  && Game.rulesManager.getRulesAmmo().semiGuidedIndirectIgnoresIndirectFireModifier()) {
+                  && Game.rulesFor(game).getRulesAmmo().semiGuidedIndirectIgnoresIndirectFireModifier()) {
                 toHit.addModifier(-1, Messages.getString("WeaponAttackAction.SemiGuidedIndirect"));
             } else if (!semiGuidedTagged && !narcSpotter && (spotter != null)) {
                 // Unless the target has been tagged, or the spotter has an active command
@@ -1742,7 +1742,7 @@ public class ComputeToHit {
             if (ammoType.getMunitionType().contains(AmmoType.Munitions.M_NARC_CAPABLE) && (entityTarget.isNarcedBy(
                   ae.getOwner().getTeam()) || entityTarget
                   .isINarcedBy(ae.getOwner().getTeam())) && !isTargetECMAffected && !isIndirect) {
-                Game.rulesManager.getRulesAmmo().narcHomingTarget(toHit);
+                Game.rulesFor(game).getRulesAmmo().narcHomingTarget(toHit);
             }
         }
 
@@ -1909,7 +1909,7 @@ public class ComputeToHit {
                     toHit.addModifier(TargetRoll.IMPOSSIBLE, Messages.getString("WeaponAttackAction.FlakIndirect"));
                     return toHit;
                 }
-                baseMod = Game.rulesManager.getRulesArtillery().computeArtilleryBaseMod(17, true, true);
+                baseMod = Game.rulesFor(game).getRulesArtillery().computeArtilleryBaseMod(17, true, true);
                 toHit.addModifier(baseMod, Messages.getString("WeaponAttackAction.ArtyFlak"));
                 toHit.addModifier(-2, Messages.getString("WeaponAttackAction.Flak"));
                 if (te.getAltitude() > 3) {
@@ -1926,7 +1926,7 @@ public class ComputeToHit {
         }
 
         // All other direct fire artillery attacks (attacker movement modifier already appended above)
-        baseMod = Game.rulesManager.getRulesArtillery().computeArtilleryBaseMod(17, true, false);
+        baseMod = Game.rulesFor(game).getRulesArtillery().computeArtilleryBaseMod(17, true, false);
         toHit.addModifier(baseMod, Messages.getString("WeaponAttackAction.DirectArty"));
         // without LOS, it is a short-range indirect attack that ignores LOS modifiers, TO:AR p.153
         if (!losMods.cannotSucceed()) {
@@ -1970,7 +1970,7 @@ public class ComputeToHit {
 
         // See MegaMek/megamek#5168
         int mod =
-              Game.rulesManager.getRulesArtillery()
+              Game.rulesFor(game).getRulesArtillery()
                     .computeArtilleryBaseMod(ae.getPosition().distance(target.getPosition()), false, false);
         if (ae.hasAbility(OptionsConstants.GUNNERY_OBLIQUE_ATTACKER)) {
             mod--;

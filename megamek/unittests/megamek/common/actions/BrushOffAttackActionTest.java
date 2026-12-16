@@ -48,7 +48,6 @@ import megamek.common.rolls.TargetRoll;
 import megamek.common.units.BipedMek;
 import megamek.common.units.Crew;
 import megamek.common.units.Mek;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -79,20 +78,15 @@ class BrushOffAttackActionTest {
         when(attacker.hasSystem(anyInt(), anyInt())).thenReturn(true);
         when(attacker.getCockpitType()).thenReturn(Mek.COCKPIT_STANDARD);
 
-        game = mock(Game.class);
-        when(game.getEntity(ATTACKER_ID)).thenReturn(attacker);
+        game = org.mockito.Mockito.spy(new Game());
+        org.mockito.Mockito.doReturn(attacker).when(game).getEntity(ATTACKER_ID);
 
         homingPod = new INarcPod(2, INarcPod.HOMING, Mek.LOC_LEFT_TORSO);
     }
 
-    @AfterEach
-    void restoreDefaultRules() {
-        new Game().initializeRulesManager(OptionsConstants.RULES_CORE);
-    }
-
     @Test
     void coreRulesForbidBrushingOffINarcPod() {
-        new Game().initializeRulesManager(OptionsConstants.RULES_CORE);
+        game.initializeRulesManager(OptionsConstants.RULES_CORE);
 
         ToHitData leftArm = BrushOffAttackAction.toHit(game, ATTACKER_ID, homingPod, BrushOffAttackAction.LEFT);
         ToHitData rightArm = BrushOffAttackAction.toHit(game, ATTACKER_ID, homingPod, BrushOffAttackAction.RIGHT);
@@ -103,7 +97,7 @@ class BrushOffAttackActionTest {
 
     @Test
     void totalWarfareRulesAllowBrushingOffINarcPod() {
-        new Game().initializeRulesManager(OptionsConstants.RULES_TW);
+        game.initializeRulesManager(OptionsConstants.RULES_TW);
 
         ToHitData leftArm = BrushOffAttackAction.toHit(game, ATTACKER_ID, homingPod, BrushOffAttackAction.LEFT);
 

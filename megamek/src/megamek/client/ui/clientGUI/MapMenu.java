@@ -1536,7 +1536,7 @@ public class MapMenu extends JPopupMenu {
 
                 if (hasWeaponFlag(WeaponType.F_MRM)
                       && EquipmentActivation.hasActiveGuidance(myEntity, MiscType.F_APOLLO)
-                      && Game.rulesManager.getRulesWeapons().getApolloSaturationMode()) {
+                      && Game.rulesFor(game).getRulesWeapons().getApolloSaturationMode()) {
                     menu.add(targetMenuItem(new HexTarget(coords, board, Targetable.TYPE_SATURATION)));
                 }
 

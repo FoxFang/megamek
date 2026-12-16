@@ -45,6 +45,7 @@ import megamek.common.Hex;
 import megamek.common.Player;
 import megamek.common.board.Board;
 import megamek.common.board.Coords;
+import megamek.common.compute.Compute;
 import megamek.common.equipment.Minefield;
 import megamek.common.game.Game;
 import megamek.common.units.Entity;
@@ -202,7 +203,7 @@ public class MinefieldDeploymentPlanner {
 		}
 		
 		for (double bucket : bucketedCoords.keySet()) {
-			Collections.shuffle(bucketedCoords.get(bucket));
+			Compute.shuffle(bucketedCoords.get(bucket));
 		}
 		
 		return bucketedCoords;

@@ -141,7 +141,7 @@ public record Sensor(int type) implements Serializable {
     }
 
     public int getRangeByBracket() {
-        int range = Game.rulesManager.getRulesEquipment().getSensorRanges(type);
+        int range = Game.rules().getRulesEquipment().getSensorRanges(type);
         return range;
     }
 

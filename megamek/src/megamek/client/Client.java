@@ -194,6 +194,11 @@ public class Client extends AbstractClient {
     }
 
     @Override
+    protected void handlePacket(Packet packet) {
+        game.runInContext(() -> super.handlePacket(packet));
+    }
+
+    @Override
     public Game getGame() {
         return game;
     }
