@@ -38,7 +38,6 @@ import static megamek.codeUtilities.MathUtility.clamp01;
 import static megamek.codeUtilities.MathUtility.clampUlp1;
 
 import java.util.List;
-import java.util.TreeSet;
 
 import jakarta.annotation.Nullable;
 import megamek.common.board.Coords;
@@ -66,21 +65,6 @@ public class UtilityPathRanker extends BasicPathRanker {
     @Override
     public @Nullable Coords calculateAlliesCenter(int myId, @Nullable List<Entity> friends, Game game) {
         return getOwner().getSwarmContext().getCenterForUnit(myId);
-    }
-
-    /**
-     * Returns the best path of a list of ranked paths.
-     *
-     * @param ps The list of ranked paths to process
-     *
-     * @return "Best" out of those paths
-     */
-    @Override
-    public @Nullable RankedPath getBestPath(TreeSet<RankedPath> ps) {
-        if (ps.isEmpty()) {
-            return null;
-        }
-        return ps.first();
     }
 
     /**

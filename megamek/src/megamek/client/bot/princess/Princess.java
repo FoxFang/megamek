@@ -3799,7 +3799,7 @@ public class Princess extends BotClient {
             deployOnly.addStep(MoveStepType.DEPLOY);
             return deployOnly;
         }
-        final RankedPath bestPath = pathRanker.getBestPath(rankedPaths);
+        final RankedPath bestPath = movementDecisionPolicy().select(pathRanker, rankedPaths);
         if (bestPath == null) {
             LOGGER.info("{}: {} has no best path, so will deploy only", getName(), entity.getDisplayName());
             final MovePath deployOnly = new MovePath(game, entity);
@@ -4052,7 +4052,7 @@ public class Princess extends BotClient {
 
             LOGGER.debug("Path ranking took {} millis", stop_time - startTime);
 
-            final RankedPath bestPath = getPathRanker(entity).getBestPath(rankedPaths);
+            final RankedPath bestPath = movementDecisionPolicy().select(getPathRanker(entity), rankedPaths);
             LOGGER.info("Best Path: {}  Rank: {}", bestPath.getPath(), bestPath.getRank());
 
             return performPathPostProcessing(bestPath);
@@ -6192,4 +6192,9 @@ public class Princess extends BotClient {
         }
         return totalScore;
     }
+    /** Override to choose among already ranked paths without changing path generation or post-processing. */
+    protected MovementDecisionPolicy movementDecisionPolicy() {
+        return MovementDecisionPolicy.STANDARD;
+    }
+
 }

@@ -12368,11 +12368,7 @@ public class TWGameManager extends AbstractGameManager {
             if (targetInBuilding && (bldg != null)) {
                 // Only report if damage was done to the building.
                 if (damage > 0) {
-                    Vector<Report> buildingReport = damageBuilding(bldg, damage, target.getPosition());
-                    for (Report report : buildingReport) {
-                        report.subject = ae.getId();
-                    }
-                    addReport(buildingReport);
+                    reportBuildingDamage(ae.getId(), bldg, damage, target.getPosition());
                 }
             }
 
@@ -12386,18 +12382,7 @@ public class TWGameManager extends AbstractGameManager {
         // Targeting a building.
         if ((target.getTargetType() == Targetable.TYPE_BUILDING) ||
               (target.getTargetType() == Targetable.TYPE_FUEL_TANK)) {
-            // The building takes the full brunt of the attack.
-            r = new Report(4040);
-            r.subject = ae.getId();
-            addReport(r);
-            Vector<Report> buildingReport = damageBuilding(bldg, damage, target.getPosition());
-            for (Report report : buildingReport) {
-                report.subject = ae.getId();
-            }
-            addReport(buildingReport);
-
-            // Damage any infantry in the hex.
-            addReport(damageInfantryIn(bldg, damage, target.getPosition()));
+            resolvePhysicalBuildingHit(ae.getId(), bldg, damage, target.getPosition());
 
             if (paa.isZweihandering()) {
                 applyZweihanderSelfDamage(ae, false, Mek.LOC_RIGHT_ARM, Mek.LOC_LEFT_ARM);
@@ -12426,11 +12411,7 @@ public class TWGameManager extends AbstractGameManager {
             int toBldg = Math.min(bldgAbsorbs, damage);
             damage -= toBldg;
             addNewLines();
-            Vector<Report> buildingReport = damageBuilding(bldg, toBldg, target.getPosition());
-            for (Report report : buildingReport) {
-                report.subject = ae.getId();
-            }
-            addReport(buildingReport);
+            reportBuildingDamage(ae.getId(), bldg, toBldg, target.getPosition());
 
             // some buildings scale remaining damage that is not absorbed
             // TODO : this isn't quite right for castles brian
@@ -12672,11 +12653,7 @@ public class TWGameManager extends AbstractGameManager {
             if (targetInBuilding && (bldg != null)) {
                 // Only report if damage was done to the building.
                 if (damage > 0) {
-                    Vector<Report> buildingReport = damageBuilding(bldg, damage, target.getPosition());
-                    for (Report report : buildingReport) {
-                        report.subject = ae.getId();
-                    }
-                    addReport(buildingReport);
+                    reportBuildingDamage(ae.getId(), bldg, damage, target.getPosition());
                 }
             }
             return;
@@ -12685,18 +12662,7 @@ public class TWGameManager extends AbstractGameManager {
         // Targeting a building.
         if ((target.getTargetType() == Targetable.TYPE_BUILDING) ||
               (target.getTargetType() == Targetable.TYPE_FUEL_TANK)) {
-            // The building takes the full brunt of the attack.
-            r = new Report(4040);
-            r.subject = ae.getId();
-            addReport(r);
-            Vector<Report> buildingReport = damageBuilding(bldg, damage, target.getPosition());
-            for (Report report : buildingReport) {
-                report.subject = ae.getId();
-            }
-            addReport(buildingReport);
-
-            // Damage any infantry in the hex.
-            addReport(damageInfantryIn(bldg, damage, target.getPosition()));
+            resolvePhysicalBuildingHit(ae.getId(), bldg, damage, target.getPosition());
 
             // And we're done!
             return;
@@ -12718,11 +12684,7 @@ public class TWGameManager extends AbstractGameManager {
                 int toBldg = Math.min(bldgAbsorbs, damage);
                 damage -= toBldg;
                 addNewLines();
-                Vector<Report> buildingReport = damageBuilding(bldg, damage, target.getPosition());
-                for (Report report : buildingReport) {
-                    report.subject = ae.getId();
-                }
-                addReport(buildingReport);
+                reportBuildingDamage(ae.getId(), bldg, damage, target.getPosition());
 
                 // some buildings scale remaining damage that is not absorbed
                 // TODO : this isn't quite right for castles brian
@@ -12914,11 +12876,7 @@ public class TWGameManager extends AbstractGameManager {
                 damage += pr.damageRight;
                 // Only report if damage was done to the building.
                 if (damage > 0) {
-                    Vector<Report> buildingReport = damageBuilding(bldg, damage, target.getPosition());
-                    for (Report report : buildingReport) {
-                        report.subject = ae.getId();
-                    }
-                    addReport(buildingReport);
+                    reportBuildingDamage(ae.getId(), bldg, damage, target.getPosition());
                 }
             }
             return;
@@ -12928,18 +12886,7 @@ public class TWGameManager extends AbstractGameManager {
         if ((target.getTargetType() == Targetable.TYPE_BUILDING) ||
               (target.getTargetType() == Targetable.TYPE_FUEL_TANK)) {
             damage += pr.damageRight;
-            // The building takes the full brunt of the attack.
-            r = new Report(4040);
-            r.subject = ae.getId();
-            addReport(r);
-            Vector<Report> buildingReport = damageBuilding(bldg, damage, target.getPosition());
-            for (Report report : buildingReport) {
-                report.subject = ae.getId();
-            }
-            addReport(buildingReport);
-
-            // Damage any infantry in the hex.
-            addReport(damageInfantryIn(bldg, damage, target.getPosition()));
+            resolvePhysicalBuildingHit(ae.getId(), bldg, damage, target.getPosition());
 
             // And we're done!
             return;
@@ -12972,11 +12919,7 @@ public class TWGameManager extends AbstractGameManager {
                 int toBldg = Math.min(bldgAbsorbs, damage);
                 damage -= toBldg;
                 addNewLines();
-                Vector<Report> buildingReport = damageBuilding(bldg, damage, target.getPosition());
-                for (Report report : buildingReport) {
-                    report.subject = ae.getId();
-                }
-                addReport(buildingReport);
+                reportBuildingDamage(ae.getId(), bldg, damage, target.getPosition());
 
                 // some buildings scale remaining damage that is not absorbed
                 // TODO : this isn't quite right for castles brian
@@ -13116,11 +13059,7 @@ public class TWGameManager extends AbstractGameManager {
             if (targetInBuilding && (bldg != null)) {
                 // Only report if damage was done to the building.
                 if (damage > 0) {
-                    Vector<Report> buildingReport = damageBuilding(bldg, damage, target.getPosition());
-                    for (Report report : buildingReport) {
-                        report.subject = ae.getId();
-                    }
-                    addReport(buildingReport);
+                    reportBuildingDamage(ae.getId(), bldg, damage, target.getPosition());
                 }
             }
             return;
@@ -13129,18 +13068,7 @@ public class TWGameManager extends AbstractGameManager {
         // Targeting a building.
         if ((target.getTargetType() == Targetable.TYPE_BUILDING) ||
               (target.getTargetType() == Targetable.TYPE_FUEL_TANK)) {
-            // The building takes the full brunt of the attack.
-            r = new Report(4040);
-            r.subject = ae.getId();
-            addReport(r);
-            Vector<Report> buildingReport = damageBuilding(bldg, damage, target.getPosition());
-            for (Report report : buildingReport) {
-                report.subject = ae.getId();
-            }
-            addReport(buildingReport);
-
-            // Damage any infantry in the hex.
-            addReport(damageInfantryIn(bldg, damage, target.getPosition()));
+            resolvePhysicalBuildingHit(ae.getId(), bldg, damage, target.getPosition());
 
             // And we're done!
             return;
@@ -13163,11 +13091,7 @@ public class TWGameManager extends AbstractGameManager {
                 int toBldg = Math.min(bldgAbsorbs, damage);
                 damage -= toBldg;
                 addNewLines();
-                Vector<Report> buildingReport = damageBuilding(bldg, damage, target.getPosition());
-                for (Report report : buildingReport) {
-                    report.subject = ae.getId();
-                }
-                addReport(buildingReport);
+                reportBuildingDamage(ae.getId(), bldg, damage, target.getPosition());
 
                 // some buildings scale remaining damage that is not absorbed
                 // TODO : this isn't quite right for castles brian
@@ -14322,11 +14246,7 @@ public class TWGameManager extends AbstractGameManager {
             if (targetInBuilding && (bldg != null)) {
                 // Only report if damage was done to the building.
                 if (damage > 0) {
-                    Vector<Report> buildingReport = damageBuilding(bldg, damage, target.getPosition());
-                    for (Report report : buildingReport) {
-                        report.subject = ae.getId();
-                    }
-                    addReport(buildingReport);
+                    reportBuildingDamage(ae.getId(), bldg, damage, target.getPosition());
                 }
             }
 
@@ -14343,18 +14263,7 @@ public class TWGameManager extends AbstractGameManager {
         // Targeting a building.
         if ((target.getTargetType() == Targetable.TYPE_BUILDING) ||
               (target.getTargetType() == Targetable.TYPE_FUEL_TANK)) {
-            // The building takes the full brunt of the attack.
-            r = new Report(4040);
-            r.subject = ae.getId();
-            addReport(r);
-            Vector<Report> buildingReport = damageBuilding(bldg, damage, target.getPosition());
-            for (Report report : buildingReport) {
-                report.subject = ae.getId();
-            }
-            addReport(buildingReport);
-
-            // Damage any infantry in the hex.
-            addReport(damageInfantryIn(bldg, damage, target.getPosition()));
+            resolvePhysicalBuildingHit(ae.getId(), bldg, damage, target.getPosition());
 
             if (caa.isZweihandering()) {
                 if (caa.getClub().getType().hasFlag(MiscTypeFlag.S_CLUB)) {
@@ -14391,11 +14300,7 @@ public class TWGameManager extends AbstractGameManager {
                 int toBldg = Math.min(bldgAbsorbs, damage);
                 damage -= toBldg;
                 addNewLines();
-                Vector<Report> buildingReport = damageBuilding(bldg, damage, target.getPosition());
-                for (Report report : buildingReport) {
-                    report.subject = ae.getId();
-                }
-                addReport(buildingReport);
+                reportBuildingDamage(ae.getId(), bldg, damage, target.getPosition());
 
                 // some buildings scale remaining damage that is not absorbed
                 // TODO : this isn't quite right for castles brian
@@ -15516,18 +15421,7 @@ public class TWGameManager extends AbstractGameManager {
             game.addControlRoll(new PilotingRollData(ae.getId(), 0, "missed ramming attack"));
         } else if ((target.getTargetType() == Targetable.TYPE_BUILDING) ||
               (target.getTargetType() == Targetable.TYPE_FUEL_TANK)) { // Targeting a building.
-            // The building takes the full brunt of the attack.
-            r = new Report(4040);
-            r.subject = ae.getId();
-            addReport(r);
-            Vector<Report> buildingReport = damageBuilding(bldg, damage, target.getPosition());
-            for (Report report : buildingReport) {
-                report.subject = ae.getId();
-            }
-            addReport(buildingReport);
-
-            // Damage any infantry in the hex.
-            addReport(damageInfantryIn(bldg, damage, target.getPosition()));
+            resolvePhysicalBuildingHit(ae.getId(), bldg, damage, target.getPosition());
 
             // Apply damage to the attacker.
             int toAttacker = AirMekRamAttackAction.getDamageTakenBy(ae, target, ae.delta_distance);
@@ -16953,11 +16847,7 @@ public class TWGameManager extends AbstractGameManager {
             IBuilding bldg = board.getBuildingAt(daa.getTargetPos());
 
             // The building takes the full brunt of the attack.
-            Vector<Report> buildingReport = damageBuilding(bldg, damage, target.getPosition());
-            for (Report report : buildingReport) {
-                report.subject = ae.getId();
-            }
-            addReport(buildingReport);
+            reportBuildingDamage(ae.getId(), bldg, damage, target.getPosition());
 
             // Damage any infantry in the hex.
             addReport(damageInfantryIn(bldg, damage, target.getPosition()));
@@ -27705,6 +27595,23 @@ public class TWGameManager extends AbstractGameManager {
             entity.setPosition(oldPos);
         }
         return rv;
+    }
+
+    /** Direct physical hits also damage infantry. Misses and absorption use only reportBuildingDamage. */
+    void resolvePhysicalBuildingHit(int attackerId, IBuilding building, int damage, Coords position) {
+        Report hit = new Report(4040);
+        hit.subject = attackerId;
+        addReport(hit);
+        reportBuildingDamage(attackerId, building, damage, position);
+        addReport(damageInfantryIn(building, damage, position));
+    }
+
+    private void reportBuildingDamage(int attackerId, IBuilding building, int damage, Coords position) {
+        Vector<Report> reports = damageBuilding(building, damage, position);
+        for (Report report : reports) {
+            report.subject = attackerId;
+        }
+        addReport(reports);
     }
 
     /**
