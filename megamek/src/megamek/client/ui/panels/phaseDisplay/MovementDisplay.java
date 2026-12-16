@@ -4908,27 +4908,8 @@ public class MovementDisplay extends ActionPhaseDisplay {
             return;
         }
 
-        // Different vehicles can load from different areas
-        Vector<Entity> candidates = new Vector<>();
-        for (Coords coords : Compute.getLoadableCoords(currentEntity, finalPosition(), finalBoardId())) {
-            candidates.addAll(game.getEntitiesVector(coords, finalBoardId()));
-        }
-
-        boolean canLoad = false;
-        for (Entity other : candidates) {
-            if (currentEntity.canTow(other.getId()) || !other.isLoadableThisTurn()) {
-                continue;
-            }
-            // VTOLs, fighters and small craft board a grounded carrier only by crane (TW p.87, p.90)
-            if (CraneRules.mustBoardByCrane(currentEntity, other)) {
-                continue;
-            }
-            if (currentEntity.canLoad(other, true, cmd.getFinalElevation()) && (other.getTargetBay() == UNSET_BAY)) {
-                canLoad = true;
-                break;
-            }
-        }
-        setLoadEnabled(canLoad);
+        setLoadEnabled(!TransportEligibility.choices(game, currentEntity, finalPosition(), finalBoardId(),
+              cmd.getFinalElevation()).isEmpty());
     }
 
     /**
@@ -5434,17 +5415,8 @@ public class MovementDisplay extends ActionPhaseDisplay {
     private @Nullable Entity getLoadedUnit() {
         Entity choice;
 
-        Vector<Entity> choices = new Vector<>();
-        for (Coords coords : Compute.getLoadableCoords(currentEntity(), finalPosition(), finalBoardId())) {
-            for (Entity other : game.getEntitiesVector(coords)) {
-                // Only allow selecting units that aren't already getting loaded
-                if (other.isLoadableThisTurn() && (currentEntity() != null) && currentEntity().canLoad(other, true,
-                      cmd.getFinalElevation()) && (other.getTargetBay() == UNSET_BAY)
-                      && !CraneRules.mustBoardByCrane(currentEntity(), other)) {
-                    choices.addElement(other);
-                }
-            }
-        }
+        Vector<Entity> choices = new Vector<>(TransportEligibility.choices(game, currentEntity(), finalPosition(),
+              finalBoardId(), cmd.getFinalElevation()));
 
         // Handle error condition.
         if (choices.isEmpty()) {

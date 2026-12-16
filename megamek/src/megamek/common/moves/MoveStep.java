@@ -38,7 +38,6 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
@@ -532,6 +531,14 @@ public class MoveStep implements Serializable {
             return null;
         }
         return game.getTarget(targetType, targetId);
+    }
+
+    /** Resolve LOAD against the current board, including any explicit passenger and projected elevation. */
+    public Entity resolvePassenger(Game game, Entity carrier, Coords position, int boardId) {
+        if (targetType != Targetable.TYPE_ENTITY) {
+            return null;
+        }
+        return TransportEligibility.resolve(game, carrier, position, boardId, getElevation(), targetId);
     }
 
     public Coords getTargetPosition() {
@@ -3928,43 +3935,9 @@ public class MoveStep implements Serializable {
             return !isProne();
         }
 
-        // The entity is trying to load. Check for a valid move.
-        // In the future, we need to record the target of a LOAD step in the same way we do UNLOAD targets, and
-        // remove the loop below completely.
-        if (type == MoveStepType.LOAD) {
-            // Find the unit being loaded.
-            Entity other = null;
-            Iterator<Entity> entities = game.getEntities(Compute.getLoadableCoords(entity, src, boardId));
-            while (entities.hasNext()) {
-
-                // Is the other unit friendly and not the current entity?
-                other = entities.next();
-                if (!entity.getOwner().isEnemyOf(other.getOwner()) && !entity.equals(other)) {
-
-                    // The moving unit should be able to load the other unit.
-                    if (!entity.canLoad(other, true, getElevation())) {
-                        continue;
-                    }
-
-                    // The other unit should be able to have a turn.
-                    if (!other.isLoadableThisTurn()) {
-                        continue;
-                    }
-
-                    // We can stop looking.
-                    break;
-                }
-                // Nope. Discard it.
-                other = null;
-
-            } // Check the next entity in this position.
-
-            // We were supposed to find someone to load.
-            if (other == null) {
-                return false;
-            }
-
-        } // End STEP_LOAD-checks
+        if (type == MoveStepType.LOAD && (resolvePassenger(game, entity, src, boardId) == null)) {
+            return false;
+        }
 
         // The entity is trying to tow. Check for a valid move.
         if (type == MoveStepType.TOW) {

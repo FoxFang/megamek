@@ -1829,12 +1829,13 @@ public final class Game extends AbstractGame implements Serializable,
         Set<Integer> posEntities = entityPosLookup.get(c);
         List<Entity> vector = new ArrayList<>();
         if (posEntities != null) {
-            for (Integer eId : posEntities) {
+            for (Iterator<Integer> ids = posEntities.iterator(); ids.hasNext(); ) {
+                int eId = ids.next();
                 Entity e = getEntity(eId);
 
                 // if the entity with the given ID doesn't exist, we will update the lookup table and move on
                 if (e == null) {
-                    posEntities.remove(eId);
+                    ids.remove();
                     continue;
                 }
 
