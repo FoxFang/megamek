@@ -1,0 +1,28 @@
+---
+uuid: "01a27d3d-b595-7c6e-ab75-5a013a697572"
+chassis: "Drillson Heavy Hover Tank (Streak)"
+model: ""
+assetType: "Vehicle"
+cardTitle: "DRILLSON"
+cardSubtitle: "Heavy Hover Tank (Streak)"
+movement:
+  mp: 9
+  mode: "HOVER"
+tmm: 3
+range:
+- 3
+- 6
+- 9
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 9
+  hits: 2
+destroyCheck: 7
+threshold: 5
+cost:
+  standard: 22
+  veteran: 26
+specials:
+- "Crit-Seeker"

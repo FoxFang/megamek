@@ -1,0 +1,30 @@
+---
+uuid: "01a27d3d-b55a-74bf-a0d2-a75901ab4d83"
+chassis: "Hardened Gun Emplacement TBolt"
+model: ""
+assetType: "Emplacement"
+cardTitle: "HARDENED GUN EMPLACEMENT"
+cardSubtitle: "TBolt"
+movement:
+  mp: 0
+  mode: "NONE"
+tmm: 0
+range:
+- 6
+- 12
+- 18
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 15
+  hits: 4
+destroyCheck: 12
+threshold: 8
+cost:
+  standard: 36
+  veteran: 42
+specials:
+- "IF9"
+- "Immobile"
+- "Spotter"

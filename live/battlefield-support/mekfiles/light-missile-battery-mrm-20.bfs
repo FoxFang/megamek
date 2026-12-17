@@ -1,0 +1,29 @@
+---
+uuid: "01a27d3d-b539-7b67-989f-6902c40396b3"
+chassis: "Light Missile Battery MRM-20"
+model: ""
+assetType: "Emplacement"
+cardTitle: "LIGHT MISSILE BATTERY"
+cardSubtitle: "MRM-20"
+movement:
+  mp: 0
+  mode: "NONE"
+tmm: 0
+range:
+- 5
+- 10
+- 15
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 5
+  hits: 2
+destroyCheck: 7
+threshold: 5
+cost:
+  standard: 8
+  veteran: 9
+specials:
+- "Immobile"
+- "Spotter"

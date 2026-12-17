@@ -1,0 +1,29 @@
+---
+uuid: "01a27d3d-b52c-76fb-9fb1-f2e71e2804b3"
+chassis: "Light Sentry Gun ERSL"
+model: ""
+assetType: "Emplacement"
+cardTitle: "LIGHT SENTRY GUN"
+cardSubtitle: "ERSL"
+movement:
+  mp: 0
+  mode: "NONE"
+tmm: 0
+range:
+- 2
+- 4
+- 6
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 6
+  hits: 2
+destroyCheck: 7
+threshold: 8
+cost:
+  standard: 8
+  veteran: 9
+specials:
+- "Immobile"
+- "Spotter"

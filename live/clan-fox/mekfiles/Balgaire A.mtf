@@ -1,0 +1,124 @@
+Version:1.1
+Generator:ClanFoxWerks
+Balgaire
+A
+
+Config:Quad Omnimech
+TechBase:Clan
+Era:3062
+Rules Level:2
+quirk:ext_twist
+
+Mass:90
+Engine:270 Fusion Engine
+Structure:Standard
+Myomer:Standard
+
+Heat Sinks:13 Double
+Base Chassis Heat Sinks: 10
+Walk MP:3
+Jump MP:0
+
+Armor:Standard Armor
+LA Armor:38
+RA Armor:38
+LT Armor:28
+RT Armor:28
+CT Armor:44
+HD Armor:9
+LL Armor:38
+RL Armor:38
+RTL Armor:10
+RTR Armor:10
+RTC Armor:14
+
+Weapons:7
+1 CLLBXAC20, Left Torso, Ammo:15
+1 CLUltraAC20, Right Torso, Ammo:20
+1 CLECMSuite, Head
+1 CLTAG, Right Torso
+1 CLERMediumLaser, Center Torso
+1 CLERMediumLaser, Center Torso
+1 CLERMediumLaser, Right Torso
+
+Left Arm:
+Hip
+Upper Leg Actuator
+Lower Leg Actuator
+Foot Actuator
+CLDouble Heat Sink
+CLDouble Heat Sink
+
+Right Arm:
+Hip
+Upper Leg Actuator
+Lower Leg Actuator
+Foot Actuator
+CLDouble Heat Sink
+CLDouble Heat Sink
+
+Left Torso:
+CLLBXAC20
+CLLBXAC20
+CLLBXAC20
+CLLBXAC20
+CLLBXAC20
+CLLBXAC20
+CLLBXAC20
+CLLBXAC20
+CLLBXAC20
+CLLBXAC20 Ammo
+CLDouble Heat Sink
+CLDouble Heat Sink
+
+Right Torso:
+CLUltraAC20
+CLUltraAC20
+CLUltraAC20
+CLUltraAC20
+CLUltraAC20
+CLUltraAC20
+CLUltraAC20
+CLUltraAC20
+CLUltraAC20 Ammo
+CLUltraAC20 Ammo
+CLTAG
+CLERMediumLaser
+
+Center Torso:
+Engine
+Engine
+Engine
+Gyro
+Gyro
+Gyro
+Gyro
+Engine
+Engine
+Engine
+CLERMediumLaser
+CLERMediumLaser
+
+Head:
+Life Support
+Sensors
+Cockpit
+CLECMSuite
+Sensors
+Life Support
+
+Left Leg:
+Hip
+Upper Leg Actuator
+Lower Leg Actuator
+Foot Actuator
+CLLBXAC20 Ammo
+CLLBXAC20 CL Ammo
+
+Right Leg:
+Hip
+Upper Leg Actuator
+Lower Leg Actuator
+Foot Actuator
+CLUltraAC20 Ammo
+CLUltraAC20 Ammo

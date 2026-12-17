@@ -1,0 +1,133 @@
+Version:1.1
+Generator:ClanFoxWerks
+King Crab IIC
+
+
+Config:Biped
+TechBase:Clan
+Era:3132
+Rules Level:3
+
+Mass:100
+Engine:300 Fusion Engine
+Structure:Endo-Steel
+Myomer:Standard
+
+Heat Sinks:16 Double
+Walk MP:3
+Jump MP:0
+
+Armor:Standard Armor
+LA Armor:33
+RA Armor:33
+LT Armor:32
+RT Armor:32
+CT Armor:50
+HD Armor:9
+LL Armor:42
+RL Armor:42
+RTL Armor:10
+RTR Armor:10
+RTC Armor:11
+
+Weapons:6
+1 CLHAG40, Left Arm, Ammo:12
+1 CLUltraAC20, Right Arm, Ammo:15
+1 CLLRM5, Left Torso, Ammo:24
+1 CLLRM5, Left Torso
+1 CLLRM5, Left Torso
+1 CLLargePulseLaser, Right Torso
+
+Left Arm:
+Shoulder
+Upper Arm Actuator
+CLHAG40
+CLHAG40
+CLHAG40
+CLHAG40
+CLHAG40
+CLHAG40
+CLHAG40
+CLHAG40
+CLHAG40
+CLHAG40
+
+Right Arm:
+Shoulder
+Upper Arm Actuator
+Lower Arm Actuator
+CLUltraAC20
+CLUltraAC20
+CLUltraAC20
+CLUltraAC20
+CLUltraAC20
+CLUltraAC20
+CLUltraAC20
+CLUltraAC20
+CLUltraAC20 Ammo
+
+Left Torso:
+CLLRM5
+CLLRM5
+CLLRM5
+CLLRM5 Ammo
+CLHAG40 Ammo
+CLHAG40 Ammo
+CLHAG40 Ammo
+CLHAG40 Ammo
+-Empty-
+Endo-Steel
+Endo-Steel
+Endo-Steel
+
+Right Torso:
+CLLargePulseLaser
+CLLargePulseLaser
+CLDouble Heat Sink
+CLDouble Heat Sink
+CLUltraAC20 Ammo
+CLUltraAC20 Ammo
+-Empty-
+-Empty-
+-Empty-
+Endo-Steel
+Endo-Steel
+Endo-Steel
+
+Center Torso:
+Engine
+Engine
+Engine
+Gyro
+Gyro
+Gyro
+Gyro
+Engine
+Engine
+Engine
+CLDouble Heat Sink
+CLDouble Heat Sink
+
+Head:
+Life Support
+Sensors
+Cockpit
+Endo-Steel
+Sensors
+Life Support
+
+Left Leg:
+Hip
+Upper Leg Actuator
+Lower Leg Actuator
+Foot Actuator
+CLDouble Heat Sink
+CLDouble Heat Sink
+
+Right Leg:
+Hip
+Upper Leg Actuator
+Lower Leg Actuator
+Foot Actuator
+CLDouble Heat Sink
+CLDouble Heat Sink

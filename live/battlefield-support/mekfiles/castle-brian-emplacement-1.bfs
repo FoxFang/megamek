@@ -1,0 +1,32 @@
+---
+uuid: "01a27d3d-b560-7799-be70-16fd0faa6fef"
+chassis: "Castle Brian Emplacement 1"
+model: ""
+assetType: "Emplacement"
+cardTitle: "CASTLE BRIAN EMPLACEMENT 1"
+movement:
+  mp: 0
+  mode: "NONE"
+tmm: 0
+range:
+- 6
+- 12
+- 18
+skill:
+  standard: 5
+  veteran: 4
+damage:
+  perHit: 15
+  hits: 2
+destroyCheck: 12
+threshold: 20
+cost:
+  standard: 34
+  veteran: 39
+specials:
+- "AMS"
+- "ECM"
+- "IF1"
+- "Immobile"
+- "Spotter"
+- "TC"

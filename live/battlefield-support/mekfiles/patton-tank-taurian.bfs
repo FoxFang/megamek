@@ -1,0 +1,27 @@
+---
+uuid: "01a27d3d-b5b6-7791-ad21-7da880b6fca5"
+chassis: "Patton Tank (Taurian)"
+model: ""
+assetType: "Vehicle"
+cardTitle: "PATTON"
+cardSubtitle: "Tank (Taurian)"
+movement:
+  mp: 5
+  mode: "TRACKED"
+tmm: 2
+range:
+- 6
+- 12
+- 18
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 11
+  hits: 1
+destroyCheck: 11
+threshold: 5
+cost:
+  standard: 24
+  veteran: 28
+specials: []

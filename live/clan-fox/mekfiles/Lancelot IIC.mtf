@@ -1,0 +1,133 @@
+Version:1.1
+Generator:ClanFoxWerks
+Lancelot IIC
+
+
+Config:Biped
+TechBase:Mixed (Clan Chassis)
+Era:3070
+Rules Level:4
+
+Mass:60
+Engine:300 XL Fusion Engine (Clan)
+Structure:Clan Endo Steel Structure
+Myomer:CLMASC
+
+Heat Sinks:21 Double (Clan)
+Walk MP:5
+Jump MP:4
+
+Armor:Ferro-Fibrous (Clan)
+LA Armor:14
+RA Armor:14
+LT Armor:16
+RT Armor:16
+CT Armor:21
+HD Armor:7
+LL Armor:14
+RL Armor:14
+RTL Armor:10
+RTR Armor:10
+RTC Armor:16
+
+Weapons:6
+1 CLERLargeLaser, Right Arm
+1 CLERLargeLaser, Left Arm
+1 CLLargePulseLaser, Right Torso
+1 CLERSmallLaser, Head
+1 CLERMediumLaser, Center Torso
+1 CLERMediumLaser, Center Torso
+
+Left Arm:
+Shoulder
+Upper Arm Actuator
+CLERLargeLaser
+CLDouble Heat Sink
+CLDouble Heat Sink
+CLDouble Heat Sink
+CLDouble Heat Sink
+-Empty-
+Ferro-Fibrous
+Ferro-Fibrous
+Clan Endo Steel Structure
+Clan Endo Steel Structure
+
+Right Arm:
+Shoulder
+Upper Arm Actuator
+CLERLargeLaser
+CLDouble Heat Sink
+CLDouble Heat Sink
+CLDouble Heat Sink
+CLDouble Heat Sink
+-Empty-
+Ferro-Fibrous
+Ferro-Fibrous
+Ferro-Fibrous
+Clan Endo Steel Structure
+
+Left Torso:
+Engine
+Engine
+CLDouble Heat Sink
+CLDouble Heat Sink
+CLDouble Heat Sink
+CLDouble Heat Sink
+Ferro-Fibrous
+Ferro-Fibrous
+Clan Endo Steel Structure
+Clan Endo Steel Structure
+CLMASC
+CLMASC
+
+Right Torso:
+Engine
+Engine
+CLLargePulseLaser
+CLLargePulseLaser
+CLDouble Heat Sink
+CLDouble Heat Sink
+CLDouble Heat Sink
+CLDouble Heat Sink
+CLDouble Heat Sink
+CLDouble Heat Sink
+Clan Endo Steel Structure
+Clan Endo Steel Structure
+
+Center Torso:
+Engine
+Engine
+Engine
+Gyro
+Gyro
+Gyro
+Gyro
+Engine
+Engine
+Engine
+CLERMediumLaser
+CLERMediumLaser
+
+Head:
+Life Support
+Sensors
+Cockpit
+CLERSmallLaser
+Sensors
+Life Support
+
+Left Leg:
+Hip
+Upper Leg Actuator
+Lower Leg Actuator
+Foot Actuator
+Jump Jet
+Jump Jet
+
+Right Leg:
+Hip
+Upper Leg Actuator
+Lower Leg Actuator
+Foot Actuator
+Jump Jet
+Jump Jet

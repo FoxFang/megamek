@@ -1,0 +1,27 @@
+---
+uuid: "01a27d3d-b486-7dcf-8ec6-58850aff7188"
+chassis: "Ordnance Transport J-27"
+model: ""
+assetType: "Vehicle"
+cardTitle: "ORDNANCE TRANSPORT"
+cardSubtitle: "J-27"
+movement:
+  mp: 5
+  mode: "TRACKED"
+tmm: 2
+range:
+- 1
+- 2
+- 3
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 2
+  hits: 1
+destroyCheck: 5
+threshold: 5
+cost:
+  standard: 10
+  veteran: 12
+specials: []

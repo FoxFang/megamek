@@ -1,0 +1,123 @@
+Version:1.1
+Generator:ClanFoxWerks
+Balgare 'Fox's Claws'
+
+
+Config:Quad
+TechBase:Mixed (Clan Chassis)
+Era:3132
+Rules Level:4
+quirk:ext_twist
+
+Mass:90
+Engine:360 XL Fusion Engine (Clan)
+Structure:Standard
+Myomer:Triple Strength Myomer
+
+Heat Sinks:17 Double (Clan)
+Walk MP:4
+Jump MP:0
+
+Armor:Standard Armor (Clan)
+LA Armor:38
+RA Armor:38
+LT Armor:29
+RT Armor:29
+CT Armor:44
+HD Armor:9
+LL Armor:38
+RL Armor:38
+RTL Armor:9
+RTR Armor:9
+RTC Armor:14
+
+Weapons:7
+1 Talons, Left Leg
+1 CLLargePulseLaser, Right Torso
+1 CLLargePulseLaser, Right Torso
+1 CLLargePulseLaser, Left Torso
+1 CLMediumPulseLaser, Left Torso
+1 CLMediumPulseLaser, Right Torso
+1 CLMediumPulseLaser, Left Torso
+
+Left Arm:
+Hip
+Upper Leg Actuator
+Lower Leg Actuator
+Foot Actuator
+Talons
+Talons
+
+Right Arm:
+Hip
+Upper Leg Actuator
+Lower Leg Actuator
+Foot Actuator
+Talons
+Talons
+
+Left Torso:
+Engine
+Engine
+CLLargePulseLaser
+CLLargePulseLaser
+CLMediumPulseLaser
+CLMediumPulseLaser
+CLDouble Heat Sink
+CLDouble Heat Sink
+CLDouble Heat Sink
+CLDouble Heat Sink
+Triple Strength Myomer
+Triple Strength Myomer
+
+Right Torso:
+Engine
+Engine
+CLLargePulseLaser
+CLLargePulseLaser
+CLLargePulseLaser
+CLLargePulseLaser
+CLMediumPulseLaser
+CLDouble Heat Sink
+CLDouble Heat Sink
+-Empty-
+Triple Strength Myomer
+Triple Strength Myomer
+
+Center Torso:
+Engine
+Engine
+Engine
+Gyro
+Gyro
+Gyro
+Gyro
+Engine
+Engine
+Engine
+CL Super Charger
+Triple Strength Myomer
+
+Head:
+Life Support
+Sensors
+Cockpit
+Triple Strength Myomer
+Sensors
+Life Support
+
+Left Leg:
+Hip
+Upper Leg Actuator
+Lower Leg Actuator
+Foot Actuator
+Talons
+Talons
+
+Right Leg:
+Hip
+Upper Leg Actuator
+Lower Leg Actuator
+Foot Actuator
+Talons
+Talons

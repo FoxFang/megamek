@@ -1,0 +1,30 @@
+---
+uuid: "01a27d3d-b550-7eaa-99cf-b009e4813125"
+chassis: "Light Fortress Turret LL"
+model: ""
+assetType: "Emplacement"
+cardTitle: "LIGHT FORTRESS TURRET"
+cardSubtitle: "LL"
+movement:
+  mp: 0
+  mode: "NONE"
+tmm: 0
+range:
+- 5
+- 10
+- 15
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 8
+  hits: 4
+destroyCheck: 7
+threshold: 8
+cost:
+  standard: 15
+  veteran: 17
+specials:
+- "AMS"
+- "Immobile"
+- "Spotter"

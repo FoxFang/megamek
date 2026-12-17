@@ -1,0 +1,27 @@
+---
+uuid: "01a27d3d-b5cc-7408-ad25-744888ec759c"
+chassis: "Patton Tank"
+model: ""
+assetType: "Vehicle"
+cardTitle: "PATTON"
+cardSubtitle: "Tank"
+movement:
+  mp: 4
+  mode: "TRACKED"
+tmm: 1
+range:
+- 5
+- 10
+- 15
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 10
+  hits: 1
+destroyCheck: 11
+threshold: 5
+cost:
+  standard: 20
+  veteran: 23
+specials: []

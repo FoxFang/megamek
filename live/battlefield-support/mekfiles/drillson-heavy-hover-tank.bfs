@@ -1,0 +1,28 @@
+---
+uuid: "01a27d3d-b5a4-7b6a-8415-7cd02937dfbe"
+chassis: "Drillson Heavy Hover Tank"
+model: ""
+assetType: "Vehicle"
+cardTitle: "DRILLSON"
+cardSubtitle: "Heavy Hover Tank"
+movement:
+  mp: 9
+  mode: "HOVER"
+tmm: 3
+range:
+- 5
+- 10
+- 15
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 9
+  hits: 1
+destroyCheck: 7
+threshold: 5
+cost:
+  standard: 18
+  veteran: 21
+specials:
+- "IF1"

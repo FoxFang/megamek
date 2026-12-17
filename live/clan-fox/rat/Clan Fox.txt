@@ -1,0 +1,49 @@
+Clan Fox - BattleMeks
+# Each signature family gets 54 of 300 before filters.
+Balgaire Primary,12
+Balgaire A,2
+Balgaire B,2
+Balgaire C,2
+Balgaire D,2
+Balgaire E,2
+Balgaire F,2
+Balgaire II,12
+Balgaire III,9
+Balgaire Command,6
+Balgare 'Fox's Claws',3
+Rabid Fox Primary,15
+Rabid Fox A,3
+Rabid Fox B,3
+Rabid Fox C,3
+Rabid Fox D,3
+Rabid Fox F,3
+Rabid Fox II,18
+Rabid Fox II Winstead,6
+Shadow Fox Primary,24
+Shadow Fox A,6
+Shadow Fox B,6
+Shadow Fox C,6
+Shadow Fox D,6
+Shadow Fox F,6
+Red Hunter Primary,24
+Red Hunter A,5
+Red Hunter B,5
+Red Hunter C,5
+Red Hunter D,5
+Red Hunter E,5
+Red Hunter F,5
+# Other Clan Fox designs
+Annililator CF,6
+Black Knight III CF,6
+ClanHammer,6
+Crockett IIC,6
+Flashman IIC,6
+Hussar IIC,6
+King Crab IIC,6
+Lancelot IIC,6
+Marauder II CF,6
+Mongoose IIC,6
+ThunderBolt CF,6
+# Golden Century holdovers
+Mad Cat (Timber Wolf) Prime,9
+Thor (Summoner) Prime,9

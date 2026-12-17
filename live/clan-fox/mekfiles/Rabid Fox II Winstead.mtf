@@ -1,0 +1,132 @@
+Version:1.1
+Generator:ClanFoxWerks
+Rabid Fox II Winstead
+
+
+Config:Biped
+TechBase:Clan
+Era:3132
+Rules Level:4
+
+Mass:75
+Engine:375 XXL Fusion Engine
+Structure:Endo-Composite
+Myomer:CLMASC
+
+Heat Sinks:12 Double
+Walk MP:5
+Jump MP:0
+
+Armor:Ferro-Lamellor
+LA Armor:24
+RA Armor:24
+LT Armor:26
+RT Armor:26
+CT Armor:36
+HD Armor:9
+LL Armor:32
+RL Armor:32
+RTL Armor:6
+RTR Armor:6
+RTC Armor:10
+
+Weapons:5
+1 CLHAG20, Left Arm, Ammo:18
+1 CLiATM6, Right Torso, Ammo:40
+1 CLiATM6, Left Torso
+1 CLERMediumLaser, Right Arm
+1 CLERMediumLaser, Right Arm
+
+Left Arm:
+Shoulder
+Upper Arm Actuator
+CLHAG20
+CLHAG20
+CLHAG20
+CLHAG20
+CLHAG20
+CLHAG20
+CLHAG20 Ammo
+CLHAG20 Ammo
+CLHAG20 Ammo
+Endo-Composite
+
+Right Arm:
+Shoulder
+Upper Arm Actuator
+CLERMediumLaser
+CLERMediumLaser
+-Empty-
+-Empty-
+Ferro-Lamellor
+Ferro-Lamellor
+Ferro-Lamellor
+Ferro-Lamellor
+Ferro-Lamellor
+Endo-Composite
+
+Left Torso:
+Engine
+Engine
+Engine
+Engine
+CLiATM6
+CLiATM6
+CLiATM6
+CLiATM6 HE Ammo
+CLiATM6 Ammo
+CLMASC
+CLMASC
+CLMASC
+
+Right Torso:
+Engine
+Engine
+Engine
+Engine
+CLiATM6
+CLiATM6
+CLiATM6
+CLiATM6 HE Ammo
+CLiATM6 Ammo
+Ferro-Lamellor
+Ferro-Lamellor
+Endo-Composite
+
+Center Torso:
+Engine
+Engine
+Engine
+Gyro
+Gyro
+Gyro
+Gyro
+Engine
+Engine
+Engine
+CL Super Charger
+Endo-Composite
+
+Head:
+Life Support
+Sensors
+Cockpit
+Ferro-Lamellor
+Sensors
+Life Support
+
+Left Leg:
+Hip
+Upper Leg Actuator
+Lower Leg Actuator
+Foot Actuator
+Ferro-Lamellor
+Ferro-Lamellor
+
+Right Leg:
+Hip
+Upper Leg Actuator
+Lower Leg Actuator
+Foot Actuator
+Ferro-Lamellor
+Ferro-Lamellor

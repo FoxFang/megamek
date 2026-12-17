@@ -1,0 +1,28 @@
+---
+uuid: "01a27d3d-b4d7-7bd5-9e03-a85bd87db3d3"
+chassis: "Ontos Heavy Tank (Chemical Laser)"
+model: ""
+assetType: "Vehicle"
+cardTitle: "ONTOS"
+cardSubtitle: "HEAVY TANK (CHEMICAL LASER)"
+movement:
+  mp: 3
+  mode: "TRACKED"
+tmm: 1
+range:
+- 5
+- 10
+- 15
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 8
+  hits: 8
+destroyCheck: 10
+threshold: 8
+cost:
+  standard: 58
+  veteran: 67
+specials:
+- "IF1"

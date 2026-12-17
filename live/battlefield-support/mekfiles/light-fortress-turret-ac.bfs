@@ -1,0 +1,30 @@
+---
+uuid: "01a27d3d-b556-7f6e-9e5b-5a505a76d769"
+chassis: "Light Fortress Turret AC"
+model: ""
+assetType: "Emplacement"
+cardTitle: "LIGHT FORTRESS TURRET"
+cardSubtitle: "AC"
+movement:
+  mp: 0
+  mode: "NONE"
+tmm: 0
+range:
+- 7
+- 14
+- 21
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 7
+  hits: 2
+destroyCheck: 7
+threshold: 8
+cost:
+  standard: 11
+  veteran: 13
+specials:
+- "AMS"
+- "Immobile"
+- "Spotter"

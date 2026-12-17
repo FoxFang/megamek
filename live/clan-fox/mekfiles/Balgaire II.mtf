@@ -1,0 +1,121 @@
+Version:1.1
+Generator:ClanFoxWerks
+Balgaire II
+
+
+Config:Quad
+TechBase:Clan
+Era:3132
+Rules Level:4
+quirk:ext_twist
+
+Mass:90
+Engine:360 XL Fusion Engine
+Structure:Endo-Steel
+Myomer:Standard
+
+Heat Sinks:11 Double
+Walk MP:4
+Jump MP:0
+
+Armor:Hardened
+LA Armor:38
+RA Armor:38
+LT Armor:32
+RT Armor:32
+CT Armor:48
+HD Armor:9
+LL Armor:38
+RL Armor:38
+RTL Armor:6
+RTR Armor:6
+RTC Armor:10
+
+Weapons:5
+1 CLERPPC, Right Torso
+1 CLERMediumLaser, Right Torso
+1 CLERMediumLaser, Head
+1 CLERMediumLaser, Right Torso
+1 CLHAG20, Left Torso, Ammo:18
+
+Left Arm:
+Hip
+Upper Leg Actuator
+Lower Leg Actuator
+Foot Actuator
+Endo-Steel
+-Empty-
+
+Right Arm:
+Hip
+Upper Leg Actuator
+Lower Leg Actuator
+Foot Actuator
+Endo-Steel
+-Empty-
+
+Left Torso:
+Engine
+Engine
+CLHAG20
+CLHAG20
+CLHAG20
+CLHAG20
+CLHAG20
+CLHAG20
+CLHAG20 Ammo
+CLHAG20 Ammo
+-Empty-
+-Empty-
+
+Right Torso:
+Engine
+Engine
+CLERPPC
+CLERPPC
+CLERMediumLaser
+CLERMediumLaser
+-Empty-
+-Empty-
+-Empty-
+Endo-Steel
+Endo-Steel
+Endo-Steel
+
+Center Torso:
+Engine
+Engine
+Engine
+Gyro
+Gyro
+Gyro
+Gyro
+Engine
+Engine
+Engine
+CL Super Charger
+CLHAG20 Ammo
+
+Head:
+Life Support
+Sensors
+Cockpit
+CLERMediumLaser
+Sensors
+Life Support
+
+Left Leg:
+Hip
+Upper Leg Actuator
+Lower Leg Actuator
+Foot Actuator
+Endo-Steel
+-Empty-
+
+Right Leg:
+Hip
+Upper Leg Actuator
+Lower Leg Actuator
+Foot Actuator
+Endo-Steel
+-Empty-

@@ -1,0 +1,31 @@
+---
+uuid: "01a27d3d-b508-734c-be08-a7ab0f3449d8"
+chassis: "Heavy Bunker ML"
+model: ""
+assetType: "Emplacement"
+cardTitle: "HEAVY BUNKER"
+cardSubtitle: "ML"
+movement:
+  mp: 0
+  mode: "NONE"
+tmm: 0
+range:
+- 3
+- 6
+- 9
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 5
+  hits: 1
+destroyCheck: 10
+threshold: 5
+cost:
+  standard: 8
+  veteran: 9
+specials:
+- "AI"
+- "Immobile"
+- "No Turret"
+- "Spotter"

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TTC touchscreen probe</title>
+<style>
+  body { font: 1rem system-ui; margin: 24px; }
+  #surface { width: min(480px, 100%); height: 280px; overflow: auto; touch-action: none; border: 2px solid; }
+  #pattern { width: 960px; height: 560px; background: repeating-conic-gradient(#c8d6e5 0% 25%, #f0f4f8 0% 50%) 0 0 / 48px 48px; }
+  textarea { display: block; width: min(640px, 90%); margin-block-start: 12px; }
+</style>
+</head>
+<body>
+<h1>Touchscreen probe</h1>
+<p>Drag or place two fingers on the grid, then show the trace.</p>
+<div id="surface"><div id="pattern"></div></div>
+<button id="report" type="button">Show trace</button>
+<textarea id="trace" aria-label="Gesture trace" rows="9" readonly></textarea>
+<script type="module">
+import { installGestureDebug } from "./gesture-debug.js";
+
+const surface = document.querySelector("#surface");
+const contacts = new Map();
+if (new URLSearchParams(location.search).get("gestureDebug") === "baseline") {
+  surface.style.touchAction = "pan-x pan-y";
+}
+surface.scrollLeft = 150;
+surface.scrollTop = 100;
+installGestureDebug(surface, () => ({ contacts: [...contacts.keys()] }));
+surface.addEventListener("pointerdown", event => {
+  if (event.pointerType === "mouse" && event.button !== 0) return;
+  contacts.set(event.pointerId, [event.clientX, event.clientY]);
+  surface.setPointerCapture(event.pointerId);
+});
+surface.addEventListener("pointermove", event => {
+  const previous = contacts.get(event.pointerId);
+  if (!previous) return;
+  if (contacts.size === 1) {
+    surface.scrollLeft += previous[0] - event.clientX;
+    surface.scrollTop += previous[1] - event.clientY;
+  }
+  contacts.set(event.pointerId, [event.clientX, event.clientY]);
+});
+for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+  surface.addEventListener(type, event => contacts.delete(event.pointerId));
+}
+document.querySelector("#report").addEventListener("click", () => {
+  document.querySelector("#trace").value = window.ttcGestureDebug.report();
+});
+</script>
+</body>
+</html>

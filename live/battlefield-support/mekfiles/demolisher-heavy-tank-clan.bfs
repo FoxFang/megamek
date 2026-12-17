@@ -1,0 +1,28 @@
+---
+uuid: "01a27d3d-b4a2-7a74-9fce-897649c8a15e"
+chassis: "Demolisher Heavy Tank (Clan)"
+model: ""
+assetType: "Vehicle"
+cardTitle: "DEMOLISHER"
+cardSubtitle: "HEAVY TANK (CLAN)"
+movement:
+  mp: 3
+  mode: "TRACKED"
+tmm: 1
+range:
+- 4
+- 8
+- 12
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 9
+  hits: 4
+destroyCheck: 10
+threshold: 8
+cost:
+  standard: 37
+  veteran: 43
+specials:
+- "Crit-Seeker"

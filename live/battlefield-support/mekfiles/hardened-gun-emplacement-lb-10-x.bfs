@@ -1,0 +1,32 @@
+---
+uuid: "01a27d3d-b56d-7c30-a516-0a42c281e9b7"
+chassis: "Hardened Gun Emplacement LB 10-X"
+model: ""
+assetType: "Emplacement"
+cardTitle: "HARDENED GUN EMPLACEMENT"
+cardSubtitle: "LB 10-X"
+movement:
+  mp: 0
+  mode: "NONE"
+tmm: 0
+range:
+- 6
+- 12
+- 18
+skill:
+  standard: 5
+  veteran: 4
+damage:
+  perHit: 6
+  hits: 3
+destroyCheck: 12
+threshold: 8
+cost:
+  standard: 20
+  veteran: 23
+specials:
+- "Crit-Seeker"
+- "IF1"
+- "Immobile"
+- "Spotter"
+- "TC"

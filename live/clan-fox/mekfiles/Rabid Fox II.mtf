@@ -1,0 +1,133 @@
+Version:1.1
+Generator:ClanFoxWerks
+Rabid Fox
+II
+
+Config:Biped
+TechBase:Clan
+Era:0
+Rules Level:4
+
+Mass:75
+Engine:375 XXL Fusion Engine
+Structure:Endo-Steel
+Myomer:Standard
+
+Heat Sinks:10 Double
+Walk MP:5
+Jump MP:5
+
+Armor:Standard Armor
+LA Armor:24
+RA Armor:24
+LT Armor:24
+RT Armor:24
+CT Armor:34
+HD Armor:9
+LL Armor:32
+RL Armor:32
+RTL Armor:8
+RTR Armor:8
+RTC Armor:12
+
+Weapons:6
+1 CLHAG20, Right Arm, Ammo:18
+1 CLiATM6, Right Torso, Ammo:50
+1 CLiATM6, Left Torso
+1 CLERMediumLaser, Left Arm
+1 CLERMediumLaser, Left Arm
+1 CLLightActiveProbe, Head
+
+Left Arm:
+Shoulder
+Upper Arm Actuator
+Lower Arm Actuator
+CLERMediumLaser
+CLERMediumLaser
+CLiATM6 ER Ammo
+Endo-Steel
+Endo-Steel
+Endo-Steel
+Endo-Steel
+Endo-Steel
+Endo-Steel
+
+Right Arm:
+Shoulder
+Upper Arm Actuator
+CLHAG20
+CLHAG20
+CLHAG20
+CLHAG20
+CLHAG20
+CLHAG20
+CLHAG20 Ammo
+CLHAG20 Ammo
+CLHAG20 Ammo
+Endo-Steel
+
+Left Torso:
+Engine
+Engine
+Engine
+Engine
+Standard Armor
+Standard Armor
+CL Super Charger
+CLiATM6
+CLiATM6
+CLiATM6
+CLiATM6 HE Ammo
+CLiATM6 Ammo
+
+Right Torso:
+Engine
+Engine
+Engine
+Engine
+Standard Armor
+Standard Armor
+CLiATM6
+CLiATM6
+CLiATM6
+CLiATM6 HE Ammo
+CLiATM6 Ammo
+Jump Jet
+
+Center Torso:
+Engine
+Engine
+Engine
+Gyro
+Gyro
+Gyro
+Gyro
+Engine
+Engine
+Engine
+Standard Armor
+Standard Armor
+
+Head:
+Life Support
+Sensors
+Cockpit
+CLLightActiveProbe
+Sensors
+Life Support
+
+Left Leg:
+Hip
+Upper Leg Actuator
+Lower Leg Actuator
+Foot Actuator
+Jump Jet
+Jump Jet
+
+Right Leg:
+Hip
+Upper Leg Actuator
+Lower Leg Actuator
+Foot Actuator
+Jump Jet
+Jump Jet

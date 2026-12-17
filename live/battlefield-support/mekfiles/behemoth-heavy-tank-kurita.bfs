@@ -1,0 +1,28 @@
+---
+uuid: "01a27d3d-b4c4-7e21-ba14-c6d933e2b12d"
+chassis: "Behemoth Heavy Tank (Kurita)"
+model: ""
+assetType: "Vehicle"
+cardTitle: "BEHEMOTH"
+cardSubtitle: "HEAVY TANK (KURITA)"
+movement:
+  mp: 2
+  mode: "TRACKED"
+tmm: 0
+range:
+- 6
+- 12
+- 18
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 10
+  hits: 3
+destroyCheck: 10
+threshold: 8
+cost:
+  standard: 33
+  veteran: 38
+specials:
+- "IF1"

@@ -1,0 +1,27 @@
+---
+uuid: "01a27d3d-b4a6-7d28-8ef3-11e601872c88"
+chassis: "Schrek PPC Carrier (XL)"
+model: ""
+assetType: "Vehicle"
+cardTitle: "SCHREK"
+cardSubtitle: "PPC CARRIER (XL)"
+movement:
+  mp: 4
+  mode: "TRACKED"
+tmm: 1
+range:
+- 6
+- 12
+- 18
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 10
+  hits: 3
+destroyCheck: 9
+threshold: 8
+cost:
+  standard: 34
+  veteran: 39
+specials: []

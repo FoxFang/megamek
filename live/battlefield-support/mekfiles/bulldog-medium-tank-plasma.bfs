@@ -1,0 +1,28 @@
+---
+uuid: "01a27d3d-b490-7874-b01b-e52087212f33"
+chassis: "Bulldog Medium Tank (Plasma)"
+model: ""
+assetType: "Vehicle"
+cardTitle: "BULLDOG"
+cardSubtitle: "MEDIUM TANK (PLASMA)"
+movement:
+  mp: 4
+  mode: "TRACKED"
+tmm: 1
+range:
+- 5
+- 10
+- 15
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 11
+  hits: 1
+destroyCheck: 10
+threshold: 5
+cost:
+  standard: 18
+  veteran: 21
+specials:
+- "AI"

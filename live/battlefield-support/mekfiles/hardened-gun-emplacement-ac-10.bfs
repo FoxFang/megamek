@@ -1,0 +1,30 @@
+---
+uuid: "01a27d3d-b55c-7780-a6fa-b9446b2262a9"
+chassis: "Hardened Gun Emplacement AC/10"
+model: ""
+assetType: "Emplacement"
+cardTitle: "HARDENED GUN EMPLACEMENT"
+cardSubtitle: "AC/10"
+movement:
+  mp: 0
+  mode: "NONE"
+tmm: 0
+range:
+- 5
+- 10
+- 15
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 10
+  hits: 4
+destroyCheck: 12
+threshold: 8
+cost:
+  standard: 24
+  veteran: 28
+specials:
+- "IF1"
+- "Immobile"
+- "Spotter"

@@ -1,0 +1,31 @@
+---
+uuid: "01a27d3d-b50d-7148-b4cf-c40b6f36ac0e"
+chassis: "Light Bunker LMG"
+model: ""
+assetType: "Emplacement"
+cardTitle: "LIGHT BUNKER"
+cardSubtitle: "LMG"
+movement:
+  mp: 0
+  mode: "NONE"
+tmm: 0
+range:
+- 2
+- 4
+- 6
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 1
+  hits: 1
+destroyCheck: 7
+threshold: 5
+cost:
+  standard: 5
+  veteran: 6
+specials:
+- "AI"
+- "Immobile"
+- "No Turret"
+- "Spotter"

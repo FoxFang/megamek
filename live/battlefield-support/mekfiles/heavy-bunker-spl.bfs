@@ -1,0 +1,32 @@
+---
+uuid: "01a27d3d-b51c-79af-8793-006a332c4c5d"
+chassis: "Heavy Bunker SPL"
+model: ""
+assetType: "Emplacement"
+cardTitle: "HEAVY BUNKER"
+cardSubtitle: "SPL"
+movement:
+  mp: 0
+  mode: "NONE"
+tmm: 0
+range:
+- 2
+- 4
+- 6
+skill:
+  standard: 5
+  veteran: 4
+damage:
+  perHit: 3
+  hits: 1
+destroyCheck: 10
+threshold: 5
+cost:
+  standard: 8
+  veteran: 9
+specials:
+- "AI"
+- "Immobile"
+- "No Turret"
+- "Spotter"
+- "TC"

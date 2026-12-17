@@ -1,0 +1,27 @@
+---
+uuid: "01a27d3d-b471-7a76-8847-a99b4d854788"
+chassis: "Galleon GAL-100 Light Tank"
+model: ""
+assetType: "Vehicle"
+cardTitle: "GALLEON"
+cardSubtitle: "GAL-100 LIGHT TANK"
+movement:
+  mp: 6
+  mode: "TRACKED"
+tmm: 2
+range:
+- 3
+- 6
+- 9
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 5
+  hits: 1
+destroyCheck: 7
+threshold: 5
+cost:
+  standard: 13
+  veteran: 15
+specials: []

@@ -1,0 +1,137 @@
+Version:1.1
+Generator:ClanFoxWerks
+ClanHammer
+
+
+Config:Biped
+TechBase:Clan
+Era:3132
+Rules Level:4
+
+Mass:70
+Engine:280 Fusion Engine
+Structure:Standard
+Myomer:Standard
+
+Heat Sinks:14 Double
+Walk MP:4
+Jump MP:0
+
+Armor:Standard Armor
+LA Armor:22
+RA Armor:22
+LT Armor:22
+RT Armor:22
+CT Armor:34
+HD Armor:9
+LL Armor:30
+RL Armor:30
+RTL Armor:8
+RTR Armor:8
+RTC Armor:9
+
+Weapons:10
+1 CLERLargeLaser, Right Arm
+1 CLERLargeLaser, Left Arm
+1 CLERMediumLaser, Right Torso
+1 CLERMediumLaser, Left Torso
+1 CLERMediumLaser, Left Torso
+1 CLERMediumLaser, Right Torso
+1 CLLRM15, Right Torso, Ammo:16
+1 CLAPGaussRifle, Right Torso, Ammo:40
+1 CLAPGaussRifle, Left Torso
+1 CLStreakSRM6, Left Torso, Ammo:15
+
+Left Arm:
+Shoulder
+Upper Arm Actuator
+Lower Arm Actuator
+CLERLargeLaser
+-Empty-
+-Empty-
+-Empty-
+-Empty-
+-Empty-
+-Empty-
+-Empty-
+-Empty-
+
+Right Arm:
+Shoulder
+Upper Arm Actuator
+Lower Arm Actuator
+CLERLargeLaser
+-Empty-
+-Empty-
+-Empty-
+-Empty-
+-Empty-
+-Empty-
+-Empty-
+-Empty-
+
+Left Torso:
+CLAPGaussRifle
+CLERMediumLaser
+CLERMediumLaser
+CLStreakSRM6
+CLStreakSRM6
+CLStreakSRM6 Ammo
+Clan AP Gauss Rifle Ammo
+-Empty-
+-Empty-
+-Empty-
+-Empty-
+-Empty-
+
+Right Torso:
+CLAPGaussRifle
+CLERMediumLaser
+CLERMediumLaser
+CLLRM15
+CLLRM15
+CLLRM15 Ammo
+CLLRM15 Ammo
+-Empty-
+-Empty-
+-Empty-
+-Empty-
+-Empty-
+
+Center Torso:
+Engine
+Engine
+Engine
+Gyro
+Gyro
+Gyro
+Gyro
+Engine
+Engine
+Engine
+CLDouble Heat Sink
+CLDouble Heat Sink
+
+Head:
+Life Support
+Sensors
+Cockpit
+-Empty-
+Sensors
+Life Support
+
+Left Leg:
+Hip
+Upper Leg Actuator
+Lower Leg Actuator
+Foot Actuator
+CLDouble Heat Sink
+CLDouble Heat Sink
+
+Right Leg:
+Hip
+Upper Leg Actuator
+Lower Leg Actuator
+Foot Actuator
+CLDouble Heat Sink
+CLDouble Heat Sink

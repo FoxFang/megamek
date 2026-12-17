@@ -1,0 +1,28 @@
+---
+uuid: "01a27d3d-b4e2-7c5f-aaa7-fdcc0f280007"
+chassis: "Skulker Wheeled Scout Tank (C3M)"
+model: ""
+assetType: "Vehicle"
+cardTitle: "SKULKER"
+cardSubtitle: "WHEELED SCOUT TANK (C3M)"
+movement:
+  mp: 7
+  mode: "WHEELED"
+tmm: 3
+range:
+- -1
+- -1
+- -1
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 0
+  hits: 0
+destroyCheck: 7
+threshold: 5
+cost:
+  standard: 28
+  veteran: 32
+specials:
+- "Commander"

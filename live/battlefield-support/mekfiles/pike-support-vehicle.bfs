@@ -1,0 +1,27 @@
+---
+uuid: "01a27d3d-b5c9-780f-8e53-d9c6ff939041"
+chassis: "Pike Support Vehicle"
+model: ""
+assetType: "Vehicle"
+cardTitle: "PIKE"
+cardSubtitle: "Support Vehicle"
+movement:
+  mp: 3
+  mode: "TRACKED"
+tmm: 1
+range:
+- 8
+- 16
+- 24
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 6
+  hits: 1
+destroyCheck: 9
+threshold: 5
+cost:
+  standard: 17
+  veteran: 20
+specials: []

@@ -1,0 +1,124 @@
+Version:1.1
+Generator:ClanFoxWerks
+Balgaire III
+
+
+Config:Quad
+TechBase:Clan
+Era:0
+Rules Level:4
+quirk:ext_twist
+
+Mass:95
+Engine:285 Fusion Engine
+Structure:Standard
+Myomer:Standard
+
+Heat Sinks:14 Double
+Walk MP:3
+Jump MP:0
+
+Armor:Standard Armor
+LA Armor:38
+RA Armor:38
+LT Armor:32
+RT Armor:32
+CT Armor:47
+HD Armor:9
+LL Armor:40
+RL Armor:40
+RTL Armor:8
+RTR Armor:8
+RTC Armor:12
+
+Weapons:8
+1 CLiATM9, Left Torso, Ammo:56
+1 CLiATM9, Left Torso
+1 CLiATM9, Right Torso
+1 CLiATM9, Right Torso
+1 CLMediumPulseLaser, Center Torso
+1 CLMediumPulseLaser, Head
+1 CLMediumPulseLaser, Left Torso
+1 CLMediumPulseLaser, Right Torso
+
+Left Arm:
+Hip
+Upper Leg Actuator
+Lower Leg Actuator
+Foot Actuator
+CLDouble Heat Sink
+CLDouble Heat Sink
+
+Right Arm:
+Hip
+Upper Leg Actuator
+Lower Leg Actuator
+Foot Actuator
+CLiATM9 ER Ammo
+CLiATM9 ER Ammo
+
+Left Torso:
+CLiATM9
+CLiATM9
+CLiATM9
+CLiATM9
+CLiATM9
+CLiATM9
+CLiATM9
+CLiATM9
+CLMediumPulseLaser
+CLiATM9 Ammo
+CLiATM9 Ammo
+CLiATM9 Ammo
+
+Right Torso:
+CLiATM9
+CLiATM9
+CLiATM9
+CLiATM9
+CLiATM9
+CLiATM9
+CLiATM9
+CLiATM9
+CLMediumPulseLaser
+CLiATM9 Ammo
+CLiATM9 HE Ammo
+CLiATM9 HE Ammo
+
+Center Torso:
+Engine
+Engine
+Engine
+Gyro
+Gyro
+Gyro
+Gyro
+Engine
+Engine
+Engine
+CL Super Charger
+CLMediumPulseLaser
+
+Head:
+Life Support
+Sensors
+Cockpit
+CLMediumPulseLaser
+Sensors
+Life Support
+
+Left Leg:
+Hip
+Upper Leg Actuator
+Lower Leg Actuator
+Foot Actuator
+CLDouble Heat Sink
+CLDouble Heat Sink
+
+Right Leg:
+Hip
+Upper Leg Actuator
+Lower Leg Actuator
+Foot Actuator
+CLDouble Heat Sink
+CLDouble Heat Sink

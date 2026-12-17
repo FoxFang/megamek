@@ -1,0 +1,31 @@
+---
+uuid: "01a27d3d-b54b-7e55-b250-be614dfcba82"
+chassis: "Heavy Calliope Turret"
+model: ""
+assetType: "Emplacement"
+cardTitle: "HEAVY CALLIOPE TURRET"
+movement:
+  mp: 0
+  mode: "NONE"
+tmm: 0
+range:
+- 6
+- 12
+- 18
+skill:
+  standard: 5
+  veteran: 4
+damage:
+  perHit: 7
+  hits: 4
+destroyCheck: 10
+threshold: 5
+cost:
+  standard: 22
+  veteran: 26
+specials:
+- "AMS"
+- "IF2"
+- "Immobile"
+- "Spotter"
+- "TC"

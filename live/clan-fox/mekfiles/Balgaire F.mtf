@@ -1,0 +1,123 @@
+Version:1.1
+Generator:ClanFoxWerks
+Balgaire
+F
+
+Config:Quad Omnimech
+TechBase:Clan
+Era:3062
+Rules Level:4
+quirk:ext_twist
+
+Mass:90
+Engine:270 Fusion Engine
+Structure:Standard
+Myomer:Standard
+
+Heat Sinks:12 Double
+Base Chassis Heat Sinks: 10
+Walk MP:3
+Jump MP:0
+
+Armor:Standard Armor
+LA Armor:38
+RA Armor:38
+LT Armor:28
+RT Armor:28
+CT Armor:44
+HD Armor:9
+LL Armor:38
+RL Armor:38
+RTL Armor:10
+RTR Armor:10
+RTC Armor:14
+
+Weapons:6
+1 Nova CEWS, Head
+1 CLHAG20, Right Torso, Ammo:30
+1 CLHAG20, Left Torso
+1 CLiATM6, Right Torso, Ammo:40
+1 CLiATM6, Left Torso
+1 CLERMediumLaser, Center Torso
+
+Left Arm:
+Hip
+Upper Leg Actuator
+Lower Leg Actuator
+Foot Actuator
+CLDouble Heat Sink
+CLDouble Heat Sink
+
+Right Arm:
+Hip
+Upper Leg Actuator
+Lower Leg Actuator
+Foot Actuator
+CLDouble Heat Sink
+CLDouble Heat Sink
+
+Left Torso:
+CLHAG20
+CLHAG20
+CLHAG20
+CLHAG20
+CLHAG20
+CLHAG20
+CLiATM6
+CLiATM6
+CLiATM6
+CLHAG20 Ammo
+CLHAG20 Ammo
+CLHAG20 Ammo
+
+Right Torso:
+CLHAG20
+CLHAG20
+CLHAG20
+CLHAG20
+CLHAG20
+CLHAG20
+CLiATM6
+CLiATM6
+CLiATM6
+CLHAG20 Ammo
+CLHAG20 Ammo
+-Empty-
+
+Center Torso:
+Engine
+Engine
+Engine
+Gyro
+Gyro
+Gyro
+Gyro
+Engine
+Engine
+Engine
+CL Super Charger
+CLERMediumLaser
+
+Head:
+Life Support
+Sensors
+Cockpit
+Nova CEWS
+Sensors
+Life Support
+
+Left Leg:
+Hip
+Upper Leg Actuator
+Lower Leg Actuator
+Foot Actuator
+CLiATM6 ER Ammo
+CLiATM6 Ammo
+
+Right Leg:
+Hip
+Upper Leg Actuator
+Lower Leg Actuator
+Foot Actuator
+CLiATM6 Ammo
+CLiATM6 HE Ammo

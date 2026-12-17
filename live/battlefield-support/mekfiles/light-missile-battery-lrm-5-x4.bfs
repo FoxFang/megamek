@@ -1,0 +1,30 @@
+---
+uuid: "01a27d3d-b530-7d88-8ed5-2114b1bf7d86"
+chassis: "Light Missile Battery LRM-5 x4"
+model: ""
+assetType: "Emplacement"
+cardTitle: "LIGHT MISSILE BATTERY"
+cardSubtitle: "LRM-5 x4"
+movement:
+  mp: 0
+  mode: "NONE"
+tmm: 0
+range:
+- 7
+- 14
+- 21
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 6
+  hits: 2
+destroyCheck: 7
+threshold: 5
+cost:
+  standard: 10
+  veteran: 12
+specials:
+- "IF2"
+- "Immobile"
+- "Spotter"

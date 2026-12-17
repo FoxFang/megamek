@@ -1,0 +1,29 @@
+---
+uuid: "01a27d3d-b4b1-7515-bde2-fb873fe851cd"
+chassis: "Hetzer Wheeled Assault Gun (SRM)"
+model: ""
+assetType: "Vehicle"
+cardTitle: "HETZER"
+cardSubtitle: "WHEELED ASSAULT GUN (SRM)"
+movement:
+  mp: 4
+  mode: "WHEELED"
+tmm: 1
+range:
+- 3
+- 6
+- 9
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 8
+  hits: 5
+destroyCheck: 8
+threshold: 5
+cost:
+  standard: 29
+  veteran: 34
+specials:
+- "Crit-Seeker"
+- "No Turret"

@@ -1,0 +1,27 @@
+---
+uuid: "01a27d3d-b4eb-710a-baad-c146e0291ef9"
+chassis: "Behemoth Heavy Tank (Davion)"
+model: ""
+assetType: "Vehicle"
+cardTitle: "BEHEMOTH"
+cardSubtitle: "HEAVY TANK (DAVION)"
+movement:
+  mp: 2
+  mode: "TRACKED"
+tmm: 0
+range:
+- 7
+- 14
+- 21
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 15
+  hits: 2
+destroyCheck: 10
+threshold: 8
+cost:
+  standard: 34
+  veteran: 39
+specials: []

@@ -1,0 +1,30 @@
+---
+uuid: "01a27d3d-b503-7a4e-8cbf-59c02778aaf4"
+chassis: "Light Bunker AC/2"
+model: ""
+assetType: "Emplacement"
+cardTitle: "LIGHT BUNKER"
+cardSubtitle: "AC/2"
+movement:
+  mp: 0
+  mode: "NONE"
+tmm: 0
+range:
+- 8
+- 16
+- 24
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 2
+  hits: 1
+destroyCheck: 7
+threshold: 5
+cost:
+  standard: 5
+  veteran: 6
+specials:
+- "Immobile"
+- "No Turret"
+- "Spotter"

@@ -1,0 +1,30 @@
+---
+uuid: "01a27d3d-b566-768a-89b1-81519fcee34e"
+chassis: "Heavy Fortress Turret TAG"
+model: ""
+assetType: "Emplacement"
+cardTitle: "HEAVY FORTRESS TURRET"
+cardSubtitle: "TAG"
+movement:
+  mp: 0
+  mode: "NONE"
+tmm: 0
+range:
+- 5
+- 10
+- 15
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 4
+  hits: 4
+destroyCheck: 10
+threshold: 8
+cost:
+  standard: 17
+  veteran: 20
+specials:
+- "Immobile"
+- "Spotter"
+- "TAG"

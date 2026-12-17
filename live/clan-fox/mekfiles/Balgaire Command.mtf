@@ -1,0 +1,122 @@
+Version:1.1
+Generator:ClanFoxWerks
+Balgaire Command
+
+
+Config:Quad
+TechBase:Clan
+Era:2750
+Rules Level:4
+quirk:ext_twist
+
+Mass:90
+Engine:270 Fusion Engine
+Structure:Standard
+Myomer:CLMASC
+
+Heat Sinks:11 Double
+Walk MP:3
+Jump MP:3
+
+Armor:Ferro-Lamellor
+LA Armor:38
+RA Armor:38
+LT Armor:28
+RT Armor:28
+CT Armor:45
+HD Armor:9
+LL Armor:38
+RL Armor:38
+RTL Armor:10
+RTR Armor:10
+RTC Armor:12
+
+Weapons:6
+1 Communications Equipment:SIZE:1.0, Left Torso
+1 CLLargePulseLaser, Right Torso
+1 CLLRM15, Right Torso, Ammo:16
+1 CLLRM15, Left Torso
+1 Nova CEWS, Left Torso
+1 CLLargePulseLaser, Left Torso
+
+Left Arm:
+Hip
+Upper Leg Actuator
+Lower Leg Actuator
+Foot Actuator
+Ferro-Lamellor
+Ferro-Lamellor
+
+Right Arm:
+Hip
+Upper Leg Actuator
+Lower Leg Actuator
+Foot Actuator
+Ferro-Lamellor
+Ferro-Lamellor
+
+Left Torso:
+Communications Equipment:SIZE:1.0
+Nova CEWS
+CLLargePulseLaser
+CLLargePulseLaser
+CLDouble Heat Sink
+CLDouble Heat Sink
+Ferro-Lamellor
+Ferro-Lamellor
+Ferro-Lamellor
+Ferro-Lamellor
+CLLRM15
+CLLRM15
+
+Right Torso:
+CLMASC
+CLMASC
+CLMASC
+CLMASC
+CLLargePulseLaser
+CLLargePulseLaser
+Ferro-Lamellor
+Ferro-Lamellor
+Ferro-Lamellor
+Ferro-Lamellor
+CLLRM15
+CLLRM15
+
+Center Torso:
+Engine
+Engine
+Engine
+Gyro
+Gyro
+Gyro
+Gyro
+Engine
+Engine
+Engine
+CL Super Charger
+Jump Jet
+
+Head:
+Life Support
+Sensors
+Cockpit
+Cockpit
+Sensors
+Life Support
+
+Left Leg:
+Hip
+Upper Leg Actuator
+Lower Leg Actuator
+Foot Actuator
+Jump Jet
+CLLRM15 Ammo
+
+Right Leg:
+Hip
+Upper Leg Actuator
+Lower Leg Actuator
+Foot Actuator
+Jump Jet
+CLLRM15 Ammo

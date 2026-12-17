@@ -1,0 +1,29 @@
+---
+uuid: "01a27d3d-b58a-7bec-b8ec-be933f61c49d"
+chassis: "Drillson Heavy Hover Tank (MML)"
+model: ""
+assetType: "Vehicle"
+cardTitle: "DRILLSON"
+cardSubtitle: "Heavy Hover Tank (MML)"
+movement:
+  mp: 8
+  mode: "HOVER"
+tmm: 3
+range:
+- 5
+- 10
+- 15
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 9
+  hits: 1
+destroyCheck: 7
+threshold: 5
+cost:
+  standard: 19
+  veteran: 22
+specials:
+- "Crit-Seeker"
+- "IF1"

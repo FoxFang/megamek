@@ -1,0 +1,28 @@
+---
+uuid: "01a27d3d-b4fa-7733-b12d-c4576099811a"
+chassis: "Ontos Heavy Tank (3053 Upgrade)"
+model: ""
+assetType: "Vehicle"
+cardTitle: "ONTOS"
+cardSubtitle: "HEAVY TANK (3053 UPGRADE)"
+movement:
+  mp: 3
+  mode: "TRACKED"
+tmm: 1
+range:
+- 3
+- 6
+- 9
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 9
+  hits: 5
+destroyCheck: 10
+threshold: 8
+cost:
+  standard: 39
+  veteran: 45
+specials:
+- "IF2"

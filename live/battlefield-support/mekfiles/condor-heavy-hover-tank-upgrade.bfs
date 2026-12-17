@@ -1,0 +1,28 @@
+---
+uuid: "01a27d3d-b48a-7f42-ae71-902af7d89432"
+chassis: "Condor Heavy Hover Tank (Upgrade)"
+model: ""
+assetType: "Vehicle"
+cardTitle: "CONDOR"
+cardSubtitle: "HEAVY HOVER TANK (UPGRADE)"
+movement:
+  mp: 9
+  mode: "HOVER"
+tmm: 3
+range:
+- 7
+- 14
+- 21
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 5
+  hits: 3
+destroyCheck: 7
+threshold: 5
+cost:
+  standard: 24
+  veteran: 28
+specials:
+- "IF2"

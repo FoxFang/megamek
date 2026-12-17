@@ -1,0 +1,28 @@
+---
+uuid: "01a27d3d-b497-7148-9240-107b3eaa4046"
+chassis: "Hetzer Wheeled Assault Gun C"
+model: ""
+assetType: "Vehicle"
+cardTitle: "HETZER"
+cardSubtitle: "WHEELED ASSAULT GUN C"
+movement:
+  mp: 4
+  mode: "WHEELED"
+tmm: 1
+range:
+- 8
+- 16
+- 24
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 6
+  hits: 3
+destroyCheck: 8
+threshold: 5
+cost:
+  standard: 23
+  veteran: 27
+specials:
+- "No Turret"

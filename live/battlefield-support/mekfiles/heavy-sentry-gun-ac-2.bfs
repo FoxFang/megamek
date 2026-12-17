@@ -1,0 +1,29 @@
+---
+uuid: "01a27d3d-b536-7344-8218-9f3af8a6e39e"
+chassis: "Heavy Sentry Gun AC/2"
+model: ""
+assetType: "Emplacement"
+cardTitle: "HEAVY SENTRY GUN"
+cardSubtitle: "AC/2"
+movement:
+  mp: 0
+  mode: "NONE"
+tmm: 0
+range:
+- 8
+- 16
+- 24
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 4
+  hits: 2
+destroyCheck: 10
+threshold: 8
+cost:
+  standard: 11
+  veteran: 13
+specials:
+- "Immobile"
+- "Spotter"

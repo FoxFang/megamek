@@ -1,0 +1,7 @@
+**
+!runtime/playtest/engine.tar
+!runtime/playtest/MegaMek-0.51.02.1.tar.gz
+!live/LiveGateway.java
+!live/web/**
+!live/clan-fox/**
+!live/battlefield-support/**

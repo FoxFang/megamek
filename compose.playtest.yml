@@ -1,0 +1,24 @@
+name: ttc-playtest
+services:
+  live:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.playtest
+    environment:
+      MEGAMEK_SCENARIO: setup
+      MEGAMEK_INVITES_ONLY: "false"
+      TTC_PRINCESS_ENABLED: "false"
+    ports:
+      - "127.0.0.1:${TTC_PORT:-8081}:8080"
+    volumes:
+      - saves:/game/savegames
+      - logs:/game/logs
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS --max-time 10 http://127.0.0.1:8080/api/maps | grep 'maps' >/dev/null && curl -fsS --max-time 20 http://127.0.0.1:8080/api/catalog | grep Balgaire >/dev/null"]
+      interval: 10s
+      timeout: 35s
+      start_period: 150s
+      retries: 6
+volumes:
+  saves:
+  logs:

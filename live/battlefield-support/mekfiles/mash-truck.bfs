@@ -1,0 +1,28 @@
+---
+uuid: "01a27d3d-b45c-7d81-a0ee-3525827d2803"
+chassis: "M.A.S.H. Truck"
+model: ""
+assetType: "Vehicle"
+cardTitle: "M.A.S.H."
+cardSubtitle: "TRUCK"
+movement:
+  mp: 5
+  mode: "WHEELED"
+tmm: 2
+range:
+- 1
+- 2
+- 3
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 6
+  hits: 1
+destroyCheck: 7
+threshold: 5
+cost:
+  standard: 13
+  veteran: 15
+specials:
+- "MASH"

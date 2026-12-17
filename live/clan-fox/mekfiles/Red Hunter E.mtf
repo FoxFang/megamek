@@ -1,0 +1,133 @@
+Version:1.1
+Generator:ClanFoxWerks
+Red Hunter
+E
+
+Config:Biped Omnimech
+TechBase:Clan
+Era:3058
+Rules Level:4
+
+Mass:55
+Engine:330 XL Fusion Engine
+Structure:Endo-Steel
+Myomer:Standard
+
+Heat Sinks:12 Double
+Base Chassis Heat Sinks: 10
+Walk MP:6
+Jump MP:6
+
+Armor:Standard Armor
+LA Armor:18
+RA Armor:18
+LT Armor:20
+RT Armor:20
+CT Armor:27
+HD Armor:9
+LL Armor:26
+RL Armor:26
+RTL Armor:6
+RTR Armor:6
+RTC Armor:9
+
+Weapons:5
+1 CLATM6, Right Torso, Ammo:40
+1 CLATM6, Left Torso
+1 CLERMediumLaser, Right Arm
+1 CLERMediumLaser, Left Arm
+1 CLERMediumLaser, Center Torso
+
+Left Arm:
+Shoulder
+Upper Arm Actuator
+Lower Arm Actuator
+Hand Actuator
+CLERMediumLaser
+CLDouble Heat Sink
+CLDouble Heat Sink
+-Empty-
+-Empty-
+-Empty-
+-Empty-
+-Empty-
+
+Right Arm:
+Shoulder
+Upper Arm Actuator
+Lower Arm Actuator
+Hand Actuator
+CLERMediumLaser
+CLDouble Heat Sink
+CLDouble Heat Sink
+-Empty-
+-Empty-
+-Empty-
+-Empty-
+-Empty-
+
+Left Torso:
+Engine
+Engine
+Endo-Steel
+CLATM6
+CLATM6
+CLATM6
+CLATM6 HE Ammo
+CLATM6 Ammo
+-Empty-
+Jump Jet
+Jump Jet
+Jump Jet
+
+Right Torso:
+Engine
+Engine
+Endo-Steel
+CLATM6
+CLATM6
+CLATM6
+CLATM6 Ammo
+CLATM6 HE Ammo
+-Empty-
+Jump Jet
+Jump Jet
+Jump Jet
+
+Center Torso:
+Engine
+Engine
+Engine
+Gyro
+Gyro
+Gyro
+Gyro
+Engine
+Engine
+Engine
+CL Super Charger
+CLERMediumLaser
+
+Head:
+Life Support
+Sensors
+Cockpit
+Endo-Steel
+Sensors
+Life Support
+
+Left Leg:
+Hip
+Upper Leg Actuator
+Lower Leg Actuator
+Foot Actuator
+Endo-Steel
+Endo-Steel
+
+Right Leg:
+Hip
+Upper Leg Actuator
+Lower Leg Actuator
+Foot Actuator
+Endo-Steel
+Endo-Steel

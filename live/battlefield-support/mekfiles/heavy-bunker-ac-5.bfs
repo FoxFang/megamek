@@ -1,0 +1,30 @@
+---
+uuid: "01a27d3d-b522-77c5-97a4-ca3aab5cda94"
+chassis: "Heavy Bunker AC/5"
+model: ""
+assetType: "Emplacement"
+cardTitle: "HEAVY BUNKER"
+cardSubtitle: "AC/5"
+movement:
+  mp: 0
+  mode: "NONE"
+tmm: 0
+range:
+- 6
+- 12
+- 18
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 5
+  hits: 1
+destroyCheck: 10
+threshold: 5
+cost:
+  standard: 8
+  veteran: 9
+specials:
+- "Immobile"
+- "No Turret"
+- "Spotter"

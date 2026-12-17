@@ -1,0 +1,307 @@
+/* In-match chrome is an overlay. Only the map viewport scrolls and zooms. */
+body:has(#tactical:not([hidden])) {
+  margin: 0; padding: 0; max-width: none; overflow: hidden;
+  background: #031b18; color: #fff;
+  --mint: #88f8d5; --line: #486962;
+  --cut: polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);
+  --gap: clamp(9px,1.3vw,24px);
+  --l: max(var(--gap),env(safe-area-inset-left));
+  --r: max(var(--gap),env(safe-area-inset-right));
+  --t: max(var(--gap),env(safe-area-inset-top));
+  --b: max(var(--gap),env(safe-area-inset-bottom));
+}
+#live-app:has(#tactical:not([hidden])) > header { display: none; }
+#live-app #tactical, #tactical .battlefield, #tactical #map-viewport, .hud-edge {
+  position: absolute; inset: 0; width: 100%; height: 100%; max-height: none;
+  display: block; padding: 0; border: none; border-radius: 0; overflow: hidden;
+}
+#live-app #tactical { position: fixed; height: 100dvh; font: 15px Arial,sans-serif; }
+#tactical #map-viewport {
+  overflow: auto; scrollbar-width: none; touch-action: none; user-select: none;
+  background: linear-gradient(#0e302c 1px,transparent 1px),linear-gradient(90deg,#0e302c 1px,transparent 1px),#031b18;
+  background-size: 36px 36px;
+}
+#tactical #board { margin: max(155px,24dvh) max(100px,16vw); }
+.hud-edge {
+  pointer-events: none; box-shadow: inset 0 0 55px #001a1773;
+  background: linear-gradient(#001e1c70,transparent 14%,transparent 86%,#001e1c80);
+}
+#tactical .plate {
+  position: absolute; display: flex; align-items: stretch; padding: 2px; z-index: 3;
+  isolation: isolate; background: linear-gradient(140deg,#d9f1ea,#4d7974 42%,#a6c1b9);
+  clip-path: var(--cut); border: none; border-radius: 0; color: white;
+}
+#tactical .plate::before {
+  content: ""; position: absolute; inset: 1.5px; z-index: -1;
+  clip-path: var(--cut); background: linear-gradient(115deg,#123d35,#031b19 70%);
+}
+.plate::after, #game-panel::after {
+  content: ""; position: absolute; left: 14px; top: 1px; width: 28px; height: 4px; pointer-events: none;
+  background: repeating-linear-gradient(90deg,#ff3135 0 7px,transparent 7px 10px); transform: skew(-38deg);
+}
+#tactical .plate button, #tactical #close-game-panel {
+  display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: 44px;
+  padding: 0 10px; border: none; border-radius: 0; background: transparent; color: inherit; touch-action: manipulation;
+}
+#tactical .plate button:is(:hover,:focus-visible,[aria-pressed=true],[aria-expanded=true]):enabled {
+  background: #23534b; color: var(--mint);
+}
+#tactical button:focus-visible { outline: 3px solid #ffdd80; outline-offset: -4px; }
+#tactical .plate svg, #close-game-panel svg { width: 23px; height: 23px; flex: none; }
+#tactical .plate strong, #tactical #game-orders button {
+  font: 23px/1 Fox,Impact,sans-serif; letter-spacing: .04em; text-transform: uppercase;
+}
+#tactical .plate small, #tactical .game-rail span, #game-progress {
+  display: block; font: bold 11px/1.25 "Courier New",monospace; color: #bfd9d0;
+  text-transform: uppercase; letter-spacing: .07em;
+}
+#tactical .game-brand, #tactical .game-tools, #tactical #game-phase, #tactical #restore-hud { top: var(--t); height: 60px; }
+#tactical .game-brand { left: var(--l); align-items: center; gap: 8px; padding-right: 18px; }
+.game-brand i {
+  width: 49px; aspect-ratio: 1; background: url(/assets/inari/branding-source.png) 81.8% 5.9% / 855% auto no-repeat;
+  clip-path: polygon(13% 2%,87% 2%,100% 25%,89% 54%,50% 96%,11% 54%,0 25%);
+}
+#tactical #game-phase { left: 50%; transform: translateX(-50%); align-items: center; text-align: left; max-width: 36%; }
+#game-phase span { display: grid; gap: 3px; padding: 0 18px; min-width: 0; }
+#game-phase b { color: var(--mint); font-size: 17px; }
+#game-phase :is(strong,b,small), #game-unit :is(strong,small) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+#tactical .game-tools { right: var(--r); }
+#tactical .game-tools button { padding: 0 14px; }
+#tactical #game-net, #tactical #game-net small { color: var(--mint); }
+#tactical .plate button.unread { box-shadow: inset 0 -3px var(--mint); }
+#tactical .game-tools button+button, #tactical .game-pilot button+button, #game-phase span+span, #tactical #game-undo { border-left: 1px solid var(--line); }
+#tactical .game-rail { top: 50%; transform: translateY(-50%); flex-direction: column; left: var(--l); gap: 0; }
+#tactical #map-controls { left: auto; right: var(--r); bottom: auto; }
+#tactical .game-rail button { width: 76px; min-height: 66px; flex-direction: column; gap: 5px; }
+#tactical .game-rail button+button { border-top: 1px solid var(--line); }
+#tactical .game-rail span { font-size: 10px; color: inherit; }
+#tactical #map-controls button { width: 54px; min-height: 52px; }
+#tactical .game-pilot, #tactical #game-orders { bottom: var(--b); min-height: 70px; max-width: 46%; }
+#tactical .game-pilot { left: var(--l); }
+#tactical #game-unit { text-align: left; min-width: 0; width: clamp(165px,18vw,310px); }
+#game-unit img { width: 46px; object-fit: contain; }
+#game-unit span { display: grid; min-width: 0; gap: 5px; }
+#tactical #game-unit small { color: var(--mint); }
+#tactical #game-orders { right: var(--r); overflow-x: auto; }
+#tactical #game-orders button { font-size: 20px; flex: 1 0 auto; padding: 0 16px; }
+#tactical #game-orders :is(#confirm,#phase-pass,#choose-unit,#deploy-hud), #move-review button[value=confirm] {
+  background: linear-gradient(#ca191d,#750308); border: 1px solid #ff7067;
+  color: white; margin: 5px; clip-path: var(--cut); box-shadow: inset 0 0 12px #ed2428;
+}
+#tactical .game-support { right: var(--r); top: calc(var(--t) + 68px); }
+#tactical .game-support button { max-width: 220px; font-weight: bold; }
+#tactical :is(#game-orders,.game-support):not(:has(button:not([hidden]))) { display: none; }
+#tactical #restore-hud { left: var(--l); align-items: center; justify-content: center; width: 52px; }
+#tactical.map-only .battlefield > :not(#map-viewport,#restore-hud,#game-warning) { display: none; }
+#status, #game-warning {
+  position: absolute; z-index: 3; left: 50%; transform: translateX(-50%); text-align: center;
+  max-width: min(54vw,600px); padding: 6px 12px; pointer-events: none; font-size: 14px;
+  border-radius: 3px; color: white; background: #021d19e8; overflow-wrap: anywhere;
+}
+#tactical #status { bottom: calc(var(--b) + 78px); }
+#tactical #status.important { border-left: 3px solid #ffcb66; }
+#game-warning { top: calc(var(--t) + 65px); background: #79080b; z-index: 8; }
+#tactical #weapons-panel {
+  position: absolute; z-index: 5; inset: auto var(--r) calc(var(--b) + 80px) auto;
+  width: min(570px,calc(100% - 2 * var(--gap))); max-height: calc(100% - var(--b) - var(--t) - 150px);
+  border: 1px solid #71968f; border-radius: 0; background: #061f1df7; box-shadow: 0 6px 22px #00130f80;
+  transform: none; transition: none; padding: 12px;
+}
+#tactical #weapons-panel.status-drawer { left: var(--l); right: auto; top: var(--t); bottom: auto; width: min(410px,96%); max-height: calc(100% - 2 * var(--t)); }
+#tactical #weapons-panel.movement-overlay { width: min(375px,96%); }
+#tactical #weapons-content { overflow: auto; min-height: 0; overscroll-behavior: contain; }
+#tactical #weapons-panel button { min-height: 44px; }
+#tactical #weapons-panel .drawer-header { flex-wrap: wrap; }
+#tactical #weapons-title { flex: 1 1 140px; overflow-wrap: anywhere; }
+body:has(#tactical:not([hidden])) dialog, #tactical #weapons-panel {
+  background: linear-gradient(120deg,#113832fa,#031b19fa 70%); color: #f1f7f5;
+  border: 1px solid #739a90; border-radius: 0; clip-path: var(--cut);
+}
+body:has(#tactical:not([hidden])) dialog::backdrop { background: #00141180; }
+body:has(#tactical:not([hidden])) dialog h2, #tactical #weapons-title {
+  font: 22px/1.1 Fox,Impact,sans-serif; text-transform: uppercase; letter-spacing: .04em;
+}
+body:has(#tactical:not([hidden])) dialog button, #tactical #weapons-panel button {
+  border-radius: 3px; border-color: #52746d; background-color: #0c2e28; color: #f3fffc;
+}
+body:has(#tactical:not([hidden])) dialog button[aria-pressed=true], #tactical #weapons-panel button[aria-pressed=true] {
+  border-color: var(--mint); background: #205249; color: var(--mint);
+}
+#tactical #game-panel, body:has(#tactical:not([hidden])) #radar {
+  position: fixed; inset: var(--t) auto auto var(--l); margin: 0; width: min(365px,94vw);
+  max-height: calc(100dvh - var(--t) - var(--b)); overflow: auto;
+}
+#tactical #game-panel { display: none; padding: 0; }
+#tactical #game-panel[open] { display: block; }
+#game-panel header { padding: 7px 12px; border-bottom: 1px solid var(--line); background: #184038; align-items: center; margin: 0; }
+#game-panel section, #tactical #units { display: grid; gap: 9px; }
+#game-panel section { padding: 16px; }
+#game-panel p { line-height: 1.5; overflow-wrap: anywhere; }
+#tactical #units button { display: flex; align-items: center; text-align: left; gap: 10px; border-radius: 0; }
+#units img { width: 40px; height: 38px; object-fit: contain; }
+#tactical #game-panel #surrender-hud {
+  min-height: 54px; padding: 7px; border: 1px solid #edc45f; color: #ffdc75;
+  background: repeating-linear-gradient(135deg,#edb934 0 8px,#171914 8px 16px);
+}
+#surrender-hud span { display: block; background: #171914; padding: 9px; font: 19px Fox,sans-serif; text-transform: uppercase; letter-spacing: .06em; }
+#move-review form { gap: 12px; align-items: center; }
+#move-review-text { line-height: 1.65; }
+@media (max-width: 960px), (max-height: 560px) {
+  body:has(#tactical:not([hidden])) { --gap: 6px; }
+  #tactical :is(.game-brand,.game-tools,#game-phase,#restore-hud) { height: 48px; }
+  #tactical .game-brand { padding-right: 2px; }
+  #tactical .game-brand :is(i,strong), #tactical #game-net, #tactical .game-rail span { display: none; }
+  #tactical .game-tools button { padding: 0 8px; }
+  #tactical #game-phase { left: calc(var(--l) + 54px); transform: none; max-width: calc(100% - var(--l) - var(--r) - 155px); }
+  #game-phase span { padding: 0 8px; }
+  #tactical #game-phase strong, #tactical #game-unit strong { font-size: 17px; }
+  #tactical #game-phase small, #tactical #game-unit small { font-size: 9px; }
+  #game-phase b { font-size: 14px; }
+  #tactical .game-rail button, #tactical #map-controls button { min-height: 44px; width: 44px; }
+  #tactical .game-pilot, #tactical #game-orders { min-height: 48px; max-width: 49%; }
+  #tactical #game-orders button { font-size: 17px; padding: 0 9px; }
+  #tactical #game-orders :is(#confirm,#phase-pass,#choose-unit,#deploy-hud) { margin: 0; }
+  #tactical #game-unit { width: 160px; }
+  #game-unit img { width: 32px; }
+  #tactical .game-support { top: calc(var(--t) + 50px); right: calc(var(--r) + 52px); }
+  #tactical #status { bottom: calc(var(--b) + 53px); font-size: 12px; max-width: 70vw; }
+  #tactical #weapons-panel { bottom: calc(var(--b) + 53px); max-height: calc(100% - 115px); width: min(450px,65vw); padding: 8px; }
+  #tactical #weapons-title { font-size: 18px; }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  #tactical .game-pilot, #tactical #game-orders { left: var(--l); right: var(--r); max-width: none; }
+  #tactical .game-pilot { bottom: calc(var(--b) + 51px); }
+  #tactical .battlefield:not(:has(#game-orders button:not([hidden]))) .game-pilot { bottom: var(--b); }
+  #tactical #game-unit { flex: 1; }
+  #tactical #status { bottom: calc(var(--b) + 104px); max-width: 94vw; width: max-content; }
+  #tactical #weapons-panel, #tactical #weapons-panel.status-drawer, #tactical #game-panel, body:has(#tactical:not([hidden])) #radar {
+    position: fixed; inset: auto var(--r) var(--b) var(--l); width: auto;
+    max-height: min(63dvh,calc(100% - 76px));
+  }
+  #tactical #weapons-panel.movement-overlay { max-height: 40dvh; width: auto; }
+}
+@media (max-height: 320px) {
+  #tactical .game-rail { max-height: calc(100% - 110px); overflow: auto; }
+}
+
+#tactical .unit { isolation: isolate; }
+#tactical .unit-plate, #tactical .unit-plate::before {
+  position: absolute; inset: 4% 3%; clip-path: polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);
+  background: #76ddbd; z-index: -1; pointer-events: none;
+}
+#tactical .unit-plate::before { content: ""; inset: 2px; background: #073931; }
+#tactical .opponent .unit-plate { background: #ff756a; }
+#tactical .opponent .unit-plate::before { background: #651e20; }
+#tactical .unit.selected .unit-plate { inset: -4%; background: white; }
+#tactical .unit.selected:not(.opponent) .unit-plate::before { background: #017966; }
+#tactical .unit.selected:not(.inspected)::after {
+  content: attr(data-caption); position: absolute; bottom: 105%; left: 50%; transform: translateX(-50%);
+  padding: 3px 6px; font: bold 11px Arial,sans-serif; text-transform: uppercase; white-space: nowrap;
+  border-bottom: 2px solid var(--mint); background: #031f1b; color: white;
+}
+#tactical .unit.selected.opponent::after { border-color: #ff756a; }
+#tactical .draft-line { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+#tactical .draft-line polyline { fill: none; stroke: #042824; stroke-width: 8; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+#tactical .draft-line .core { stroke: var(--mint); stroke-width: 4; }
+#tactical .draft-line.invalid .core { stroke: #ff8068; stroke-dasharray: 6 4; }
+#tactical #board .hex.movement-route { background: #006f5d99; color: white; }
+#tactical #board .hex.touch-trace-endpoint { background: #003d35de; color: var(--mint); font-weight: bold; }
+#tactical #board .unit { z-index: 2; }
+#tactical .facing-marker { z-index: 3; }
+#tactical #board .hex.touch-trace-endpoint > span:first-child {
+  color: var(--mint); background: #062e29; padding: 3px; transform: none; z-index: 2;
+}
+#tactical #units small { margin-left: auto; color: var(--mint); }
+#tactical .unit.selected:not(.inspected)::after { max-width: min(34vw,240px); text-overflow: ellipsis; overflow: hidden; }
+#tactical .plate button:disabled { opacity: .55; }
+#tactical .battlefield:has(.weapons-panel.open) #status.important { top: calc(var(--t) + 68px); bottom: auto; }
+#tactical .battlefield:has(.weapons-panel.open) #status:not(.important) { display: none; }
+#tactical #weapons-panel .drawer-header { max-height: 40%; overflow: auto; }
+#tactical #weapons-panel .drawer-header h2 { min-width: 0; }
+#tactical #weapons-panel .drawer-header button { flex-shrink: 0; }
+#tactical #weapons-panel .drawer-header #hide-mvnt { margin-left: auto; }
+#tactical #weapons-panel .drawer-header #hide-mvnt:not([hidden]) + button { margin-left: 0; }
+body:has(#tactical:not([hidden])) #comms-dialog[open] {
+  inset: 0; max-height: calc(var(--hud-height, 100dvh) - 18px);
+  margin: 9px auto auto;
+}
+body:has(#tactical:not([hidden])) dialog[open] { max-height: min(88dvh,calc(var(--hud-height,100dvh) - 18px)); overflow: auto; }
+#tactical #game-panel #surrender-hud:hover span { background: #392e13; }
+#tactical #game-panel #surrender-hud i { font: 18px sans-serif; margin-right: 6px; }
+#tactical #weapons-panel.movement-drawer .commit-plotted-move { display: none; }
+#tactical #weapons-panel .movement-actions button { flex: 1 1 auto; }
+#tactical #weapons-panel.movement-drawer { right: var(--r); }
+
+#tactical #weapons-panel button.commit-plotted-move { background: #9d1419; color: white; border-color: #ef665e; }
+@media (max-width: 600px) and (orientation: portrait) {
+  #tactical #weapons-panel.movement-drawer .commit-plotted-move { display: block; }
+}
+
+#tactical .game-tools #game-chat.unread { color: var(--mint); }
+#tactical .game-rail button[aria-pressed=true] { box-shadow: inset 3px 0 var(--mint); }
+#tactical #map-viewport:focus-visible { outline-offset: -4px; }
+body:has(#tactical:not([hidden])) #surrender-report.surrender-trigger {
+  background: repeating-linear-gradient(135deg,#edb934 0 6px,#171914 6px 12px);
+  color: #ffdc75;
+}
+@media (max-height: 420px) and (orientation: landscape) {
+  #tactical #weapons-panel:not(.status-drawer) { max-height: calc(100% - 68px); }
+  #tactical #weapons-panel .drawer-header { gap: 4px; }
+  #tactical #weapons-panel .drawer-header button { padding-inline: 7px; }
+}
+
+#tactical .game-rail #status-hud[aria-expanded=true] { color: var(--mint); }
+#tactical #map-viewport { overflow-anchor: none; }
+#tactical #board .hex.touch-trace-endpoint span:first-child { pointer-events: none; }
+@media (max-width: 600px) and (orientation: portrait) {
+  #tactical .game-support button { font-size: 13px; }
+  #tactical #game-orders { scrollbar-width: thin; }
+}
+
+#gunnery-options { width: min(94vw, 42rem); }
+#gunnery-options form { display: flex; min-width: 0; }
+#gunnery-options .vehicle-fire-controls {
+  max-height: 58dvh; overflow-y: auto; overscroll-behavior: contain; padding: 3px;
+}
+#gunnery-options fieldset {
+  flex: 1 0 100%; min-width: 0; margin: 0; border: 1px solid #42665f; background: #041b18;
+}
+#gunnery-options legend { color: #88f8d5; font: 19px Fox,sans-serif; letter-spacing: .04em; }
+#gunnery-options label { min-width: 0; flex-wrap: wrap; margin-block: 6px; }
+#gunnery-options select {
+  min-width: 0; max-width: 100%; min-height: 44px; background: #0c2926; color: #f1f7f5;
+  border: 1px solid #527a72; border-radius: 3px; padding: 5px; font-size: 16px;
+}
+#gunnery-options fieldset select { flex: 1 1 19rem; }
+#gunnery-options select:disabled { opacity: .65; }
+#gunnery-options label small { display: none; }
+@media (max-width: 560px) {
+  #gunnery-options label small { display: block; flex-basis: 100%; color: #b4d0c9; overflow-wrap: anywhere; }
+}
+
+#fire-plan { width: min(94vw, 48rem); }
+#fire-plan form { display: grid; gap: 12px; grid-template-columns: minmax(0,1fr); }
+.fire-assignments { max-height: 52dvh; overflow: auto; overscroll-behavior: contain; }
+.fire-assignments fieldset { border: 1px solid #42665f; min-width: 0; margin: 6px 0; display: flex; gap: 8px; flex-wrap: wrap; }
+.fire-assignments legend { color: #88f8d5; font: 19px Fox,sans-serif; }
+.fire-assignments select { min-height: 44px; flex: 1 1 15rem; min-width: 0; max-width: 100%; background: #0c2926; color: white; font-size: 16px; }
+#tactical .movement-actions select { min-width: 0; max-width: 100%; min-height: 44px; background: #0c2926; color: white; border: 1px solid #527a72; font: inherit; }
+
+#point-blank, #pre-orders { max-width: min(94vw,32rem); background: #071c1c; border: 1px solid #60cbbb; color: #eefbf9; }
+#point-blank label, #pre-orders label { display: block; margin: 1rem 0; }
+#pre-orders select { display: block; max-width: 100%; min-height: 44px; }
+
+#initiative-networks:not([hidden]) { display:flex; gap:6px; overflow:auto; max-height:6rem; }
+#initiative-networks button { flex:0 0 auto; }
+
+#pre-orders, #point-blank { max-height: 86dvh; overflow-y: auto; overflow-wrap: anywhere; }
+#pre-orders fieldset { border: 1px solid #36746e; min-width: 0; }
+#pre-orders input[type=number] { width: 7em; min-height: 40px; margin: .3rem; }
+
+#tactical .terrain-space { background-color: #081524; background-image: radial-gradient(1px 1px at 34% 70%, #91abb8, transparent); }
+#tactical .terrain-space:nth-child(3n) { background-position: 19px -12px; }
+
+#tactical .mission-objective { outline: 3px solid #ffe376; outline-offset: -5px; }
+#tactical .mission-objective::before { content: "\25C6"; position: absolute; inset: 6% 0 auto; text-align: center; color: #ffe376; text-shadow: 0 1px 2px #000; pointer-events: none; }
+
+#artillery-purchase { max-width: 100%; min-height: 44px; background: #0c2926; color: white; border: 1px solid #527a72; font: inherit; }

@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17211c">
+<title>TTC Simulator</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/inari.css">
+<link rel="stylesheet" href="/lobby.css">
+<link rel="stylesheet" href="/tactical.css">
+<link rel="stylesheet" href="/splash.css">
+<script src="/splash.js" defer></script>
+<script src="/map-picker.js" defer></script>
+<script src="/lobby.js" defer></script>
+<script src="/setup.js" defer></script>
+<script src="/victory.js" defer></script>
+<script src="/launcher.js" defer></script>
+<script src="/radar.js" defer></script>
+<script src="/comms.js" defer></script>
+<script src="/tactical.js" defer></script>
+<script src="/app.js" defer></script>
+</head>
+<body>
+<audio id="menu-music" loop preload="none">
+  <source src="/assets/TTC-Fox-Cadence.mp3" type="audio/mpeg">
+  <source src="/assets/TTC-Fox-Cadence.ogg" type="audio/ogg">
+</audio>
+<section id="startup-splash" aria-label="TTC Simulator startup">
+  <div class="splash-content">
+    <div class="splash-art">
+      <img src="/assets/clan_fox_megamek_hud_splash.png" width="1672" height="941" fetchpriority="high"
+           alt="Clan Fox Balgaire BattleMech. TTC Simulator thanks the original MegaMek development team.">
+      <p id="startup-status" role="status" aria-live="polite">Initializing TTC Simulator…</p>
+      <hud-progress aria-labelledby="startup-status" data-indeterminate></hud-progress>
+    </div>
+    <p class="splash-credit">TTC Simulator is an independent MegaMek fork. AI-assisted splash artwork based on the original Balgaire reference illustration by Alex Iglesias.</p>
+    <button id="startup-retry" type="button" hidden>Retry startup</button>
+    <button id="startup-continue" type="button" hidden>Click or tap to continue</button>
+    <noscript><p>Enable JavaScript and reload to start TTC Simulator.</p></noscript>
+  </div>
+</section>
+<div id="live-app" inert>
+<header><h1>TTC Simulator<small class="lobby-only">Tannalorn Training Center</small></h1><span class="lobby-only">Pregame lobby</span><div class="phase-status" aria-live="polite"><p id="phase">Connecting to MegaMek</p><p id="turn"></p><small id="princess-status" hidden></small></div>
+  <button id="launcher-back" type="button" hidden>Main menu</button>
+</header>
+<section id="launcher" class="launcher-panel inari" aria-labelledby="launcher-title">
+  <div class="inari-content">
+    <h2 id="launcher-title">TTC Simulator</h2>
+    <nav aria-label="Game options">
+      <button id="launcher-new" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 21 7V17L12 22 3 17V7Z M12 8V16M8 12H16"/></svg><span>New Game</span></button>
+      <button id="launcher-join" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M5 21a7 7 0 0 1 14 0Z M6 7a3 3 0 0 0 0 6 M18 7a3 3 0 0 1 0 6 M5 15Q1 15 1 20H3 M19 15Q23 15 23 20H21"/></svg><span>Join Game</span></button>
+      <button id="launcher-solo" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0 M12 1V7M12 17V23M1 12H7M17 12H23"/></svg><span>Solo Practice</span></button>
+      <button id="launcher-resume" type="button" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3 21 12 6 21Z"/></svg><span>Resume Game</span></button>
+      <button id="launcher-settings-open" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 2H14L15 5 18 4 21 7 20 10 23 11V14L20 15 21 18 18 21 15 20 14 23H10L9 20 6 21 3 18 4 15 1 14V11L4 10 3 7 6 4 9 5Z M16 12.5a4 4 0 1 1-8 0 4 4 0 0 1 8 0"/></svg><span>Settings</span></button>
+      <button id="practice-end" type="button" hidden><span>End Practice</span></button>
+      <button id="launcher-connect-open" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 3H22V11H2Z M2 13H22V21H2Z M5 7H6M9 7H10M5 17H6M9 17H10M15 7H19M15 17H19"/></svg><span>Connect to Server</span></button>
+    </nav>
+    <p id="launcher-status" role="status"></p>
+    <small>Powered by <strong>MegaMek</strong></small>
+  </div>
+</section>
+<section id="launcher-host" class="launcher-panel" aria-labelledby="host-title" hidden>
+  <form id="match-host-form">
+    <header>
+      <h2 id="host-title">New Game</h2>
+      <div id="host-map-picker" class="map-picker">
+        <label>Map format <button type="button" data-board-mode aria-haspopup="dialog">Choose a format</button></label>
+        <details class="board-options" data-board-options hidden>
+          <summary>Board sizes and layout</summary>
+          <div class="board-options-fields">
+            <label data-multi-board hidden>Sheet format <select data-board-format>
+              <option value="">Any format</option>
+              <option>Paper map sheets</option><option>BattleMats</option>
+              <option>Other boards</option><option>Large format</option>
+            </select></label>
+            <label>Board size <select data-board-size aria-label="Host board size" disabled></select></label>
+            <label data-multi-board hidden>Columns <select data-board-columns disabled><option>1</option><option>2</option><option>3</option></select></label>
+            <label data-multi-board hidden>Rows <select data-board-rows disabled><option>1</option><option>2</option><option>3</option></select></label>
+            <div class="board-sheet-grid" data-board-sheets>
+              <label><span>Map</span> <select name="map" required data-board-first disabled></select></label>
+            </div>
+            <p data-board-count class="board-count" aria-live="polite" hidden></p>
+            <button type="button" data-board-preview disabled>Preview map</button>
+          </div>
+        </details>
+        <p data-board-status role="status"></p>
+      </div>
+      <label>Force BV limit <input name="cap" type="number" min="1" max="2147483647" step="1" placeholder="Optional"></label>
+      <label>Support BSP cap per side <input name="bspLimit" type="number" min="1" max="2147483647" step="1" placeholder="Use force BV"></label>
+    </header>
+    <section aria-labelledby="host-players-title">
+      <h2 id="host-players-title">Players and scenario</h2>
+      <div class="host-fields">
+        <label>Player name <input name="player" required maxlength="40" autocomplete="nickname"></label>
+        <label>Players <input name="playerCount" type="number" min="2" max="2147483647" step="1" value="2" required></label>
+        <label>Scenario <select name="scenario">
+          <option value="SKIRMISH">Skirmish (north and south)</option>
+          <option value="CORNERS">Corner engagement (southwest and northeast)</option>
+          <option value="FORTIFIED">Fortified defense (Team 2 defends)</option>
+          <option value="TIMED">Eight-round engagement (north and south)</option>
+        </select></label>
+      </div>
+    </section>
+    <section aria-labelledby="host-options-title">
+      <h2 id="host-options-title">Match options</h2>
+      <div class="host-fields">
+        <small id="host-rules">Rules <b></b></small>
+        <label><input name="asyncReports" type="checkbox" checked> Independent report review and movement queue</label>
+        <label><input name="doubleBlind" type="checkbox"> Double-blind visibility</label>
+        <label><input name="tacticalSensors" type="checkbox" disabled> Tactical sensors</label>
+      </div>
+    </section>
+    <footer>
+      <div>
+        <p id="match-host-status" role="status"></p>
+        <p id="host-hint">Select a map to create your match.</p>
+      </div>
+      <button id="host-create" type="submit" disabled>Create Match</button>
+    </footer>
+  </form>
+</section>
+<section id="launcher-join-panel" class="launcher-panel session-panel" aria-labelledby="join-title" hidden>
+  <h2 id="join-title">Join Game</h2>
+  <form id="match-join-form">
+    <label>Invite code <input name="code" required maxlength="12" minlength="12" autocapitalize="characters" spellcheck="false"></label>
+    <label>Player name <input name="player" required maxlength="40" autocomplete="nickname"></label>
+    <button class="session-primary" type="submit">Join Match</button>
+  </form>
+  <p id="match-join-status" role="status"></p>
+</section>
+<section id="launcher-match" class="launcher-panel" aria-labelledby="match-title" hidden>
+  <h2 id="match-title">Match lobby</h2>
+  <p id="match-rules"></p>
+  <div id="match-invite">
+    <label>Invite link <input id="match-link" readonly></label>
+    <button id="match-copy" type="button">Copy invite</button>
+  </div>
+  <ul id="match-players" aria-label="Players"></ul>
+  <nav aria-label="Match actions">
+    <button id="match-edit" type="button">Build force</button>
+    <button id="match-start" type="button" hidden>Start Match</button>
+    <button id="match-play" type="button" hidden>Return to game</button>
+    <button data-comms type="button" aria-haspopup="dialog" aria-controls="comms-dialog" hidden>Comms</button>
+    <button id="match-leave" type="button">Leave Match</button>
+  </nav>
+  <p id="match-status" role="status"></p>
+  <p id="match-error" role="alert"></p>
+</section>
+<section id="launcher-settings" class="launcher-panel inari" aria-labelledby="launcher-settings-title" hidden>
+  <div class="inari-content">
+    <h2 id="launcher-settings-title">Settings</h2>
+    <label><input id="settings-total-warfare" type="checkbox"> Use Total Warfare rules for new games</label>
+    <p>Core Rules are the default. The host's selection applies to everyone in an invite match.</p>
+    <button id="optional-rules-open" type="button" aria-haspopup="dialog">Optional rules</button>
+    <label>Hex numbers <select id="settings-labels">
+      <option value="auto">Hide when zoomed out</option><option value="always">Always show</option><option value="off">Show selected and route hexes</option>
+    </select></label>
+    <label><input id="settings-edge" type="checkbox" checked> Slide the map at the edge while tracing a route</label>
+    <label><input id="settings-music" type="checkbox" checked> Play loading screen and menu music</label>
+    <button id="settings-return" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12H3L11 4M3 12L11 20"/></svg><span>Main Menu</span></button>
+  </div>
+</section>
+<section id="launcher-connect" class="launcher-panel session-panel" aria-labelledby="launcher-connect-title" hidden>
+  <h2 id="launcher-connect-title">Connect to a MegaMek server</h2>
+  <form id="launcher-server-form">
+    <label>Host <input name="host" required maxlength="253" spellcheck="false" placeholder="Server hostname or IP address"></label>
+    <label>Port <input name="port" type="number" min="1" max="65535" required value="2346"></label>
+    <label>Player name <input name="player" required maxlength="40" autocomplete="nickname"></label>
+    <button class="session-primary" type="submit">Connect</button>
+  </form>
+  <p id="launcher-connect-status" role="status"></p>
+</section>
+<section id="launcher-remote" class="launcher-panel session-panel" aria-labelledby="launcher-remote-title" hidden>
+  <h2 id="launcher-remote-title">MegaMek server</h2>
+  <p id="launcher-remote-status" role="status"></p>
+  <button data-comms type="button" aria-haspopup="dialog" aria-controls="comms-dialog" hidden>Comms</button>
+  <ul id="launcher-players" aria-label="Players"></ul>
+  <button id="launcher-view-game" class="session-primary" type="button" hidden>View Game</button>
+  <button id="launcher-disconnect" type="button">Disconnect</button>
+</section>
+<section id="setup" aria-labelledby="setup-title" hidden>
+  <header><h2 id="setup-title">Exercise setup</h2>
+    <div id="setup-map-picker" class="map-picker">
+      <label>Map format <button type="button" data-board-mode aria-haspopup="dialog">Choose a format</button></label>
+      <details class="board-options" data-board-options hidden>
+        <summary>Board sizes and layout</summary>
+        <div class="board-options-fields">
+          <label data-multi-board hidden>Sheet format <select data-board-format>
+            <option value="">Any format</option>
+            <option>Paper map sheets</option><option>BattleMats</option>
+            <option>Other boards</option><option>Large format</option>
+          </select></label>
+          <label>Board size <select data-board-size aria-label="Practice board size" disabled></select></label>
+          <label data-multi-board hidden>Columns <select data-board-columns disabled><option>1</option><option>2</option><option>3</option></select></label>
+          <label data-multi-board hidden>Rows <select data-board-rows disabled><option>1</option><option>2</option><option>3</option></select></label>
+          <div class="board-sheet-grid" data-board-sheets>
+            <label><span>Map</span> <select id="setup-map" data-board-first disabled></select></label>
+          </div>
+          <p data-board-count class="board-count" aria-live="polite" hidden></p>
+          <button type="button" data-board-preview disabled>Preview map</button>
+        </div>
+      </details>
+      <p data-board-status role="status"></p>
+    </div>
+    <label>Force BV limit <input id="setup-bv-limit" type="number" min="1" max="2147483647" step="1" placeholder="Optional"></label>
+    <label>Support BSP cap per side <input id="support-bsp-limit" type="number" min="1" max="2147483647" step="1" placeholder="Use force BV"></label>
+  </header>
+  <nav id="lobby-tabs" aria-label="Pregame views">
+    <button type="button" aria-controls="unit-browser" aria-pressed="true">Units</button>
+    <button type="button" aria-controls="unit-view" aria-pressed="false">Details</button>
+    <button type="button" aria-controls="force-drop" aria-pressed="false">Force</button>
+  </nav>
+  <dialog id="unit-paint" aria-labelledby="paint-title">
+    <h2 id="paint-title">Unit paint</h2>
+    <div class="paint-body">
+      <div class="paint-sample">
+        <img id="paint-preview" alt="Painted unit preview">
+        <div><strong id="paint-name"></strong><p id="paint-current" role="status"></p></div>
+      </div>
+      <div class="paint-options">
+        <div id="paint-colors" role="group" aria-label="Solid colors"></div>
+        <input id="paint-search" type="search" placeholder="Find camouflage by faction or name" aria-label="Search camouflage">
+        <select id="paint-patterns" size="6" aria-label="Camouflage patterns"></select>
+        <label>Rotation <input type="range" id="paint-angle" min="-180" max="180" step="5"><output for="paint-angle"></output></label>
+        <label>Scale <input type="range" id="paint-scale" min="1" max="30"><output for="paint-scale"></output></label>
+      </div>
+    </div>
+    <footer>
+      <button type="button" id="paint-reset">Default</button>
+      <button type="button" id="paint-cancel">Cancel</button>
+      <button type="button" id="paint-all">Apply to force</button>
+      <button type="button" id="paint-save">Apply to unit</button>
+    </footer>
+  </dialog>
+  <dialog id="unit-traits" aria-labelledby="trait-title">
+    <header>
+      <h2 id="trait-title">Pilot SPAs and quirks</h2>
+      <div class="trait-tools">
+        <input id="trait-search" type="search" placeholder="Search options" aria-label="Search options">
+        <select id="trait-group" aria-label="Option group"></select>
+        <label><input type="checkbox" id="trait-active"> Selected only</label>
+        <output id="trait-count"></output>
+      </div>
+    </header>
+    <section id="trait-list" aria-label="Available options"></section>
+    <footer>
+      <span role="alert" id="trait-error"></span>
+      <button type="button" id="trait-reset">Restore defaults</button>
+      <button type="button" id="trait-cancel">Cancel</button>
+      <button type="button" id="trait-save">Apply</button>
+    </footer>
+  </dialog>
+  <div class="setup-columns">
+    <section id="unit-browser" class="current-view" aria-labelledby="catalog-title">
+      <h2 id="catalog-title">Available units</h2>
+      <div class="setup-filters"><label>Unit type <select id="catalog-type"></select></label>
+        <label>Search <input id="catalog-search" type="search"></label>
+        <button type="button" id="catalog-filter" aria-haspopup="dialog" disabled>Filter</button>
+      </div>
+      <dialog id="catalog-filters" aria-labelledby="filter-title">
+        <form id="catalog-filter-form">
+          <h2 id="filter-title">Filter available units</h2>
+          <fieldset>
+            <legend>Tonnage</legend>
+            <label>Min tons <input name="minTons" type="number" min="0" step="any" placeholder="Any"></label>
+            <label>Max tons <input name="maxTons" type="number" min="0" step="any" placeholder="Any"></label>
+          </fieldset>
+          <fieldset>
+            <legend>Base BV</legend>
+            <label>Min BV <input name="minBV" type="number" min="0" placeholder="Any"></label>
+            <label>Max BV <input name="maxBV" type="number" min="0" placeholder="Any"></label>
+          </fieldset>
+          <label>Tech base <select name="techBase"><option value="">Any tech base</option></select></label>
+          <label>Introduction era <select name="era"><option value="">Any era</option></select></label>
+          <label>Introduced by year <input name="year" type="number" min="1" placeholder="Any year"></label>
+          <label><input type="checkbox" name="omni"> Omni units only</label>
+          <output id="filter-preview"></output>
+          <div>
+            <button type="button" id="filter-clear">Clear all filters</button>
+            <button type="button" id="filter-cancel">Cancel</button>
+            <button type="submit" class="primary">Apply</button>
+          </div>
+        </form>
+      </dialog>
+      <div id="catalog-list" tabindex="0" aria-label="Available units"></div>
+      <p id="catalog-count" role="status"></p>
+    </section>
+    <section id="unit-view" aria-labelledby="view-title">
+      <h2 id="view-title">Unit details <button type="button" id="art-mode" aria-pressed="true">Auto art</button></h2>
+      <div id="catalog-details">Select a unit to inspect it.</div>
+      <div id="unit-actions" hidden></div>
+    </section>
+    <section id="force-drop" aria-labelledby="force-title">
+      <h2 id="force-title">Your force</h2>
+      <div id="force-scroll">
+      <fieldset id="practice-opponent">
+        <legend>Practice opponent</legend>
+        <label>Controller
+          <select id="princess-mode" autocomplete="off">
+            <option value="RANGE">Stationary range target</option>
+            <option value="STANDARD">Standard Princess</option>
+            <option value="ADVANCED">Advanced Princess (LLM-assisted)</option>
+            <option value="SHADOW">Shadow (Standard plays, LLM compares)</option>
+          </select>
+        </label>
+        <div id="opfor-options" hidden>
+          <label>Opposing force
+            <select id="opfor-source" autocomplete="off">
+              <option value="fixed">Default opponent</option>
+              <option value="faction">Faction and year</option>
+              <option value="table">Random assignment table</option>
+            </select>
+          </label>
+          <div id="opfor-roll" hidden>
+            <label>BattleMeks <input id="opfor-count" type="number" min="1" max="12" value="1" required></label>
+            <label id="opfor-era">Year <input id="opfor-year" type="number" min="2000" max="3200" value="3052" required></label>
+            <label id="opfor-search">Find table <input id="opfor-filter" type="search" placeholder="Faction, era or source"></label>
+            <label><span id="opfor-label">Faction</span> <select id="opfor-choice"></select></label>
+            <p id="opfor-status" role="status"></p>
+            <button type="button" id="opfor-retry" hidden>Retry loading tables</button>
+          </div>
+        </div>
+        <div id="princess-options" hidden>
+          <p id="princess-provider"></p>
+          <label>Doctrine <select id="princess-doctrine">
+            <option value="BALANCED">Balanced</option>
+            <option value="CAUTIOUS">Cautious</option>
+            <option value="AGGRESSIVE">Aggressive</option>
+          </select></label>
+          <label>Deadline (ms) <input id="princess-deadline" type="number" min="100" max="5000" value="1500" required></label>
+          <label>Calls per match <input id="princess-calls" type="number" min="1" max="100" value="12" required></label>
+          <label>Token budget <input id="princess-tokens" type="number" min="1024" max="250000" value="48000" required></label>
+          <label><input type="checkbox" id="princess-commander" autocomplete="off"> Coordinate movement each round</label>
+          <p>Coordination adds up to one planning call per round. It shares the movement deadline and budget.</p>
+          <p>Movement summaries include a three-round tactical recap and go to the configured service. Both modes may incur charges.
+            Limits are estimates. Standard Princess takes over if the service is unavailable.</p>
+          <label><input type="checkbox" id="princess-consent" autocomplete="off"> I authorize inference for this match.</label>
+        </div>
+      </fieldset>
+      <div class="assigned">Assigned units <span id="assigned-count">0</span></div>
+      <ul id="force-list"></ul>
+      <details id="strike-shop" hidden>
+        <summary>Support Strikes</summary>
+        <label><input id="strike-hidden-air" type="checkbox"> Plan for hidden aerospace</label>
+        <label>Strike <select id="strike-purchase-card"></select></label>
+        <button id="strike-purchase-add" type="button">Add Strike</button>
+        <ul id="strike-purchases" aria-label="Planned Strikes"></ul>
+      </details>
+      </div>
+      <div id="force-actions" aria-live="polite">
+      <p id="force-bv">Total BV 0</p>
+      <meter id="bv-meter" min="0" max="1" value="0" aria-label="Force BV used" hidden></meter>
+      <p id="bsp-total" hidden></p>
+      <p id="force-limit-status" hidden></p>
+      <button id="support-quote" type="button" hidden>Check support budget</button>
+      <p id="support-quote-result" role="status" hidden></p>
+      <p id="setup-status" role="status"></p>
+      <button id="setup-start" aria-describedby="setup-status force-limit-status" type="button" disabled>Start deployment</button>
+      </div>
+    </section>
+  </div>
+  <footer>Clan Fox <span id="lobby-mode">Solo practice</span></footer>
+</section>
+<section id="launcher-result" class="launcher-panel session-panel" aria-labelledby="match-result-title" hidden>
+  <h2 id="match-result-title">Match result</h2>
+  <p id="match-winners"></p>
+  <h3 id="final-roster-title">Final unit status</h3>
+  <ul id="match-final-units" aria-label="Final unit status"></ul>
+  <details id="match-final-report" hidden><summary>Final report</summary><p></p></details>
+  <button id="match-result-return" class="session-primary" type="button">Main menu</button>
+  <p id="match-result-error" role="alert"></p>
+</section>
+<main id="tactical" hidden>
+  <section aria-label="Battlefield" class="battlefield">
+    <div id="map-viewport" aria-label="Battlefield map" tabindex="0"><div id="board"></div></div>
+    <div class="hud-edge"></div>
+    <div class="plate game-brand">
+      <button id="game-menu" data-panel="menu" data-icon="menu" aria-label="Game menu"></button>
+      <i aria-hidden="true"></i><strong>TTC Simulator</strong>
+    </div>
+    <button id="game-phase" class="plate" data-panel="round" aria-label="Turn details">
+      <span><small id="game-round"></small><strong id="game-stage"></strong></span>
+      <span><small>Active player</small><b id="game-turn"></b></span>
+    </button>
+    <div class="plate game-tools">
+      <button id="game-net" data-panel="menu" data-icon="signal" aria-label="Connection details"><small>Online</small></button>
+      <button id="game-chat" data-comms type="button" aria-label="Comms" aria-haspopup="dialog" aria-controls="comms-dialog" hidden></button>
+      <button id="hide-hud" data-icon="hide" aria-label="Hide HUD" aria-keyshortcuts="H"></button>
+    </div>
+    <button id="restore-hud" class="plate" data-icon="show" aria-label="Restore HUD" hidden></button>
+    <p id="game-warning" role="alert" hidden>Connection lost. Reconnecting...</p>
+    <nav class="plate game-rail" aria-label="Battlefield information">
+      <button id="show-units" data-panel="roster" data-icon="units"><span>Units</span></button>
+      <button id="status-hud" type="button" data-icon="status" hidden aria-expanded="false" aria-controls="weapons-panel"><span>Status</span></button>
+      <button id="radar-hud" type="button" data-icon="radar" aria-haspopup="dialog" aria-controls="radar"><span>Radar</span></button>
+      <button id="game-log" data-panel="log" data-icon="log"><span>Log</span></button>
+    </nav>
+    <nav id="map-controls" class="plate game-rail" aria-label="Map navigation" hidden>
+      <button id="map-pan" type="button" data-icon="pan" aria-label="Pan only" aria-pressed="false"></button>
+      <button id="map-in" type="button" data-icon="plus" aria-label="Zoom in"></button>
+      <button id="map-out" type="button" data-icon="minus" aria-label="Zoom out"></button>
+      <button id="map-center" type="button" data-icon="center" aria-label="Recenter"></button>
+    </nav>
+    <nav class="plate game-pilot" aria-label="Unit selection">
+      <button id="game-prev" data-icon="prev" aria-label="Previous unit"></button>
+      <button id="game-unit"><img alt="" hidden><span><strong>Units</strong><small></small></span></button>
+      <button id="game-next" data-icon="next" aria-label="Next unit"></button>
+    </nav>
+    <p id="status" role="status">Waiting for the battlefield.</p>
+    <nav id="game-orders" class="plate" aria-label="Unit orders">
+      <button id="choose-unit" data-panel="roster">Select unit</button>
+      <button id="deploy-hud" type="button" hidden aria-expanded="false" aria-controls="weapons-panel">DEPLOY</button>
+      <button id="mvnt" type="button" hidden aria-expanded="false" aria-controls="weapons-panel">MVNT</button>
+      <button id="wpns" type="button" hidden aria-expanded="false" aria-controls="weapons-panel">WPNS</button>
+      <button id="phys" type="button" hidden aria-expanded="false" aria-controls="weapons-panel">PHYS</button>
+      <button id="game-undo" data-icon="undo" aria-label="Undo last hex" hidden></button>
+      <button id="confirm" disabled>Commit move</button>
+      <button id="cancel-queued-move" type="button" hidden>Cancel queued move</button>
+      <button id="phase-pass" type="button" hidden>Continue phase</button>
+    </nav>
+    <div class="plate game-support">
+      <button id="strike-hud" type="button" hidden aria-haspopup="dialog">Support Assets</button>
+    </div>
+    <section id="weapons-panel" class="weapons-panel" aria-labelledby="weapons-title" inert>
+      <header class="drawer-header">
+        <h2 id="weapons-title">Weapons</h2>
+        <button id="hide-mvnt" type="button" hidden>Hide controls</button>
+        <button id="close-weapons" type="button">Close</button>
+      </header>
+      <div id="weapons-content"></div>
+    </section>
+  </section>
+  <dialog id="game-panel" aria-labelledby="game-panel-title">
+    <header><h2 id="game-panel-title"></h2><button id="close-game-panel" data-icon="close" aria-label="Close panel" autofocus></button></header>
+    <section data-content="menu">
+      <p id="game-connection"></p>
+      <button id="return-menu">Main menu</button>
+      <button id="surrender-hud" type="button" aria-haspopup="dialog" aria-controls="surrender-dialog" hidden><span><i aria-hidden="true">&#x23CF;</i> Surrender match</span></button>
+    </section>
+    <section data-content="round">
+      <p id="round-details"></p>
+      <p id="turn-details"></p>
+      <p id="condition-details"></p>
+      <p id="bot-details"></p>
+    </section>
+    <section data-content="roster">
+      <p id="game-progress"></p>
+      <div id="units"></div>
+    </section>
+    <section data-content="log">
+      <button id="sitrep-hud" type="button" aria-haspopup="dialog" aria-controls="sitrep" hidden>SITREP</button>
+      <button id="review-phase" type="button" hidden>Phase report</button>
+      <button id="review" type="button" hidden>Firing results</button>
+      <button id="review-physical" type="button" hidden>Physical results</button>
+      <p id="log-empty">No reports yet.</p>
+    </section>
+  </dialog>
+  <dialog id="move-review" aria-labelledby="move-review-title">
+    <h2 id="move-review-title">Confirm movement</h2>
+    <p id="move-review-text"></p>
+    <form method="dialog"><button value="cancel" autofocus>Cancel</button><button value="confirm">Confirm</button></form>
+  </dialog>
+</main>
+<dialog id="close-match" aria-labelledby="close-match-title">
+  <h2 id="close-match-title">Close this match for everyone?</h2>
+  <form method="dialog"><button value="cancel" autofocus>Cancel</button><button value="close">Close match</button></form>
+</dialog>
+<dialog id="map-formats" aria-labelledby="map-formats-title">
+  <h2 id="map-formats-title">Map format</h2>
+  <form method="dialog">
+    <button value="Paper map sheets">Paper map sheet</button>
+    <button value="BattleMats">BattleMat</button>
+    <button value="Other boards">Other</button>
+    <button value="Space">Space</button>
+    <button value="Large format">Large format (BFM)</button>
+    <button value="Multi-map">Multi-map</button>
+    <button value="">Cancel</button>
+  </form>
+</dialog>
+<dialog id="map-preview" aria-labelledby="map-preview-title">
+  <header><h2 id="map-preview-title">Map preview</h2>
+    <form method="dialog"><button id="map-preview-close" autofocus>Close</button></form>
+  </header>
+  <p id="map-preview-status" role="status"></p>
+  <canvas id="map-preview-board" aria-label="Preview of selected map terrain" hidden></canvas>
+  <div id="map-preview-orientation" hidden>
+    <label>Sheet <select id="map-preview-sheet"></select></label>
+    <div class="map-preview-actions">
+      <button id="map-preview-horizontal" type="button" aria-pressed="false">Flip left-right</button>
+      <button id="map-preview-vertical" type="button" aria-pressed="false">Flip top-bottom</button>
+      <button id="map-preview-rotate" type="button">Rotate 180&deg;</button>
+      <button id="map-preview-save" type="button">Save layout</button>
+    </div>
+  </div>
+</dialog>
+<dialog id="comms-dialog" aria-labelledby="comms-title">
+  <header>
+    <h2 id="comms-title">Comms</h2>
+    <form method="dialog"><button type="submit">Close</button></form>
+  </header>
+  <div id="comms-log" role="log" aria-label="Messages" tabindex="0"></div>
+  <form id="comms-form">
+    <div id="comms-channels" role="group" aria-label="Send to">
+      <button type="button" data-channel="TEAM">Team</button>
+      <button type="button" data-channel="ENEMY">Enemy team</button>
+      <button type="button" data-channel="ALL">All</button>
+      <button type="button" data-channel="INDIVIDUAL">Individual</button>
+      <button type="button" data-channel="SERVER">Server</button>
+    </div>
+    <label id="comms-recipient-field" hidden>Recipient <select id="comms-recipient"></select></label>
+    <label for="comms-text">Message</label>
+    <div class="comms-compose">
+      <input id="comms-text" type="text" maxlength="508" autocomplete="off" required>
+      <button type="submit">Send</button>
+    </div>
+    <p id="comms-status" role="status"></p>
+  </form>
+</dialog>
+<dialog id="sitrep" aria-labelledby="sitrep-title">
+  <header><h2 id="sitrep-title">Tactical recap</h2>
+    <form method="dialog"><button autofocus>Close</button></form>
+  </header>
+  <p id="sitrep-summary"></p>
+  <div id="sitrep-body"></div>
+  <small>F = friendly, E = enemy. Facing 0 is north, increasing clockwise. Lost contacts are unconfirmed. History covers up to three rounds since connection.</small>
+</dialog>
+<dialog id="radar" aria-labelledby="radar-title">
+  <header><h2 id="radar-title">Radar</h2>
+    <form method="dialog"><button>Close</button></form>
+  </header>
+  <canvas id="radar-map" tabindex="0" autofocus aria-label="Battlefield minimap" aria-describedby="radar-help"></canvas>
+  <div class="radar-legend">
+    <span><i class="radar-friendly" aria-hidden="true"></i> Friendly</span>
+    <span><i class="radar-enemy" aria-hidden="true"></i> Spotted enemy</span>
+    <span><i class="radar-sensor" aria-hidden="true"></i> Sensor contact</span>
+  </div>
+  <p id="radar-help">Tap a hex to center the battlefield. With a keyboard, use the arrow keys and Enter.</p>
+  <output id="radar-coordinate" aria-live="polite"></output>
+</dialog>
+<dialog id="status-advanced" aria-labelledby="status-advanced-title">
+  <h2 id="status-advanced-title">Advanced status</h2>
+  <div class="status-equipment"></div>
+  <form method="dialog"><button autofocus>Close</button></form>
+</dialog>
+<dialog id="critical-chart" aria-labelledby="critical-chart-title">
+  <h2 id="critical-chart-title">Critical hit chart</h2>
+  <div class="critical-locations" tabindex="0" aria-label="Critical slots by location"></div>
+  <form method="dialog"><button autofocus>Close</button></form>
+</dialog>
+<dialog id="support-assets-dialog" aria-labelledby="support-assets-title">
+  <h2 id="support-assets-title">Support Assets</h2>
+  <ul id="support-assets-list"></ul>
+  <div id="hosted-aerospace" hidden></div>
+  <div id="vehicle-displacement" hidden>
+    <p id="displacement-prompt"></p>
+    <label>Move vehicle to <select id="displacement-site"></select></label>
+    <button type="button" id="confirm-displacement">Confirm displacement</button>
+  </div>
+  <div id="popup-controls" hidden></div>
+  <div id="asset-artillery" hidden></div>
+  <div id="artillery-spotters" hidden></div>
+  <div id="asset-tag" hidden></div>
+  <section id="mine-clear-controls" hidden>
+    <label>Clear minefield <select id="mine-clear-weapon"></select></label>
+    <button id="mine-clear-submit" type="button">Fire missiles</button>
+  </section>
+  <p id="support-assets-status" aria-live="polite"></p>
+  <p id="support-assets-error" role="alert"></p>
+  <form method="dialog">
+    <button autofocus>Close</button>
+    <button id="support-assets-cancel-selection" type="button" hidden>Cancel map selection</button>
+    <button id="support-assets-intercept" type="button" hidden>Intercept</button>
+    <button id="support-assets-hold-cover" type="button" hidden>Hold Air Cover</button>
+    <button id="support-assets-mine" type="button" hidden>Choose minefield hex</button>
+    <button id="support-assets-strafe" type="button" hidden>Select strafing hexes</button>
+    <button id="support-assets-commit-strafe" type="button" hidden>Declare Strafing Strike</button>
+    <button id="support-assets-air" type="button" hidden>Declare Air Strike</button>
+    <select id="artillery-purchase" aria-label="Artillery purchase" hidden></select>
+    <button id="support-assets-select" type="button" hidden></button>
+    <button id="support-assets-confirm" type="button" hidden>Confirm five hexes</button>
+  </form>
+</dialog>
+<dialog id="strike-dialog" aria-labelledby="strike-title">
+  <h2 id="strike-title">Declare Strike</h2>
+  <p id="strike-target"></p>
+  <label id="strike-level" hidden>Impact level
+    <select id="strike-level-choice">
+      <option value="interior">Ground / interior</option>
+      <option value="roof">Roof</option>
+    </select>
+  </label>
+  <p id="strike-error" role="alert"></p>
+  <form method="dialog">
+    <button autofocus>Cancel</button>
+    <button id="strike-confirm" type="button">Declare Strike</button>
+  </form>
+</dialog>
+<dialog id="optional-rules" aria-labelledby="optional-rules-title">
+  <h2 id="optional-rules-title">Optional rules</h2>
+  <p>Applies to new solo games and matches you host.</p>
+  <form method="dialog">
+    <label><input id="settings-called-shots" type="checkbox"> Called shots</label>
+    <label><input type="checkbox" value="TRIP"> Trip attacks</label>
+    <label><input type="checkbox" value="GRAPPLE"> Grappling</label>
+    <label><input type="checkbox" value="RETRACTABLE_BLADES"> Extend retractable blades with punches (Total Warfare)</label>
+    <label><input type="checkbox" value="CLUBS_PUNCH"> Use elevation for club hit tables</label>
+    <label><input type="checkbox" value="JUMP_JET"> Jump jet attacks</label>
+    <label><input type="checkbox" value="ABANDON"> Crew abandonment</label>
+    <label><input type="checkbox" value="BULLDOZER"> Bulldozer rubble clearing</label>
+    <label><input type="checkbox" value="BACKHOE"> Backhoe clearing (unofficial, requires bulldozers)</label>
+    <label><input type="checkbox" value="EDGE"> Pilot Edge and reroll triggers</label>
+    <label><input type="checkbox" value="IMPLANTS"> Pilot implants and enhanced imaging</label>
+    <label><input type="checkbox" value="TRACK_IMPLANTS"> Implants with hardware tracking (includes pilot implants)</label>
+    <label><input type="checkbox" value="PILOT_SPAS"> Pilot special abilities (SPAs)</label>
+    <label><input type="checkbox" value="QUIRKS"> Unit and equipment quirks</label>
+    <label><input type="checkbox" value="HIDDEN"> Hidden deployment</label>
+    <label><input type="checkbox" value="CONDITIONAL_EJECTION"> Conditional ejection</label>
+    <label><input type="checkbox" value="CAPITAL_FIGHTERS"> StratOps capital fighters</label>
+    <label><input type="checkbox" value="ON_MAP_PREDESIGNATE"> On-map artillery pre-designation</label>
+    <label><input type="checkbox" value="SCAN_MISSION"> Objective mission scans</label>
+    <label><input type="checkbox" value="TAC_SCAN"> TacOps scanning rules for objectives</label>
+    <label><input type="checkbox" value="GHOST_TARGETS"> Ghost targets</label>
+    <label><input type="checkbox" value="ECCM"> ECCM equipment modes</label>
+    <label><input type="checkbox" value="SPRINT"> Sprint</label>
+    <label><input type="checkbox" value="VEHICLE_MANEUVERS"> Advanced vehicle maneuvers</label>
+    <label><input type="checkbox" value="CAREFUL_STAND"> Careful stand</label>
+    <label><input type="checkbox" value="HULL_DOWN"> Hull down</label>
+    <label><input type="checkbox" value="EVADE"> Evasive movement</label>
+    <label><input type="checkbox" value="DIG_IN"> Infantry digging in and hitting the deck</label>
+    <label><input type="checkbox" value="TAKE_COVER"> Infantry taking cover</label>
+    <details id="victory-settings">
+      <summary>Victory conditions</summary>
+      <p>Zero leaves a condition off. A round limit overrides the scenario clock and does not count toward the required total.</p>
+      <label>Round limit<input type="number" min="0" name="rounds" value="0" required></label>
+      <label>Enemy BV destroyed (%)<input type="number" min="0" max="100" name="destroyed" value="0" required></label>
+      <label>BV ratio (%)<input type="number" min="0" name="ratio" value="0" required></label>
+      <label>Enemy units destroyed<input type="number" min="0" name="kills" value="0" required></label>
+      <label><input type="checkbox" name="commanders"> Eliminate all enemy commanders (first unit in each roster)</label>
+      <label>Conditions required<input type="number" min="1" max="4" name="required" value="1" required></label>
+    </details>
+    <section id="planet-settings">
+      <label><input type="checkbox"> Custom planetary conditions</label>
+      <fieldset disabled><legend>Environment</legend>
+        <label>Light<select name="light"><option value="DAY">Day</option><option value="DUSK">Dusk</option><option value="FULL_MOON">Full Moon</option><option value="GLARE">Glare</option><option value="MOONLESS">Moonless</option><option value="SOLAR_FLARE">Solar Flare</option><option value="PITCH_BLACK">Pitch Black</option></select></label>
+        <label>Atmosphere<select name="atmosphere"><option value="STANDARD">Standard</option><option value="VACUUM">Vacuum</option><option value="TRACE">Trace</option><option value="THIN">Thin</option><option value="HIGH">High</option><option value="VERY_HIGH">Very High</option></select></label>
+        <label>Weather<select name="weather"><option value="CLEAR">Clear</option><option value="LIGHT_RAIN">Light Rain</option><option value="MOD_RAIN">Mod Rain</option><option value="HEAVY_RAIN">Heavy Rain</option><option value="GUSTING_RAIN">Gusting Rain</option><option value="DOWNPOUR">Downpour</option><option value="LIGHT_SNOW">Light Snow</option><option value="MOD_SNOW">Mod Snow</option><option value="SNOW_FLURRIES">Snow Flurries</option><option value="HEAVY_SNOW">Heavy Snow</option><option value="SLEET">Sleet</option><option value="ICE_STORM">Ice Storm</option><option value="LIGHT_HAIL">Light Hail</option><option value="HEAVY_HAIL">Heavy Hail</option><option value="LIGHTNING_STORM">Lightning Storm</option></select></label>
+        <label>Wind<select name="wind"><option value="CALM">Calm</option><option value="LIGHT_GALE">Light Gale</option><option value="MOD_GALE">Mod Gale</option><option value="STRONG_GALE">Strong Gale</option><option value="STORM">Storm</option><option value="TORNADO_F1_TO_F3">Tornado F1 To F3</option><option value="TORNADO_F4">Tornado F4</option></select></label>
+        <label>Direction<select name="direction"><option value="RANDOM">Random</option><option value="SOUTH">South</option><option value="SOUTHWEST">Southwest</option><option value="NORTHWEST">Northwest</option><option value="NORTH">North</option><option value="NORTHEAST">Northeast</option><option value="SOUTHEAST">Southeast</option></select></label>
+        <label>Fog<select name="fog"><option value="FOG_NONE">Fog None</option><option value="FOG_LIGHT">Fog Light</option><option value="FOG_HEAVY">Fog Heavy</option></select></label>
+        <label>Temperature (C)<input type="number" name="temperature" min="-200" max="200" value="25" required></label>
+        <label>Gravity (G)<input type="number" name="gravity" min="0.1" max="10" step="0.01" value="1" required></label>
+        <p>MegaMek adjusts wind and temperature for storms and snow.</p>
+      </fieldset>
+    </section>
+    <button>Done</button>
+  </form>
+</dialog>
+<dialog id="point-blank" aria-labelledby="reaction-title">
+  <h2 id="reaction-title">Point-blank reaction</h2>
+  <p></p><div></div><p role="alert"></p>
+  <button type="button" value="decline">Decline</button>
+  <button type="button" value="fire" disabled>Fire selected</button>
+</dialog>
+<dialog id="pre-orders">
+  <form method="dialog">
+    <h2>Phase orders</h2>
+    <div class="assignments"></div>
+    <button formnovalidate value="cancel" type="submit">Cancel</button>
+    <button value="commit" type="submit">Submit orders</button>
+  </form>
+</dialog>
+<dialog id="fire-plan" aria-labelledby="fire-plan-title">
+  <h2 id="fire-plan-title">Fire plan</h2>
+  <form method="dialog">
+    <p>Assign a target to each weapon. Review the updated rolls before firing.</p>
+    <div class="fire-assignments"></div>
+    <div class="gunnery-options-actions">
+      <button value="cancel" autofocus>Cancel</button>
+      <button value="apply">Preview</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="gunnery-options" aria-labelledby="gunnery-options-title">
+  <h2 id="gunnery-options-title">Advanced gunnery options</h2>
+  <form method="dialog">
+    <div class="vehicle-fire-controls"></div>
+    <div class="gunnery-options-actions">
+      <button value="cancel" autofocus>Cancel</button>
+      <button value="apply">Apply</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="stand-still-dialog" aria-labelledby="stand-still-title" aria-describedby="stand-still-message">
+  <h2 id="stand-still-title">Stand still</h2>
+  <p id="stand-still-message">Your unit will stay in its current hex and facing. Are you sure?</p>
+  <form method="dialog">
+    <button value="cancel" autofocus>Cancel</button>
+    <button value="confirm">Stand still</button>
+  </form>
+</dialog>
+<dialog id="surrender-dialog" aria-labelledby="surrender-title">
+  <h2 id="surrender-title">Surrender</h2>
+  <p>You are about to forfeit the match for your team. Are you sure?</p>
+  <p id="surrender-error" role="alert"></p>
+  <form method="dialog">
+    <button autofocus>Cancel</button>
+    <button id="surrender-confirm" type="button">Forfeit match</button>
+  </form>
+</dialog>
+<dialog id="results" aria-labelledby="results-title">
+  <h2 id="results-title">Firing results</h2>
+  <label id="report-history" hidden>Report <select aria-label="Saved phase reports"></select></label>
+  <div id="initiative-networks" hidden></div>
+  <div id="combat-report" tabindex="0" aria-label="Combat report"></div>
+  <form method="dialog">
+    <button id="surrender-report" class="surrender-trigger" type="button" aria-label="Surrender" title="Surrender" aria-haspopup="dialog" aria-controls="surrender-dialog" hidden><span aria-hidden="true">&#x23CF;</span></button>
+    <button autofocus>Return to board</button>
+  </form>
+</dialog>
+</div>
+</body>
+</html>

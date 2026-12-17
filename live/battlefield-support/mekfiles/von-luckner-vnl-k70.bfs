@@ -1,0 +1,28 @@
+---
+uuid: "01a27d3d-b4aa-756f-a336-da7805858424"
+chassis: "Von Luckner VNL-K70"
+model: ""
+assetType: "Vehicle"
+cardTitle: "VON LUCKNER"
+cardSubtitle: "VNL-K70"
+movement:
+  mp: 3
+  mode: "TRACKED"
+tmm: 1
+range:
+- 6
+- 12
+- 18
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 11
+  hits: 2
+destroyCheck: 10
+threshold: 8
+cost:
+  standard: 30
+  veteran: 35
+specials:
+- "IF1"

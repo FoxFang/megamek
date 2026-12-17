@@ -1,0 +1,27 @@
+uuid: "01a27d05-5cd0-7331-bcdb-66d9993f6e83"
+chassis: "MG Nest Emplacement"
+model: ""
+assetType: "Emplacement"
+cardTitle: "MG Nest"
+cardSubtitle: "Emplacement"
+movement:
+  mp: 0
+  mode: "NONE"
+tmm: 0
+range: [2, 4, 6]
+skill:
+  standard: 5
+  veteran: 4
+damage:
+  perHit: 4
+  hits: 1
+destroyCheck: 9
+threshold: 5
+cost:
+  standard: 8
+  veteran: 9
+specials:
+- "AI"
+- "Immobile"
+- "No Turret"
+- "Spotter"

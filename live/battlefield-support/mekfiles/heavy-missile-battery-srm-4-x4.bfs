@@ -1,0 +1,30 @@
+---
+uuid: "01a27d3d-b547-7624-8e48-88e1c41686eb"
+chassis: "Heavy Missile Battery SRM-4 x4"
+model: ""
+assetType: "Emplacement"
+cardTitle: "HEAVY MISSILE BATTERY"
+cardSubtitle: "SRM-4 x4"
+movement:
+  mp: 0
+  mode: "NONE"
+tmm: 0
+range:
+- 3
+- 6
+- 9
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 5
+  hits: 4
+destroyCheck: 10
+threshold: 5
+cost:
+  standard: 13
+  veteran: 15
+specials:
+- "AMS"
+- "Immobile"
+- "Spotter"

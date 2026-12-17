@@ -1,0 +1,30 @@
+---
+uuid: "01a27d3d-b452-72fa-a0cd-59de22596f71"
+chassis: "Mechanized/Motorized Conv. Infantry"
+model: ""
+assetType: "ConvInfantry"
+cardTitle: "MECHANIZED/MOTORIZED"
+cardSubtitle: "CONV. INFANTRY"
+movement:
+  mp: 4
+  mode: "TRACKED"
+tmm: 1
+range:
+- 1
+- 2
+- 3
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 5
+  hits: 2
+destroyCheck: 8
+threshold: 1
+cost:
+  standard: 12
+  veteran: 14
+specials:
+- "Nimble"
+- "Spotter"
+- "Swarm"

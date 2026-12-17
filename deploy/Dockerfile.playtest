@@ -1,0 +1,24 @@
+FROM eclipse-temurin:21-jdk AS engine
+WORKDIR /source
+ADD runtime/playtest/engine.tar ./
+ADD runtime/playtest/MegaMek-0.51.02.1.tar.gz /runtime/
+RUN mv /runtime/MegaMek-0.51.02.1 /game && rm /game/lib/MegaMek.jar && \
+    find megamek/src -name '*.java' > /tmp/sources && \
+    javac -J-Xmx3g --release 21 -encoding UTF-8 -proc:none -cp '/game/lib/*' -d /tmp/classes @/tmp/sources && \
+    jar cf /game/lib/MegaMek.jar -C /tmp/classes . -C megamek/resources .
+
+FROM eclipse-temurin:21-jdk
+WORKDIR /game
+ENV HOME=/game
+COPY --from=engine --chown=10001:10001 /game/ /game/
+COPY ["live/clan-fox/mekfiles/", "/game/data/mekfiles/Clan Fox/"]
+COPY ["live/clan-fox/rat/", "/game/data/rat/Clan Fox/"]
+COPY ["live/battlefield-support/mekfiles/", "/game/data/mekfiles/TTC Battlefield Support/"]
+COPY live/clan-fox/sprites/ /game/data/images/units/clan-fox/
+COPY live/LiveGateway.java /live/
+RUN mkdir -p /game/savegames /game/logs /game/userdata /live/classes && \
+    chown 10001:10001 /game /game/savegames /game/logs /game/userdata && \
+    javac --release 21 -encoding UTF-8 -proc:none -cp "/game/lib/*" -d /live/classes /live/LiveGateway.java
+COPY live/web/ /live/web/
+USER 10001:10001
+CMD ["java","-Duser.home=/game","-Djava.awt.headless=true","--add-opens","java.base/java.util=ALL-UNNAMED","--add-opens","java.base/java.util.concurrent=ALL-UNNAMED","-cp","/game/lib/*:/live/classes","LiveGateway","/live/web","meks/3039u/Wolverine WVR-6R.mtf"]

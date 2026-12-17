@@ -1,0 +1,27 @@
+---
+uuid: "01a27d3d-b46d-7599-917e-13295e996d70"
+chassis: "Vedette Medium Tank"
+model: ""
+assetType: "Vehicle"
+cardTitle: "VEDETTE"
+cardSubtitle: "MEDIUM TANK"
+movement:
+  mp: 5
+  mode: "TRACKED"
+tmm: 2
+range:
+- 6
+- 12
+- 18
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 5
+  hits: 1
+destroyCheck: 8
+threshold: 5
+cost:
+  standard: 16
+  veteran: 19
+specials: []

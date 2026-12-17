@@ -1,0 +1,28 @@
+---
+uuid: "01a27d3d-b580-750b-bdfc-7955e89e102f"
+chassis: "Savior Repair Vehicle"
+model: ""
+assetType: "Vehicle"
+cardTitle: "SAVIOR REPAIR VEHICLE"
+movement:
+  mp: 4
+  mode: "TRACKED"
+tmm: 1
+range:
+- 1
+- 2
+- 3
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 3
+  hits: 1
+destroyCheck: 7
+threshold: 5
+cost:
+  standard: 13
+  veteran: 15
+specials:
+- "APC2"
+- "MFB"

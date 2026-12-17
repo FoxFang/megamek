@@ -1,0 +1,27 @@
+---
+uuid: "01a27d3d-b4bc-7cfc-9ec1-8e3be3f02235"
+chassis: "Demolisher Heavy Tank (Gauss)"
+model: ""
+assetType: "Vehicle"
+cardTitle: "DEMOLISHER"
+cardSubtitle: "HEAVY TANK (GAUSS)"
+movement:
+  mp: 3
+  mode: "TRACKED"
+tmm: 1
+range:
+- 7
+- 14
+- 21
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 15
+  hits: 2
+destroyCheck: 9
+threshold: 8
+cost:
+  standard: 36
+  veteran: 42
+specials: []

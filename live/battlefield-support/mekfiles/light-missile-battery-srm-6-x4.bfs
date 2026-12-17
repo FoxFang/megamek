@@ -1,0 +1,30 @@
+---
+uuid: "01a27d3d-b527-7138-8b03-0df51bdbd99c"
+chassis: "Light Missile Battery SRM-6 x4"
+model: ""
+assetType: "Emplacement"
+cardTitle: "LIGHT MISSILE BATTERY"
+cardSubtitle: "SRM-6 x4"
+movement:
+  mp: 0
+  mode: "NONE"
+tmm: 0
+range:
+- 3
+- 6
+- 9
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 8
+  hits: 4
+destroyCheck: 7
+threshold: 5
+cost:
+  standard: 13
+  veteran: 15
+specials:
+- "Crit-Seeker"
+- "Immobile"
+- "Spotter"

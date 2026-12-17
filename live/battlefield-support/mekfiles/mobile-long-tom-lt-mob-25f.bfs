@@ -1,0 +1,27 @@
+---
+uuid: "01a27d3d-b576-7a74-8113-87cf37b56b4e"
+chassis: "Mobile Long Tom LT-MOB-25F"
+model: ""
+assetType: "Vehicle"
+cardTitle: "MOBILE LONG TOM"
+cardSubtitle: "LT-MOB-25F"
+movement:
+  mp: 3
+  mode: "TRACKED"
+tmm: 1
+range:
+- -1
+- -1
+- -1
+skill:
+  standard: 8
+damage:
+  perHit: 0
+  hits: 0
+destroyCheck: 7
+threshold: 5
+cost:
+  standard: 70
+specials:
+- "Artillery (LT)"
+- "No Turret"

@@ -1,0 +1,27 @@
+---
+uuid: "01a27d3d-b5b2-71db-841f-9a9a730a6fa4"
+chassis: "Pike Support Vehicle (LB-X)"
+model: ""
+assetType: "Vehicle"
+cardTitle: "PIKE"
+cardSubtitle: "Support Vehicle (LB-X)"
+movement:
+  mp: 3
+  mode: "TRACKED"
+tmm: 1
+range:
+- 7
+- 14
+- 21
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 5
+  hits: 3
+destroyCheck: 10
+threshold: 5
+cost:
+  standard: 25
+  veteran: 29
+specials: []

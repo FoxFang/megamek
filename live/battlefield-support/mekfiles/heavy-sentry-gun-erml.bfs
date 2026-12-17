@@ -1,0 +1,29 @@
+---
+uuid: "01a27d3d-b540-7765-910c-32abc83f9be6"
+chassis: "Heavy Sentry Gun ERML"
+model: ""
+assetType: "Emplacement"
+cardTitle: "HEAVY SENTRY GUN"
+cardSubtitle: "ERML"
+movement:
+  mp: 0
+  mode: "NONE"
+tmm: 0
+range:
+- 5
+- 10
+- 15
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 5
+  hits: 4
+destroyCheck: 10
+threshold: 8
+cost:
+  standard: 13
+  veteran: 15
+specials:
+- "Immobile"
+- "Spotter"

@@ -1,0 +1,28 @@
+---
+uuid: "01a27d3d-b51e-7bff-a5c8-26aa0d88b6d0"
+chassis: "Warrior H-8 Attack Helicopter"
+model: ""
+assetType: "Vehicle"
+cardTitle: "WARRIOR"
+cardSubtitle: "H-8 Attack Helicopter"
+movement:
+  mp: 10
+  mode: "VTOL"
+tmm: 5
+range:
+- 7
+- 14
+- 21
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 3
+  hits: 1
+destroyCheck: 6
+threshold: 5
+cost:
+  standard: 14
+  veteran: 16
+specials:
+- "No Turret"

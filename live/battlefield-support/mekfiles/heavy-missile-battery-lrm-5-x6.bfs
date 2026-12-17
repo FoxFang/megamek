@@ -1,0 +1,31 @@
+---
+uuid: "01a27d3d-b53c-7965-b4d6-1442467095c4"
+chassis: "Heavy Missile Battery LRM-5 x6"
+model: ""
+assetType: "Emplacement"
+cardTitle: "HEAVY MISSILE BATTERY"
+cardSubtitle: "LRM-5 x6"
+movement:
+  mp: 0
+  mode: "NONE"
+tmm: 0
+range:
+- 7
+- 14
+- 21
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 6
+  hits: 3
+destroyCheck: 10
+threshold: 5
+cost:
+  standard: 16
+  veteran: 19
+specials:
+- "AMS"
+- "IF3"
+- "Immobile"
+- "Spotter"

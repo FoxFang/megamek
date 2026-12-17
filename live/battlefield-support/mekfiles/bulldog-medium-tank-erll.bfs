@@ -1,0 +1,27 @@
+---
+uuid: "01a27d3d-b4ad-7132-a1b3-7841bfea47d4"
+chassis: "Bulldog Medium Tank (ERLL)"
+model: ""
+assetType: "Vehicle"
+cardTitle: "BULLDOG"
+cardSubtitle: "MEDIUM TANK (ERLL)"
+movement:
+  mp: 4
+  mode: "TRACKED"
+tmm: 1
+range:
+- 7
+- 14
+- 21
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 9
+  hits: 1
+destroyCheck: 10
+threshold: 5
+cost:
+  standard: 20
+  veteran: 23
+specials: []

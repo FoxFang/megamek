@@ -1,0 +1,28 @@
+---
+uuid: "01a27d3d-b5a9-7c33-aa28-bbefd7714b36"
+chassis: "J. Edgar Light Hover Tank (Light PPC)"
+model: ""
+assetType: "Vehicle"
+cardTitle: "J. EDGAR"
+cardSubtitle: "Light Hover Tank (Light PPC)"
+movement:
+  mp: 11
+  mode: "HOVER"
+tmm: 3
+range:
+- 6
+- 12
+- 18
+skill:
+  standard: 5
+  veteran: 4
+damage:
+  perHit: 5
+  hits: 1
+destroyCheck: 7
+threshold: 5
+cost:
+  standard: 19
+  veteran: 22
+specials:
+- "TC"

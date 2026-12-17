@@ -1,0 +1,28 @@
+---
+uuid: "01a27d3d-b4cd-7137-acae-33537633d2e4"
+chassis: "Behemoth Heavy Tank (Kurita Upgrade)"
+model: ""
+assetType: "Vehicle"
+cardTitle: "BEHEMOTH"
+cardSubtitle: "HEAVY TANK (KURITA UPGRADE)"
+movement:
+  mp: 2
+  mode: "TRACKED"
+tmm: 0
+range:
+- 6
+- 12
+- 18
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 10
+  hits: 4
+destroyCheck: 10
+threshold: 8
+cost:
+  standard: 40
+  veteran: 46
+specials:
+- "Crit-Seeker"

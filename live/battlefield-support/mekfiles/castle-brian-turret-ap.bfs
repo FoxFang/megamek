@@ -1,0 +1,31 @@
+---
+uuid: "01a27d3d-b563-7035-a9e8-86f63704094e"
+chassis: "Castle Brian Turret AP"
+model: ""
+assetType: "Emplacement"
+cardTitle: "CASTLE BRIAN TURRET"
+cardSubtitle: "AP"
+movement:
+  mp: 0
+  mode: "NONE"
+tmm: 0
+range:
+- 2
+- 4
+- 6
+skill:
+  standard: 5
+  veteran: 4
+damage:
+  perHit: 2
+  hits: 6
+destroyCheck: 8
+threshold: 8
+cost:
+  standard: 12
+  veteran: 14
+specials:
+- "AI"
+- "AMS"
+- "POPUP"
+- "TC"

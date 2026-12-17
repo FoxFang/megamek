@@ -1,0 +1,28 @@
+---
+uuid: "01a27d3d-b475-77c1-8ff5-366095ecda07"
+chassis: "Warrior H-7 Attack Helicopter"
+model: ""
+assetType: "Vehicle"
+cardTitle: "WARRIOR"
+cardSubtitle: "H-7 ATTACK HELICOPTER"
+movement:
+  mp: 9
+  mode: "VTOL"
+tmm: 4
+range:
+- 8
+- 16
+- 24
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 2
+  hits: 1
+destroyCheck: 5
+threshold: 5
+cost:
+  standard: 12
+  veteran: 14
+specials:
+- "No Turret"

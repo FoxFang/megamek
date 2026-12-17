@@ -1,0 +1,27 @@
+---
+uuid: "01a27d3d-b46b-7fc0-a178-36a0e33543af"
+chassis: "Demolisher Heavy Tank"
+model: ""
+assetType: "Vehicle"
+cardTitle: "DEMOLISHER"
+cardSubtitle: "HEAVY TANK"
+movement:
+  mp: 3
+  mode: "TRACKED"
+tmm: 1
+range:
+- 3
+- 6
+- 9
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 20
+  hits: 2
+destroyCheck: 9
+threshold: 8
+cost:
+  standard: 33
+  veteran: 38
+specials: []

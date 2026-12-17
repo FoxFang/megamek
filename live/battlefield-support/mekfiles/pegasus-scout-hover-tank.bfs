@@ -1,0 +1,28 @@
+---
+uuid: "01a27d3d-b47c-7551-8917-398bc2dbe5b4"
+chassis: "Pegasus Scout Hover Tank"
+model: ""
+assetType: "Vehicle"
+cardTitle: "PEGASUS"
+cardSubtitle: "SCOUT HOVER TANK"
+movement:
+  mp: 8
+  mode: "HOVER"
+tmm: 3
+range:
+- 3
+- 6
+- 9
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 7
+  hits: 3
+destroyCheck: 7
+threshold: 5
+cost:
+  standard: 23
+  veteran: 27
+specials:
+- "Crit-Seeker"

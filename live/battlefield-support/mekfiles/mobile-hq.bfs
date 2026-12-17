@@ -1,0 +1,27 @@
+---
+uuid: "01a27d3d-b460-7194-ad3c-9dbac8c9d0e4"
+chassis: "Mobile HQ"
+model: ""
+assetType: "Vehicle"
+cardTitle: "MOBILE HQ"
+movement:
+  mp: 6
+  mode: "WHEELED"
+tmm: 2
+range:
+- 3
+- 6
+- 9
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 5
+  hits: 1
+destroyCheck: 7
+threshold: 5
+cost:
+  standard: 29
+  veteran: 34
+specials:
+- "Commander"

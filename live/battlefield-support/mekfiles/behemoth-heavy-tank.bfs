@@ -1,0 +1,29 @@
+---
+uuid: "01a27d3d-b4ee-779f-999e-4e0a26ae7e28"
+chassis: "Behemoth Heavy Tank"
+model: ""
+assetType: "Vehicle"
+cardTitle: "BEHEMOTH"
+cardSubtitle: "HEAVY TANK"
+movement:
+  mp: 2
+  mode: "TRACKED"
+tmm: 0
+range:
+- 5
+- 10
+- 15
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 10
+  hits: 3
+destroyCheck: 10
+threshold: 8
+cost:
+  standard: 32
+  veteran: 37
+specials:
+- "Crit-Seeker"
+- "IF3"

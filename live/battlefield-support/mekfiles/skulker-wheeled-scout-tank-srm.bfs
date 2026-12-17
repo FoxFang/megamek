@@ -1,0 +1,28 @@
+---
+uuid: "01a27d3d-b4f2-707b-a241-d5d0082c0a14"
+chassis: "Skulker Wheeled Scout Tank (SRM)"
+model: ""
+assetType: "Vehicle"
+cardTitle: "SKULKER"
+cardSubtitle: "WHEELED SCOUT TANK (SRM)"
+movement:
+  mp: 7
+  mode: "WHEELED"
+tmm: 3
+range:
+- 3
+- 6
+- 9
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 5
+  hits: 1
+destroyCheck: 7
+threshold: 5
+cost:
+  standard: 14
+  veteran: 16
+specials:
+- "No Turret"

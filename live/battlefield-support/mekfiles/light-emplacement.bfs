@@ -1,0 +1,26 @@
+uuid: "01a27d05-5ccf-769b-8e7c-1a8b0babe421"
+chassis: "Light Emplacement"
+model: ""
+assetType: "Emplacement"
+cardTitle: "Light"
+cardSubtitle: "Emplacement"
+movement:
+  mp: 0
+  mode: "NONE"
+tmm: 0
+range: [7, 14, 21]
+skill:
+  standard: 5
+  veteran: 4
+damage:
+  perHit: 10
+  hits: 1
+destroyCheck: 10
+threshold: 8
+cost:
+  standard: 13
+  veteran: 15
+specials:
+- "Immobile"
+- "No Turret"
+- "Spotter"

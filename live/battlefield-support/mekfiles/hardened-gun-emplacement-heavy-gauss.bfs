@@ -1,0 +1,30 @@
+---
+uuid: "01a27d3d-b568-78cc-b3ed-8d1c44caa28e"
+chassis: "Hardened Gun Emplacement Heavy Gauss"
+model: ""
+assetType: "Emplacement"
+cardTitle: "HARDENED GUN EMPLACEMENT"
+cardSubtitle: "Heavy Gauss"
+movement:
+  mp: 0
+  mode: "NONE"
+tmm: 0
+range:
+- 6
+- 12
+- 18
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 22
+  hits: 2
+destroyCheck: 12
+threshold: 8
+cost:
+  standard: 28
+  veteran: 32
+specials:
+- "IF1"
+- "Immobile"
+- "Spotter"

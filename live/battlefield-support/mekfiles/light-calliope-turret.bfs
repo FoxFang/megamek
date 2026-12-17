@@ -1,0 +1,29 @@
+---
+uuid: "01a27d3d-b533-7a52-b672-cdc49a1045fb"
+chassis: "Light Calliope Turret"
+model: ""
+assetType: "Emplacement"
+cardTitle: "LIGHT CALLIOPE TURRET"
+movement:
+  mp: 0
+  mode: "NONE"
+tmm: 0
+range:
+- 6
+- 12
+- 18
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 7
+  hits: 4
+destroyCheck: 7
+threshold: 5
+cost:
+  standard: 14
+  veteran: 16
+specials:
+- "IF2"
+- "Immobile"
+- "Spotter"

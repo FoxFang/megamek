@@ -1,0 +1,137 @@
+Version:1.1
+Generator:ClanFoxWerks
+Black Knight III CF
+
+
+Config:Biped
+TechBase:Mixed (Clan Chassis)
+Era:3132
+Rules Level:4
+
+Mass:75
+Engine:375 XL Fusion Engine (Clan)
+Structure:Clan Endo Steel Structure
+Cockpit:Interface Cockpit
+Myomer:Triple Strength Myomer
+
+Heat Sinks:13 Double (Clan)
+Walk MP:5
+Jump MP:5
+
+Armor:Ferro-Lamellor (Clan)
+LA Armor:24
+RA Armor:24
+LT Armor:26
+RT Armor:26
+CT Armor:36
+HD Armor:9
+LL Armor:32
+RL Armor:32
+RTL Armor:6
+RTR Armor:6
+RTC Armor:10
+
+Weapons:9
+1 ISLargeVibroBlade, Right Arm
+1 CLMediumPulseLaser, Left Arm
+1 CLMediumPulseLaser, Left Arm
+1 CLMediumPulseLaser, Left Torso
+1 CLMediumPulseLaser, Right Torso
+1 CLMicroPulseLaser, Left Arm
+1 CLMicroPulseLaser, Left Arm
+1 CLMicroPulseLaser, Left Torso
+1 CLMicroPulseLaser, Right Torso
+
+Left Arm:
+Shoulder
+Upper Arm Actuator
+Lower Arm Actuator
+CLMediumPulseLaser
+CLMediumPulseLaser
+CLMicroPulseLaser
+CLMicroPulseLaser
+Clan Endo Steel Structure
+Triple Strength Myomer
+Triple Strength Myomer
+Clan Endo Steel Structure
+Clan Endo Steel Structure
+
+Right Arm:
+Shoulder
+Upper Arm Actuator
+Lower Arm Actuator
+Hand Actuator
+ISLargeVibroBlade
+ISLargeVibroBlade
+ISLargeVibroBlade
+ISLargeVibroBlade
+Triple Strength Myomer
+Triple Strength Myomer
+Ferro-Lamellor
+Clan Endo Steel Structure
+
+Left Torso:
+Engine
+Engine
+CLMediumPulseLaser
+CLMicroPulseLaser
+Ferro-Lamellor
+Ferro-Lamellor
+Ferro-Lamellor
+Clan Endo Steel Structure
+Ferro-Lamellor
+Clan Endo Steel Structure
+Ferro-Lamellor
+Triple Strength Myomer
+
+Right Torso:
+Engine
+Engine
+CLMediumPulseLaser
+CLMicroPulseLaser
+Ferro-Lamellor
+Ferro-Lamellor
+Ferro-Lamellor
+Ferro-Lamellor
+Clan Endo Steel Structure
+Ferro-Lamellor
+Ferro-Lamellor
+Triple Strength Myomer
+
+Center Torso:
+Engine
+Engine
+Engine
+Gyro
+Gyro
+Gyro
+Gyro
+Engine
+Engine
+Engine
+CL Super Charger
+Jump Jet
+
+Head:
+Life Support
+Sensors
+Interface
+Interface
+Sensors
+Life Support
+
+Left Leg:
+Hip
+Upper Leg Actuator
+Lower Leg Actuator
+Foot Actuator
+Jump Jet
+Jump Jet
+
+Right Leg:
+Hip
+Upper Leg Actuator
+Lower Leg Actuator
+Foot Actuator
+Jump Jet
+Jump Jet

@@ -1,0 +1,30 @@
+---
+uuid: "01a27d3d-b519-781d-9058-1eff7446ddf0"
+chassis: "Light Bunker ERSL"
+model: ""
+assetType: "Emplacement"
+cardTitle: "LIGHT BUNKER"
+cardSubtitle: "ERSL"
+movement:
+  mp: 0
+  mode: "NONE"
+tmm: 0
+range:
+- 2
+- 4
+- 6
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 3
+  hits: 1
+destroyCheck: 7
+threshold: 5
+cost:
+  standard: 5
+  veteran: 6
+specials:
+- "Immobile"
+- "No Turret"
+- "Spotter"

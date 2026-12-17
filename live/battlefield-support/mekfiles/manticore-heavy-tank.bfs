@@ -1,0 +1,28 @@
+---
+uuid: "01a27d3d-b463-707c-b571-218669c8de27"
+chassis: "Manticore Heavy Tank"
+model: ""
+assetType: "Vehicle"
+cardTitle: "MANTICORE"
+cardSubtitle: "HEAVY TANK"
+movement:
+  mp: 4
+  mode: "TRACKED"
+tmm: 1
+range:
+- 6
+- 12
+- 18
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 11
+  hits: 1
+destroyCheck: 10
+threshold: 5
+cost:
+  standard: 21
+  veteran: 24
+specials:
+- "IF1"

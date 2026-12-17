@@ -1,0 +1,29 @@
+---
+uuid: "01a27d3d-b49e-71b8-a9f9-250c7718dc77"
+chassis: "SturmFeur Heavy Tank (Assault)"
+model: ""
+assetType: "Vehicle"
+cardTitle: "STURMFEUR"
+cardSubtitle: "HEAVY TANK (ASSAULT)"
+movement:
+  mp: 3
+  mode: "TRACKED"
+tmm: 1
+range:
+- 6
+- 12
+- 18
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 22
+  hits: 1
+destroyCheck: 12
+threshold: 8
+cost:
+  standard: 40
+  veteran: 46
+specials:
+- "ECM6"
+- "IF5"

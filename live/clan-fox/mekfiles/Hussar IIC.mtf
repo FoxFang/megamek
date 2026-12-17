@@ -1,0 +1,128 @@
+Version:1.1
+Generator:ClanFoxWerks
+Hussar IIC
+
+
+Config:Biped
+TechBase:Mixed (Clan Chassis)
+Era:3132
+Rules Level:4
+
+Mass:20
+Engine:220 XXL Fusion Engine (Clan)
+Structure:Clan Endo Steel Structure
+Myomer:CLMASC
+
+Heat Sinks:11 Double (Clan)
+Walk MP:11
+Jump MP:0
+
+Armor:Ferro-Fibrous (Clan)
+LA Armor:5
+RA Armor:5
+LT Armor:7
+RT Armor:7
+CT Armor:7
+HD Armor:8
+LL Armor:6
+RL Armor:6
+RTL Armor:2
+RTR Armor:2
+RTC Armor:2
+
+Weapons:1
+1 CLERLargeLaser, Head
+
+Left Arm:
+Shoulder
+Upper Arm Actuator
+Lower Arm Actuator
+Hand Actuator
+Clan Endo Steel Structure
+Clan Endo Steel Structure
+Ferro-Fibrous
+Ferro-Fibrous
+Clan Endo Steel Structure
+Clan Endo Steel Structure
+ChameleonLightPolarizationField
+NullSignatureSystem
+
+Right Arm:
+Shoulder
+Upper Arm Actuator
+Lower Arm Actuator
+Hand Actuator
+Ferro-Fibrous
+Clan Endo Steel Structure
+-Empty-
+Ferro-Fibrous
+Ferro-Fibrous
+Clan Endo Steel Structure
+ChameleonLightPolarizationField
+NullSignatureSystem
+
+Left Torso:
+Engine
+Engine
+Engine
+Engine
+CLMASC
+Ferro-Fibrous
+Clan Endo Steel Structure
+-Empty-
+CLDouble Heat Sink
+CLDouble Heat Sink
+ChameleonLightPolarizationField
+NullSignatureSystem
+
+Right Torso:
+Engine
+Engine
+Engine
+Engine
+CLDouble Heat Sink
+CLDouble Heat Sink
+Ferro-Fibrous
+-Empty-
+CLDouble Heat Sink
+CLDouble Heat Sink
+ChameleonLightPolarizationField
+NullSignatureSystem
+
+Center Torso:
+Engine
+Engine
+Engine
+Gyro
+Gyro
+Gyro
+Gyro
+Engine
+Engine
+Engine
+CL Super Charger
+NullSignatureSystem
+
+Head:
+Life Support
+Sensors
+Cockpit
+CLERLargeLaser
+Sensors
+Life Support
+
+Left Leg:
+Hip
+Upper Leg Actuator
+Lower Leg Actuator
+Foot Actuator
+ChameleonLightPolarizationField
+NullSignatureSystem
+
+Right Leg:
+Hip
+Upper Leg Actuator
+Lower Leg Actuator
+Foot Actuator
+ChameleonLightPolarizationField
+NullSignatureSystem

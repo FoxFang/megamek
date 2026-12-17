@@ -1,0 +1,166 @@
+/* Keep the artwork's frame and reserve its right-hand grid for live controls. */
+body:has(.inari:not([hidden])) {
+  max-width: none;
+  padding: 0;
+  background: #001410;
+}
+#live-app:has(.inari:not([hidden])) > header { display: none; }
+.inari {
+  width: min(100%, 177.6dvh);
+  min-height: 100dvh;
+  max-width: none;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: var(--scene, none) center / contain no-repeat;
+  container-type: inline-size;
+  align-items: center;
+  color: #f3fffc;
+}
+.inari-content {
+  display: grid;
+  width: 37.5%;
+  margin-left: 59.4%;
+  gap: 1.28cqw;
+  padding-block: 2cqw;
+  text-shadow: 0 2px 4px #000;
+}
+/* Show only the crest and wordmark from the supplied 1671 x 941 concept. */
+#launcher-title {
+  margin: 0;
+  aspect-ratio: 640 / 288;
+  background: url(/assets/inari/branding-source.png) 96.7% 4.9% / 261.094% auto no-repeat;
+  mask-image: linear-gradient(90deg, transparent, black 6% 96%, transparent),
+              linear-gradient(transparent, black 5% 94%, transparent);
+  mask-composite: intersect;
+  overflow: hidden;
+  white-space: nowrap;
+  text-indent: 100%;
+}
+.inari h2:focus { outline: none; }
+.inari nav { gap: 1.06cqw; }
+.inari button {
+  --rim: #bfded7;
+  --glass: linear-gradient(180deg,#003227,#001812 60%,#00362b);
+  --shape: polygon(3% 0,97% 0,100% 25%,100% 75%,97% 100%,3% 100%,0 75%,0 25%);
+  display: flex;
+  align-items: center;
+  position: relative;
+  isolation: isolate;
+  padding: 0 4%;
+  gap: 4%;
+  min-height: max(40px,4.65cqw);
+  clip-path: var(--shape);
+  border: none;
+  border-radius: 0;
+  background: var(--rim);
+  color: white;
+  font: italic 900 max(14px,1.76cqw)/1.1 Arial, sans-serif;
+  text-transform: uppercase;
+  text-shadow: 0 2px 4px #000;
+  letter-spacing: .015em;
+}
+.inari button::before {
+  content: "";
+  position: absolute;
+  inset: max(1px,.13cqw);
+  z-index: -1;
+  clip-path: var(--shape);
+  background: var(--glass);
+}
+.inari button::after {
+  content: "";
+  margin-left: auto;
+  flex: none;
+  width: .47em;
+  height: .47em;
+  border: solid currentColor;
+  border-width: .095em .095em 0 0;
+  transform: rotate(45deg);
+}
+.inari button svg {
+  flex: 0 0 17%;
+  width: 17%;
+  height: 1.52em;
+  padding-right: 5%;
+  border-right: 1px solid;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.inari button:is(:hover,:focus-visible,:active):enabled,
+.inari nav:not(:has(button:enabled:is(:hover,:focus-visible))) button:enabled:not([hidden]):nth-child(1 of :enabled:not([hidden])) {
+  --rim: #ff3a27;
+  --glass: radial-gradient(ellipse at top,#fa1a0b,transparent 32%),linear-gradient(#930c06,#300000 48%,#720300);
+}
+.inari button:focus-visible { --rim: white !important; text-decoration: underline; }
+.inari button:active:enabled { filter: brightness(1.45); }
+.inari small, #launcher-status {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .3em;
+  font: italic max(12px,1.28cqw) Arial, sans-serif;
+  margin: 0;
+}
+#launcher-status:empty { display: none; }
+.inari small::before, .inari small::after {
+  content: "";
+  width: 16%;
+  height: 1px;
+  background: #86aca4;
+  margin-inline: .8em;
+}
+#launcher:has(#launcher-resume:not([hidden])) #launcher-title { width: 68%; justify-self: center; }
+#launcher-settings-title {
+  font: italic 900 max(26px,3.6cqw) Arial, sans-serif;
+  text-transform: uppercase;
+  border-bottom: .16em solid #fc3025;
+  margin: 0;
+  padding-bottom: .25em;
+}
+#launcher-settings label {
+  background: #00251eee;
+  border: 1px solid #65978b;
+  padding: .8em;
+  font-size: max(16px,1.4cqw);
+  flex-wrap: nowrap;
+  cursor: pointer;
+}
+#launcher-settings label:has(select) { flex-wrap: wrap; justify-content: space-between; }
+#launcher-settings label:is(:hover,:focus-within) { border-color: #ff4938; }
+#launcher-settings input { accent-color: #cf2118; flex: none; }
+#launcher-settings select { max-width: 100%; background: #031d18; color: white; border: 1px solid #87b5aa; }
+#launcher-settings p { margin: 0; color: #c6e3dc; font-size: max(14px,1.16cqw); }
+
+@container (max-width: 960px) {
+  .inari-content { gap: 9px; }
+  #launcher-settings label { padding: .55em; }
+  #launcher-settings select { padding: 5px; }
+}
+/* On narrow screens stack controls below the illustration. */
+@media (max-aspect-ratio: 6/5), (max-width: 740px), (max-height: 410px) {
+  .inari {
+    align-items: start;
+    background: linear-gradient(transparent 28cqw,#001410 56cqw), var(--scene,none) left top / 163% auto no-repeat;
+  }
+  .inari-content {
+    width: min(90%,30rem);
+    margin: 0 auto;
+    padding-block: min(53cqw,38dvh) 2rem;
+    gap: 14px;
+  }
+  #launcher-title { width: 76%; justify-self: center; }
+  .inari nav { gap: 9px; }
+  #launcher-settings label { min-height: 48px; }
+  .inari button { min-height: 48px; font-size: clamp(14px,4vw,20px); }
+  #launcher-settings-title { background: #001410c9; padding: .5em; }
+}
+
+@media (max-width: 740px) and (max-height: 640px) {
+  .inari-content { padding-block: 18dvh 12px; }
+  .inari { background-image: linear-gradient(transparent, #001410 25dvh), var(--scene,none); }
+  #launcher-title { width: min(70%, 42dvh); }
+}

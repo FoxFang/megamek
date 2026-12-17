@@ -1,0 +1,29 @@
+---
+uuid: "01a27d3d-b59a-75ae-94d9-f6186dbc016c"
+chassis: "J. Edgar Light Hover Tank (TAG)"
+model: ""
+assetType: "Vehicle"
+cardTitle: "J. EDGAR"
+cardSubtitle: "Light Hover Tank (TAG)"
+movement:
+  mp: 11
+  mode: "HOVER"
+tmm: 3
+range:
+- 3
+- 6
+- 9
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 5
+  hits: 2
+destroyCheck: 7
+threshold: 5
+cost:
+  standard: 23
+  veteran: 27
+specials:
+- "PRB"
+- "TAG"

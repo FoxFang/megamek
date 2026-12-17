@@ -1,0 +1,27 @@
+---
+uuid: "01a27d3d-b586-7785-bc7a-ad83db39f366"
+chassis: "J. Edgar Light Hover Tank (X-Pulse)"
+model: ""
+assetType: "Vehicle"
+cardTitle: "J. EDGAR"
+cardSubtitle: "Light Hover Tank (X-Pulse)"
+movement:
+  mp: 11
+  mode: "HOVER"
+tmm: 3
+range:
+- 3
+- 6
+- 9
+skill:
+  standard: 6
+  veteran: 5
+damage:
+  perHit: 5
+  hits: 2
+destroyCheck: 7
+threshold: 5
+cost:
+  standard: 17
+  veteran: 20
+specials: []
