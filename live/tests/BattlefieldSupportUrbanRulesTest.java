@@ -432,20 +432,20 @@ public final class BattlefieldSupportUrbanRulesTest {
             game.setBoard(board);
             var player = new megamek.common.Player(0, "Test");
             game.addPlayer(0, player);
-            var mek = new megamek.common.loaders.MekFileParser(new java.io.File("data/mekfiles/unit_files.zip"),
+            var roofMek = new megamek.common.loaders.MekFileParser(new java.io.File("data/mekfiles/unit_files.zip"),
                   "meks/3039u/Wolverine WVR-6R.mtf").getEntity();
-            mek.setId(1);
-            mek.setOwner(player);
-            game.addEntity(mek);
-            mek.setPosition(cell);
-            mek.setDeployed(true);
+            roofMek.setId(1);
+            roofMek.setOwner(player);
+            game.addEntity(roofMek);
+            roofMek.setPosition(cell);
+            roofMek.setDeployed(true);
             var hardened = LiveGateway.SupportBuildingClass.HARDENED;
-            expect(LiveGateway.ManagedGame.interiorCollapseDamage(mek, hardened, 8, false, false, 1) == 48,
+            expect(LiveGateway.ManagedGame.interiorCollapseDamage(roofMek, hardened, 8, false, false, 1) == 48,
                   "U07 a standing Mek occupies two levels");
-            mek.setProne(true);
-            expect(LiveGateway.ManagedGame.interiorCollapseDamage(mek, hardened, 8, false, false, 1) == 56,
+            roofMek.setProne(true);
+            expect(LiveGateway.ManagedGame.interiorCollapseDamage(roofMek, hardened, 8, false, false, 1) == 56,
                   "U07 a prone Mek occupies one level");
-            mek.setProne(false);
+            roofMek.setProne(false);
             var armorTeam = new megamek.common.battlefieldSupport.BattlefieldSupportAsset();
             armorTeam.setAssetType(megamek.common.battlefieldSupport.BFSAssetType.BATTLE_ARMOR);
             armorTeam.setElevation(3);
@@ -467,12 +467,12 @@ public final class BattlefieldSupportUrbanRulesTest {
                   "A civilian garage uses Light damage for three levels above a vehicle");
             expect(LiveGateway.ManagedGame.collapseDamage(vehicle, civilianClass, 4, 0, true, false, 1) == 4,
                   "A civilian bridge uses one Light level below the deck");
-            expect(LiveGateway.ManagedGame.collapseDamage(mek, civilianClass, 4, 0, false, false, 1) == 0,
+            expect(LiveGateway.ManagedGame.collapseDamage(roofMek, civilianClass, 4, 0, false, false, 1) == 0,
                   "Civilian entry does not inflict military interior damage on a Mek");
-            mek.setElevation(2);
-            int armor = mek.getTotalArmor();
+            roofMek.setElevation(2);
+            int armor = roofMek.getTotalArmor();
             manager.checkBombingStructure(megamek.common.board.BoardLocation.of(cell, board.getBoardId()), hex, 200);
-            expect(mek.getElevation() == 2 && hex.containsTerrain(megamek.common.units.Terrains.BUILDING),
+            expect(roofMek.getElevation() == 2 && hex.containsTerrain(megamek.common.units.Terrains.BUILDING),
                   "An attack collapse is deferred to phase close");
             var serializer = megamek.common.util.SerializationHelper.getLoadSaveGameXStream();
             var persisted = serializer.fromXML(serializer.toXML(game.getVictoryContext()));
@@ -482,13 +482,13 @@ public final class BattlefieldSupportUrbanRulesTest {
             var restored = (java.util.HashMap<String, Object>) persisted;
             game.setVictoryContext(restored);
             manager.resolveBombingCollapses();
-            expect(mek.getElevation() == 0 && mek.isProne() && mek.getTotalArmor() < armor,
+            expect(roofMek.getElevation() == 0 && roofMek.isProne() && roofMek.getTotalArmor() < armor,
                   "A rooftop BattleMech suffers a native fall to ground");
             expect(!board.getHex(cell).containsTerrain(megamek.common.units.Terrains.BUILDING),
                   "The collapsed hex no longer obstructs line of sight");
-            armor = mek.getTotalArmor();
+            armor = roofMek.getTotalArmor();
             manager.resolveBombingCollapses();
-            expect(mek.getTotalArmor() == armor, "Reprocessing phase close does not apply the fall twice");
+            expect(roofMek.getTotalArmor() == armor, "Reprocessing phase close does not apply the fall twice");
 
             var bridge = cell.translated(2);
             var bridgeHex = board.getHex(bridge);
@@ -501,8 +501,16 @@ public final class BattlefieldSupportUrbanRulesTest {
                   megamek.common.enums.BasementType.NONE);
             paved.setBoardId(board.getBoardId());
             board.addBuildingToBoard(paved);
+            // The rooftop fall can strip armor at a random location. Start the bridge
+            // case undamaged so its four points cannot spill into internal structure.
+            roofMek.setPosition(null);
+            var mek = new megamek.common.loaders.MekFileParser(new java.io.File("data/mekfiles/unit_files.zip"),
+                  "meks/3039u/Wolverine WVR-6R.mtf").getEntity();
+            mek.setId(41);
+            mek.setOwner(player);
+            game.addEntity(mek);
             mek.setPosition(bridge);
-            mek.setProne(false);
+            mek.setDeployed(true);
             armor = mek.getTotalArmor();
             manager.checkBombingStructure(megamek.common.board.BoardLocation.of(bridge, board.getBoardId()), bridgeHex, 5);
             manager.resolveBombingCollapses();
