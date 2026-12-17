@@ -1,6 +1,8 @@
 # TTC Simulator - Local playtest guide
 
-TTC Simulator is an independent MegaMek fork. Thanks to the original MegaMek development team and contributors. The splash artwork is an AI-assisted adaptation of Alex Iglesias's original Balgaire reference illustration. See the included MegaMek license files and the font license under live/web/assets/lobby/.
+**TTC Simulator is an independent fork of the [original MegaMek project](https://github.com/MegaMek/megamek).** Clan Fox maintains this playtest branch separately from the upstream MegaMek team.
+
+Thanks to the original MegaMek development team and contributors. The splash artwork is an AI-assisted adaptation of Alex Iglesias's original Balgaire reference illustration. See the included MegaMek license files and the font license under live/web/assets/lobby/.
 
 This runs the browser client, TTC middleware and headless MegaMek together on your computer. You can play against Princess or host a match in separate browser profiles. You don't need a production account, VPS access, a local JDK or an LLM. This single-container setup doesn't reproduce the public server's isolated practice pool.
 
