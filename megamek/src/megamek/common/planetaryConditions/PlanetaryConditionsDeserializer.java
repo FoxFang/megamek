@@ -127,6 +127,9 @@ public class PlanetaryConditionsDeserializer extends StdDeserializer<PlanetaryCo
           throws IOException {
         JsonNode node = jp.getCodec().readTree(jp);
         PlanetaryConditions result = new PlanetaryConditions();
+        if (node.hasNonNull("coreTemperature")) {
+            result.setCoreTemperature(PlanetaryConditions.CoreTemperature.valueOf(node.get("coreTemperature").asText()));
+        }
         if (node.has(TEMPERATURE)) {
             result.setTemperature(node.get(TEMPERATURE).intValue());
         }

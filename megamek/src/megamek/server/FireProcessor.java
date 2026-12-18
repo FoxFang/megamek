@@ -79,6 +79,10 @@ public class FireProcessor extends DynamicTerrainProcessor {
     @Override
     public void doEndPhaseChanges(Vector<Report> vPhaseReport) {
         game = gameManager.getGame();
+        // Core pp. 121-125. Mission overlays persist. They do not drift, spread or deepen.
+        if (gameManager.managesMissionOverlays()) {
+            return;
+        }
         this.vPhaseReport = vPhaseReport;
         removeSmokeTerrainFromHexes();
         game.getBoardIds().forEach(this::resolveFire);

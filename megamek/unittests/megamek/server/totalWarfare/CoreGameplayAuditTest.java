@@ -157,6 +157,77 @@ class CoreGameplayAuditTest {
         assertEquals(List.of(expected.equals("LT") ? LT : RT), manager.exploded);
     }
 
+    @ParameterizedTest
+    @CsvSource({"0,LT", "3,RT"})
+    void extremeHeatTieAfterRestore(long seed, String expected) throws Exception {
+        game.setRoundCount(1);
+        game.setRandomSeed(seed);
+        game.getPlanetaryConditions().setCoreTemperature(
+              megamek.common.planetaryConditions.PlanetaryConditions.CoreTemperature.HEAT_1);
+        mek.addEngineSinks(10, MiscType.F_HEAT_SINK);
+        for (int location : new int[]{LT, RT}) {
+            mek.addEquipment(EquipmentType.get("ISLRM15 Ammo"), location).setShotsLeft(3);
+        }
+        mek.heat = 17 + mek.getHeatCapacityWithWater();
+        String xml = SerializationHelper.getSaveGameXStream().toXML(game);
+        var restored = (Game) SerializationHelper.getLoadSaveGameXStream().fromXML(xml);
+        var second = new Recorder();
+        second.setGame(restored);
+        for (var active : List.of(manager, second)) {
+            var current = active.getGame();
+            current.initializeRulesManager(OptionsConstants.RULES_CORE);
+            var draws = new Dice();
+            current.setRandomSource(draws);
+            draws.total(12);
+            draws.total(4); // Passes ordinary 4, fails Heat 1 at 5.
+            current.runInContext(() -> new HeatResolver(active).resolveHeat());
+            assertEquals(19, current.getEntity(1).heat);
+            assertEquals(List.of(expected.equals("LT") ? LT : RT), active.exploded);
+            assertTrue(draws.faces.isEmpty());
+        }
+    }
+
+    @Test
+    void reciprocalSmokeExpiryOnTwoClients() throws Exception {
+        var defender = addDefender(2, new Coords(4, 2));
+        game.setRandomSeed(42);
+        game.setRoundCount(1);
+        var packet = new GameManagerPacketHelper(manager).createCurrentRoundNumberPacket();
+        class Observer extends megamek.client.Client {
+            Observer() throws Exception {
+                super("Observer", "localhost", 1234);
+                getGame().setBoard(Board.createEmptyBoard(5, 5));
+                getGame().initializeRulesManager(OptionsConstants.RULES_CORE);
+                handlePacket(packet);
+            }
+        }
+        var path = split(game, mek, defender);
+        assertEquals(1, path.size());
+        var reference = MMRandom.seeded(42);
+        for (Game view : List.of(game, new Observer().getGame(), new Observer().getGame())) {
+            var a = new BipedMek();
+            var b = new BipedMek();
+            a.setId(1);
+            b.setId(2);
+            a.setGame(view);
+            b.setGame(view);
+            a.setPosition(mek.getPosition());
+            b.setPosition(defender.getPosition());
+            var smoke = view.getBoard().getHex(path.getFirst());
+            int type = megamek.common.units.Terrains.SMOKE;
+            smoke.addTerrain(new megamek.common.units.Terrain(type, 1));
+            for (int expected : List.of(1, 0)) {
+                for (int preview = 0; preview < 4; preview++) {
+                    assertEquals(path, split(view, a, b));
+                    assertEquals(path, split(view, b, a));
+                    assertEquals(expected, LosEffects.calculateLOS(view, a, b).getLightSmoke());
+                }
+                smoke.removeTerrain(type);
+            }
+        }
+        assertEquals(reference.randomInt(10000), game.getRandomSource().randomInt(10000));
+    }
+
     @Test
     void h09OnlyEligibleBinsParticipate() throws Exception {
         var slots = new ArrayList<CriticalSlot>();

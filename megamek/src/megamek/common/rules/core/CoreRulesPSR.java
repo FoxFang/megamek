@@ -49,6 +49,12 @@ import megamek.common.units.QuadMek;
 /* This class is for Core Rules that involve PSR checks and modifiers
  */
 public class CoreRulesPSR extends RulesPSR {
+    @Override
+    public int scaleFallDamage(int damage, float gravity) {
+        // Core p. 121. Round gravity first, then round final damage up.
+        return Math.ceilDiv(damage * Math.round(gravity * 10), 10);
+    }
+
     /**
      * {@inheritDoc}
      * Running at least one hex forces one PSR for each gyro hit, hip actuator hit or destroyed leg, at most one per leg

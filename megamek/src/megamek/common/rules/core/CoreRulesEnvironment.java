@@ -33,7 +33,13 @@ package megamek.common.rules.core;
  */
 
 
+import megamek.common.game.Game;
 import megamek.common.rules.RulesEnvironment;
 
 public class CoreRulesEnvironment extends RulesEnvironment {
+    /** Core p. 121 uses a single Wind condition. All selectable gales qualify. */
+    public static boolean windy(Game game) {
+        return (game != null) && (Game.rulesFor(game).getRulesEnvironment() instanceof CoreRulesEnvironment)
+              && !game.getPlanetaryConditions().getWind().isCalm();
+    }
 }

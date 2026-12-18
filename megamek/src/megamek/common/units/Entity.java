@@ -9009,6 +9009,9 @@ public abstract class Entity extends TurnOrdered
 
         // check wind conditions for all entities
         int windMod = conditions.getWindPilotPenalty(this);
+        if ((this instanceof Mek) && megamek.common.rules.core.CoreRulesEnvironment.windy(game)) {
+            windMod = isInBuilding() ? 0 : 1;
+        }
         if ((windMod != 0) && !isSpaceborne() && hasAllWeather) {
             roll.addModifier(windMod, conditions.getWind().toString());
         }
@@ -13614,7 +13617,17 @@ public abstract class Entity extends TurnOrdered
             return;
         }
 
-        hex.applyTerrainPilotingModifiers(getMovementMode(), roll, enteringRubble);
+        if ((this instanceof Mek) && hex.containsTerrain(Terrains.ICE)
+              && Game.rulesFor(game).getRulesTerrain().permanentIce()) {
+            // Below the sheet the unit is in water, not standing on ice.
+            if ((getElevation() < 0) && hex.containsTerrain(Terrains.WATER)) {
+                hex = hex.duplicate();
+                hex.removeTerrain(Terrains.ICE);
+            }
+            hex.applyTerrainPilotingModifiers(getMovementMode(), roll, enteringRubble, true);
+        } else {
+            hex.applyTerrainPilotingModifiers(getMovementMode(), roll, enteringRubble);
+        }
         if (hex.containsTerrain(Terrains.JUNGLE) && hasAbility(OptionsConstants.PILOT_TM_FOREST_RANGER)) {
             roll.addModifier(-1, "Forest Ranger");
         }

@@ -39,6 +39,11 @@ import megamek.common.units.Terrains;
 
 public class CoreRulesTerrain extends RulesTerrain {
 
+    @Override
+    public boolean permanentIce() {
+        return true; // CAT37101 p. 124
+    }
+
     /**
      * {@inheritDoc}
      * Road to road elevation change is -1 MP

@@ -1576,6 +1576,10 @@ class MovePathHandler extends AbstractTWRuleHandler {
         if ((overallMoveType == EntityMovementType.MOVE_JUMP) && !entity.isMakingDfa()) {
             final Hex curHex = getGame().getBoard(curBoardId).getHex(curPos);
 
+            if (entity instanceof Mek mek) {
+                gameManager.checkCoreJumpConditions(mek);
+            }
+
             // check for damaged criticalSlots; with several checks, a failed one ends the sequence
             for (PilotingRollData landingRoll : entity.checkLandingWithDamage(overallMoveType)) {
                 if (!gameManager.doSkillCheckInPlace(entity, landingRoll)) {
@@ -1611,7 +1615,13 @@ class MovePathHandler extends AbstractTWRuleHandler {
 
             // jumped into water?
             int waterLevel = curHex.terrainLevel(Terrains.WATER);
-            if (curHex.containsTerrain(Terrains.ICE) && (waterLevel > 0)) {
+            if (curHex.containsTerrain(Terrains.ICE) && Game.rulesFor(getGame()).getRulesTerrain().permanentIce()) {
+                if ((entity instanceof Mek) && (entity.getElevation() == 0)) {
+                    rollTarget = entity.getBasePilotingRoll(overallMoveType);
+                    entity.addPilotingModifierForTerrain(rollTarget, curPos, entity.getBoardId());
+                    gameManager.doSkillCheckInPlace(entity, rollTarget);
+                }
+            } else if (curHex.containsTerrain(Terrains.ICE) && (waterLevel > 0)) {
                 if (!(entity instanceof Infantry)) {
                     // check for breaking ice
                     Roll diceRoll = Compute.rollD6(1);
@@ -4060,8 +4070,9 @@ class MovePathHandler extends AbstractTWRuleHandler {
             Hex lastHex = getGame().getBoard(curBoardId).getHex(lastPos);
             if (entity.tracksHeat() && !entity.isAirborne()) {
                 if (!lastPos.equals(curPos) && (prevStep != null) && ((lastHex.containsTerrain(Terrains.FIRE) && (
-                        prevStep.getElevation()
-                        <= 1)) || (lastHex.containsTerrain(
+                        prevStep.getElevation() <= (Game.rulesFor(getGame()).getRulesHeat()
+                              instanceof megamek.common.rules.core.CoreRulesHeat
+                              ? Math.max(0, lastHex.terrainLevel(Terrains.BLDG_ELEV)) : 1))) || (lastHex.containsTerrain(
                         Terrains.MAGMA) && (prevStep.getElevation() == 0))) && ((stepMoveType
                                                                                  != EntityMovementType.MOVE_JUMP)
                                                                                 // Bug #828741 -- jumping bypasses fire, but not on the first step
@@ -4277,8 +4288,18 @@ class MovePathHandler extends AbstractTWRuleHandler {
                 break;
             }
 
+            // A Core surface entry requires one terrain PSR, with no ice-breaking roll.
+            boolean permanentIce = Game.rulesFor(getGame()).getRulesTerrain().permanentIce();
+            if (permanentIce && (entity instanceof Mek) && curHex.containsTerrain(Terrains.ICE)
+                  && (step.getElevation() == 0) && (stepMoveType != EntityMovementType.MOVE_JUMP)
+                  && !lastPos.equals(curPos) && !(isPavementStep && curHex.containsTerrain(Terrains.BRIDGE))) {
+                rollTarget = entity.getBasePilotingRoll(overallMoveType);
+                entity.addPilotingModifierForTerrain(rollTarget, curPos, step.getBoardId());
+                gameManager.doSkillCheckWhileMoving(entity, lastElevation, lastPos, curPos, rollTarget, true);
+            }
+
             // check for breaking ice by breaking through from below
-            if ((lastElevation < 0)
+            if (!permanentIce && (lastElevation < 0)
                 && (step.getElevation() == 0)
                 && lastHex.containsTerrain(Terrains.ICE)
                 && lastHex.containsTerrain(
@@ -4296,7 +4317,7 @@ class MovePathHandler extends AbstractTWRuleHandler {
                 entity.setPosition(lastPos);
             }
             // check for breaking ice by stepping on it
-            if (curHex.containsTerrain(Terrains.ICE) && curHex.containsTerrain(Terrains.WATER) && (stepMoveType
+            if (!permanentIce && curHex.containsTerrain(Terrains.ICE) && curHex.containsTerrain(Terrains.WATER) && (stepMoveType
                                                                                                    != EntityMovementType.MOVE_JUMP) && !lastPos.equals(
                     curPos) && !(entity instanceof Infantry) && !(isPavementStep
                                                                   && curHex.containsTerrain(Terrains.BRIDGE))) {

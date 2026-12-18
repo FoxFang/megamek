@@ -109,6 +109,8 @@ import megamek.common.rolls.PilotingRollData;
 import megamek.common.rolls.Roll;
 import megamek.common.rolls.TargetRoll;
 import megamek.common.rules.RulesPSR;
+import megamek.common.rules.core.CoreRulesEnvironment;
+import megamek.common.rules.core.CoreRulesPSR;
 import megamek.common.rules.RulesUnderwater;
 import megamek.common.turns.CounterGrappleTurn;
 import megamek.common.turns.PrephaseTurn;
@@ -9060,6 +9062,29 @@ public class TWGameManager extends AbstractGameManager {
      * @return true if check succeeds, false otherwise.
      */
     boolean doSkillCheckInPlace(Entity entity, PilotingRollData roll, Vector<Report> skillReport) {
+        return doSkillCheckInPlace(entity, roll, skillReport, false);
+    }
+
+    void checkCoreJumpConditions(Mek mek) {
+        if (!(Game.rulesFor(game).getRulesPSR() instanceof CoreRulesPSR) || mek.isMakingDfa() || mek.isProne()) {
+            return;
+        }
+        boolean wind = CoreRulesEnvironment.windy(game) && !mek.isInBuilding();
+        if (game.getPlanetaryConditions().getGravity() != 1f) {
+            var roll = mek.getBasePilotingRoll(EntityMovementType.MOVE_JUMP);
+            roll.addModifier(-1, "non-standard gravity landing");
+            if (!doSkillCheckInPlace(mek, roll, mainPhaseReport, wind)) {
+                return;
+            }
+        }
+        if (wind) {
+            // The base roll includes the outdoor wind modifier once.
+            doSkillCheckInPlace(mek, mek.getBasePilotingRoll(EntityMovementType.MOVE_JUMP), mainPhaseReport, true);
+        }
+    }
+
+    private boolean doSkillCheckInPlace(Entity entity, PilotingRollData roll, Vector<Report> skillReport,
+          boolean windLanding) {
         if (roll.getValue() == TargetRoll.AUTOMATIC_SUCCESS) {
             return true;
         }
@@ -9099,7 +9124,8 @@ public class TWGameManager extends AbstractGameManager {
                 }
             }
             if (!entity.isHullDown() || (entity.isHullDown() && !entity.canGoHullDown())) {
-                skillReport.addAll(doEntityFall(entity, roll));
+                skillReport.addAll(windLanding ? doEntityFall(entity, entity.getPosition(), 1, roll)
+                      : doEntityFall(entity, roll));
             } else {
                 ServerHelper.sinkToBottom(entity);
 
@@ -11808,6 +11834,16 @@ public class TWGameManager extends AbstractGameManager {
             r.addDesc(entity);
             addReport(r);
         }
+    }
+
+    /** A scenario manager can own fire and weather lifetimes instead of the native processors. */
+    public boolean managesMissionOverlays() {
+        return false;
+    }
+
+    /** Optional phase-pooled ignition. Native resolution continues unless the manager consumes the attempt. */
+    public boolean recordIgnitionHit(Entity attacker, Targetable target, WeaponType weapon, int hits) {
+        return false;
     }
 
     /**
@@ -16800,7 +16836,8 @@ public class TWGameManager extends AbstractGameManager {
                 addReport(r);
                 // entity isn't DFA-ing anymore
                 ae.setDisplacementAttack(null);
-                addReport(doEntityFall(ae, dest, 2, 3, ae.getBasePilotingRoll(), false, false), 1);
+                addReport(doEntityFall(ae, dest, CoreRulesEnvironment.windy(game) ? 3 : 2, 3,
+                      ae.getBasePilotingRoll(), false, false), 1);
                 Entity violation = Compute.stackingViolation(game, ae, dest, null, ae.climbMode(), false);
                 if (violation != null) {
                     // target gets displaced
@@ -24400,6 +24437,62 @@ public class TWGameManager extends AbstractGameManager {
         return vDesc;
     }
 
+    private record Avalanche(Coords end, int extraLevels) {}
+
+    // Core p. 125. Select once, then travel strictly downhill on that bearing.
+    private Avalanche resolveAvalanche(Mek mek, Coords start, PilotingRollData initial, Vector<Report> reports) {
+        Board board = game.getBoard(mek.getBoardId());
+        int level = board.getHex(start).getLevel();
+        var lower = start.allAdjacent().stream().filter(board::contains)
+              .filter(c -> board.getHex(c).getLevel() < level).toList();
+        if (lower.isEmpty()) {
+            return new Avalanche(start, 0);
+        }
+        var snowy = lower.stream().filter(c -> board.getHex(c).containsTerrain(Terrains.SNOW)).toList();
+        var choices = snowy.isEmpty() ? lower : snowy;
+        var random = game.nextAvalancheRandom();
+        Coords at = choices.get(choices.size() == 1 ? 0 : random.randomInt(choices.size()));
+        int direction = start.direction(at);
+        int target = (initial != null) && initial.needsRoll() ? initial.getValue()
+              : mek.addEntityBonuses(new PilotingRollData(mek.getId(), mek.getCrew().getPiloting(), "pilot")).getValue();
+        int woods = 0;
+        while (true) {
+            Hex hex = board.getHex(at);
+            if (hex.terrainLevel(Terrains.WOODS) >= 2) {
+                woods++;
+            }
+            var movement = new Report(1230);
+            movement.subject = mek.getId();
+            movement.add("Avalanche into " + at.getBoardNum());
+            reports.add(movement);
+            for (Entity occupant : game.getEntitiesVector(at, mek.getBoardId())) {
+                if ((occupant instanceof Mek) && (occupant != mek) && (occupant.getElevation() == 0)) {
+                    Coords next = Compute.getValidDisplacement(game, occupant.getId(), at, direction);
+                    if (next != null) {
+                        reports.addAll(doEntityDisplacement(occupant, at, next,
+                              new PilotingRollData(occupant.getId(), 0, "domino effect")));
+                        entityUpdate(occupant.getId());
+                    }
+                }
+            }
+            Coords next = at.translated(direction);
+            if (!hex.containsTerrain(Terrains.SNOW) || !board.contains(next)
+                  || (board.getHex(next).getLevel() >= hex.getLevel())) {
+                break;
+            }
+            int result = random.d6(2).getIntValue();
+            var check = new Report(1230);
+            check.subject = mek.getId();
+            check.add("Avalanche PSR " + result + " against " + target);
+            reports.add(check);
+            if (result >= target) {
+                break;
+            }
+            at = next;
+        }
+        return new Avalanche(at, level - board.getHex(at).getLevel() + woods);
+    }
+
     /**
      * Makes a mek fall.
      *
@@ -24431,6 +24524,15 @@ public class TWGameManager extends AbstractGameManager {
             vPhaseReport.add(r);
             entity.setProne(true);
             return vPhaseReport;
+        }
+
+        if ((entity instanceof Mek mek) && (Game.rulesFor(game).getRulesPSR() instanceof CoreRulesPSR)
+              && fallHex.containsTerrain(Terrains.SNOW) && !intoBasement && (entity.getElevation() == 0)
+              && !fallHex.containsTerrain(Terrains.BUILDING)) {
+            Avalanche slide = resolveAvalanche(mek, fallPos, roll, vPhaseReport);
+            fallHeight += slide.extraLevels();
+            fallPos = slide.end();
+            fallHex = game.getBoard(entity.getBoardId()).getHex(fallPos);
         }
 
         // facing after fall
@@ -24634,8 +24736,10 @@ public class TWGameManager extends AbstractGameManager {
         }
 
         // adjust damage for gravity
-        damage = Math.round(damage * game.getPlanetaryConditions().getGravity());
-        waterDamage = Math.round(waterDamage * game.getPlanetaryConditions().getGravity());
+        var fallRules = Game.rulesFor(game).getRulesPSR();
+        float gravity = game.getPlanetaryConditions().getGravity();
+        damage = fallRules.scaleFallDamage(damage, gravity);
+        waterDamage = fallRules.scaleFallDamage(waterDamage, gravity);
 
         // report falling
         if (waterDamage == 0) {
@@ -25227,6 +25331,9 @@ public class TWGameManager extends AbstractGameManager {
      * @param coords The <code>Coords</code> x-coordinate of the hex
      */
     public void addSmoke(List<Coords> coords, Board board, boolean bInferno) {
+        if (CoreRulesEnvironment.windy(game)) {
+            return;
+        }
         // if a tornado, then no smoke!
         if (game.getPlanetaryConditions().getWind().isStrongerThan(Wind.STORM)) {
             return;
@@ -28777,6 +28884,9 @@ public class TWGameManager extends AbstractGameManager {
     void checkExtremeGravityMovement(Entity entity, MoveStep step, EntityMovementType moveType, Coords curPos,
           int cachedMaxMPExpenditure) {
         PilotingRollData rollTarget;
+        if ((entity instanceof Mek) && (Game.rulesFor(game).getRulesPSR() instanceof CoreRulesPSR)) {
+            return; // Core resolves the jump check on landing, with no TW overexertion damage.
+        }
         if (game.getPlanetaryConditions().getGravity() != 1) {
             if ((entity instanceof Mek) || (entity instanceof Tank)) {
                 if ((moveType == EntityMovementType.MOVE_WALK) ||
@@ -30368,6 +30478,9 @@ public class TWGameManager extends AbstractGameManager {
     Vector<Report> resolveIceBroken(Coords c, int boardId) {
         Vector<Report> vPhaseReport = new Vector<>();
         Hex hex = game.getBoard(boardId).getHex(c);
+        if (Game.rulesFor(game).getRulesTerrain().permanentIce()) {
+            return vPhaseReport;
+        }
         hex.removeTerrain(Terrains.ICE);
         sendChangedHex(c, boardId);
         // if there is water below the ice
@@ -30406,6 +30519,10 @@ public class TWGameManager extends AbstractGameManager {
         Vector<Report> vDesc = new Vector<>();
         Report r;
         Hex hex = game.getBoard(boardId).getHex(c);
+        if (hex.containsTerrain(Terrains.ICE) && !hex.containsTerrain(Terrains.SNOW)
+              && Game.rulesFor(game).getRulesTerrain().permanentIce()) {
+            return vDesc;
+        }
         r = new Report(3069);
         r.indent(2);
         r.subject = entityId;
@@ -31706,6 +31823,9 @@ public class TWGameManager extends AbstractGameManager {
      * @param duration duration How long the smoke will last.
      */
     public void createSmoke(List<Coords> coords, Board board, int level, int duration) {
+        if (CoreRulesEnvironment.windy(game)) {
+            return;
+        }
         SmokeCloud cloud = new SmokeCloud(coords, board.getBoardId(), level, duration, game.getRoundCount());
         game.addSmokeCloud(cloud);
         sendSmokeCloudAdded(cloud);

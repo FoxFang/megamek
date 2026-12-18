@@ -79,6 +79,36 @@ public class PlanetaryConditions implements Serializable {
     private AtmosphericTaint atmosphericTaint = AtmosphericTaint.BREATHABLE;
     private Fog fog = Fog.FOG_NONE;
     private int temperature = 25;
+
+    /** Core pp. 120-121. Scenario levels are independent of the Celsius field. */
+    public enum CoreTemperature {
+        NORMAL(0), COLD_1(-1), COLD_2(-2), COLD_3(-3), HEAT_1(1), HEAT_2(2), HEAT_3(3);
+
+        public final int modifier;
+
+        CoreTemperature(int modifier) {
+            this.modifier = modifier;
+        }
+
+        public int cold() {
+            return Math.max(0, -modifier);
+        }
+
+        public int heat() {
+            return Math.max(0, modifier);
+        }
+    }
+
+    private CoreTemperature coreTemperature = CoreTemperature.NORMAL;
+
+    public CoreTemperature getCoreTemperature() {
+        // Older saves and packets lack this field.
+        return coreTemperature == null ? CoreTemperature.NORMAL : coreTemperature;
+    }
+
+    public void setCoreTemperature(CoreTemperature value) {
+        coreTemperature = java.util.Objects.requireNonNull(value);
+    }
     private int oldTemperature = 25;
 
     public static final int BLACK_ICE_TEMP = -30;
@@ -126,6 +156,7 @@ public class PlanetaryConditions implements Serializable {
         atmosphere = other.atmosphere;
         atmosphericTaint = other.atmosphericTaint;
         temperature = other.temperature;
+        coreTemperature = other.getCoreTemperature();
         gravity = other.gravity;
         emi = other.emi;
         fog = other.fog;
@@ -152,6 +183,7 @@ public class PlanetaryConditions implements Serializable {
         atmosphere = conditions.atmosphere;
         atmosphericTaint = conditions.atmosphericTaint;
         temperature = conditions.temperature;
+        coreTemperature = conditions.getCoreTemperature();
         gravity = conditions.gravity;
         emi = conditions.emi;
         fog = conditions.fog;

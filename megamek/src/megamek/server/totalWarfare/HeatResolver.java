@@ -55,6 +55,8 @@ import megamek.common.options.OptionsConstants;
 import megamek.common.rolls.PilotingRollData;
 import megamek.common.rolls.Roll;
 import megamek.common.rolls.TargetRoll;
+import megamek.common.planetaryConditions.PlanetaryConditions.CoreTemperature;
+import megamek.common.rules.core.CoreRulesHeat;
 import megamek.common.rules.HeatShutdownTargets;
 import megamek.common.rules.RulesHeat;
 import megamek.common.units.*;
@@ -66,6 +68,43 @@ class HeatResolver extends AbstractTWRuleHandler {
 
     HeatResolver(TWGameManager gameManager) {
         super(gameManager);
+    }
+
+    private CoreTemperature coreTemperature(Entity entity) {
+        if ((entity instanceof Mek) && !entity.isSpaceborne()
+              && (Game.rulesFor(getGame()).getRulesHeat() instanceof CoreRulesHeat)) {
+            return getGame().getPlanetaryConditions().getCoreTemperature();
+        }
+        return CoreTemperature.NORMAL;
+    }
+
+    // Core pp. 121, 125. Interior floors are sheltered but a roof collects snow.
+    private int snowCooling(Entity entity) {
+        if (!(entity instanceof Mek mek) || !(Game.rulesFor(getGame()).getRulesHeat() instanceof CoreRulesHeat)
+              || !mek.isDeployed() || mek.getPosition() == null || mek.isAirborne() || mek.isSpaceborne()) {
+            return 0;
+        }
+        var hex = getGame().getHex(mek.getPosition(), mek.getBoardId());
+        if (hex == null || !hex.containsTerrain(megamek.common.units.Terrains.SNOW) || mek.isInBuilding()) {
+            return 0;
+        }
+        if (mek.isProne()) {
+            return 4;
+        }
+        int legs = 0;
+        for (int location = 0; location < mek.locations(); location++) {
+            if (mek.locationIsLeg(location) && !mek.isLocationBad(location) && !mek.isLocationDoomed(location)) {
+                legs++;
+            }
+        }
+        return legs;
+    }
+
+    int ammunitionAvoidance(Entity entity, int hotDog, boolean inferno) {
+        int heat = entity.heat;
+        int standard = 4 + (heat >= 23 ? 2 : 0) + (heat >= 28 ? 2 : 0);
+        int extra = inferno ? (heat >= 14 ? 2 : 0) + (heat >= 19 ? 2 : 0) : 0;
+        return standard + extra - hotDog + coreTemperature(entity).modifier;
     }
 
     /**
@@ -256,8 +295,9 @@ class HeatResolver extends AbstractTWRuleHandler {
             if (entity.tracksHeat() &&
                   (entityHex != null) &&
                   entityHex.containsTerrain(Terrains.FIRE) &&
-                  (entityHex.getFireTurn() > 0) &&
-                  (entity.getElevation() <= 1) &&
+                  ((Game.rulesFor(getGame()).getRulesHeat() instanceof CoreRulesHeat)
+                        ? entity.getElevation() <= Math.max(0, entityHex.terrainLevel(Terrains.BLDG_ELEV))
+                        : (entityHex.getFireTurn() > 0) && (entity.getElevation() <= 1)) &&
                   (entity.getAltitude() == 0)) {
                 int heatToAdd = entity.addOutsideHeat(5);
                 report = new Report(5030);
@@ -454,7 +494,7 @@ class HeatResolver extends AbstractTWRuleHandler {
             // Add heat from external sources to the heat buildup
             int max_ext_heat = getGame().getOptions().intOption(OptionsConstants.ADVANCED_COMBAT_MAX_EXTERNAL_HEAT);
             // Check Game Options
-            if (max_ext_heat < 0) {
+            if ((max_ext_heat < 0) || (Game.rulesFor(getGame()).getRulesHeat() instanceof CoreRulesHeat)) {
                 max_ext_heat = 15; // standard value specified in TW p.159
             }
             entity.changeHeatBuildup(Math.min(max_ext_heat, entity.heatFromExternal),
@@ -492,7 +532,15 @@ class HeatResolver extends AbstractTWRuleHandler {
             entity.heat += entity.heatBuildup;
 
             // how much heat can we sink?
-            int toSink = entity.getHeatCapacityWithWater() + radicalHSBonus;
+            int coldCooling = 2 * coreTemperature(entity).cold();
+            int snow = snowCooling(entity);
+            int toSink = entity.getHeatCapacityWithWater() + radicalHSBonus + coldCooling + snow;
+            if (snow > 0) {
+                entity.getHeatBreakdown().addDissipation(snow, "Snow");
+            }
+            if (coldCooling > 0) {
+                entity.getHeatBreakdown().addDissipation(coldCooling, "Extreme cold");
+            }
             // Record where the dissipation comes from for the heat-report "sinks" tooltip.
             entity.getHeatBreakdown().addDissipation(entity.getHeatCapacity(), Messages.getString("HeatBreakdown.heatSinks"));
             int submergedDissipation = entity.getHeatCapacityWithWater() - entity.getHeatCapacity();
@@ -532,12 +580,8 @@ class HeatResolver extends AbstractTWRuleHandler {
             if (entity.hasInfernoAmmo()) {
 
                 // Roll for possible inferno ammo explosion.
-                if (entity.heat >= 10) {
-                    int boom = (4 +
-                          (entity.heat >= 14 ? 2 : 0) +
-                          (entity.heat >= 19 ? 2 : 0) +
-                          (entity.heat >= 23 ? 2 : 0) +
-                          (entity.heat >= 28 ? 2 : 0)) - hotDogMod;
+                int boom = ammunitionAvoidance(entity, hotDogMod, true);
+                if ((entity.heat >= 10) && ((coreTemperature(entity).cold() == 0) || (boom > 2))) {
                     Roll diceRoll = Compute.rollD6(2);
                     int rollValue = diceRoll.getIntValue();
                     report = new Report(5040);
@@ -664,7 +708,10 @@ class HeatResolver extends AbstractTWRuleHandler {
                     } else if ((report = createTCPShutdownAvoidanceReport(entity)) != null) {
                         addReport(report);
                         // No shutdown - TCP automatically avoids
-                    } else {
+                    } else if ((coreTemperature(entity).cold() == 0)
+                          || (shutdownAvoidanceTarget(entity, hotDogMod).getValue() > 2)
+                          || mek.hasRiscHeatSinkOverrideKit()) {
+                        // A guaranteed cold-weather success consumes no dice. The override kit still checks snake eyes.
                         TargetRoll target = shutdownAvoidanceTarget(entity, hotDogMod);
                         if (mek.hasRiscHeatSinkOverrideKit()) {
                             target.addModifier(-2, "RISC Heat Sink Override Kit");
@@ -753,8 +800,9 @@ class HeatResolver extends AbstractTWRuleHandler {
             gameManager.checkRandomAeroMovement(entity, hotDogMod);
 
             // heat effects: ammo explosion!
-            if (entity.heat >= 19) {
-                int boom = (4 + (entity.heat >= 23 ? 2 : 0) + (entity.heat >= 28 ? 2 : 0)) - hotDogMod;
+            int ammoTarget = ammunitionAvoidance(entity, hotDogMod, false);
+            if ((entity.heat >= 19) && ((coreTemperature(entity).cold() == 0) || (ammoTarget > 2))) {
+                int boom = ammoTarget;
                 if (mtHeat) {
                     boom += (entity.heat >= 35 ? 2 : 0) + (entity.heat >= 40 ? 2 : 0) + (entity.heat >= 45 ? 2 : 0);
                     // Last line is a crutch; 45 heat should be no roll
@@ -832,6 +880,18 @@ class HeatResolver extends AbstractTWRuleHandler {
                 RulesHeat.LifeSupportHeat lifeSupportHeat =
                       Game.rulesFor(getGame()).getRulesHeat().checkLifeSupportHeat(damageHeat,
                       torsoMountedCockpit, mtHeat, entity.hasAbility(OptionsConstants.MD_PAIN_SHUNT));
+                CoreTemperature severity = coreTemperature(entity);
+                if (!torsoMountedCockpit && !entity.hasAbility(OptionsConstants.MD_PAIN_SHUNT)) {
+                    if (severity.cold() > 0) {
+                        int relief = (entity.heat >= 5 ? 1 : 0) + (entity.heat >= 11 ? 1 : 0)
+                              + (entity.heat >= 21 ? 1 : 0);
+                        int hits = severity.cold() - relief;
+                        lifeSupportHeat = hits > 0 ? new RulesHeat.LifeSupportHeat(entity.heat, hits) : null;
+                    } else if ((severity.heat() > 0) && (lifeSupportHeat != null)) {
+                        lifeSupportHeat = new RulesHeat.LifeSupportHeat(lifeSupportHeat.heatLevel(),
+                              lifeSupportHeat.damageAmount() + severity.heat());
+                    }
+                }
                 if (lifeSupportHeat != null) {
                     heatLimitDesc = lifeSupportHeat.heatLevel();
                     damageToCrew = lifeSupportHeat.damageAmount();
@@ -1318,6 +1378,17 @@ class HeatResolver extends AbstractTWRuleHandler {
     }
 
     void adjustHeatExtremeTemp(Entity entity, Vector<Report> vPhaseReport) {
+        if (Game.rulesFor(getGame()).getRulesHeat() instanceof CoreRulesHeat) {
+            int extra = 2 * coreTemperature(entity).heat();
+            if (extra > 0) {
+                entity.heatFromExternal += extra;
+                Report heat = new Report(5020);
+                heat.subject = entity.getId();
+                heat.add(extra);
+                vPhaseReport.add(heat);
+            }
+            return;
+        }
         Report report;
         int tempDiff = getGame().getPlanetaryConditions().getTemperatureDifference(50, -30);
         if (entity.isSpaceborne() || (tempDiff == 0)) {
@@ -1359,6 +1430,10 @@ class HeatResolver extends AbstractTWRuleHandler {
         boolean usesAvoidingShutdown = Game.rulesFor(getGame()).getRulesHeat().usesAvoidingShutdown(isAvoidingShutdownOptionOn);
         TargetRoll target = HeatShutdownTargets.shutdownAvoidance(entity.heat, entity.getCrew().getPiloting(),
               hotDogModifier, usesAvoidingShutdown);
+        int modifier = coreTemperature(entity).modifier;
+        if (modifier != 0) {
+            target.addModifier(modifier, "Core temperature");
+        }
         LOGGER.debug("[HeatShutdown] {} at heat {}: avoid on {} ({}); Avoiding Shutdown option {}, in play {}",
               entity.getDisplayName(), entity.heat, target.getValue(), target.getDesc(), isAvoidingShutdownOptionOn,
               usesAvoidingShutdown);

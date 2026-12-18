@@ -1236,7 +1236,9 @@ public class WeaponHandler implements AttackHandler, Serializable {
                         // targeting a hex for igniting
                     } else if ((target.getTargetType() == Targetable.TYPE_HEX_IGNITE)
                           || (target.getTargetType() == Targetable.TYPE_BLDG_IGNITE)) {
-                        handleIgnitionDamage(vPhaseReport, bldg, hits);
+                        if (!gameManager.recordIgnitionHit(attackingEntity, target, weaponType, hits)) {
+                            handleIgnitionDamage(vPhaseReport, bldg, hits);
+                        }
                         hits = 0;
                         // targeting a hex for clearing
                     } else if (target.getTargetType() == Targetable.TYPE_HEX_CLEAR) {
@@ -1245,6 +1247,7 @@ public class WeaponHandler implements AttackHandler, Serializable {
                         hits = 0;
                         // Targeting a building.
                     } else if (target.getTargetType() == Targetable.TYPE_BUILDING) {
+                        gameManager.recordIgnitionHit(attackingEntity, target, weaponType, hits);
                         // The building takes the full brunt of the attack, all its hits as one attack (TW p. 171)
                         nDamage = nDamPerHit * hits;
                         handleBuildingDamage(vPhaseReport, bldg, nDamage, target.getPosition());
@@ -2006,6 +2009,10 @@ public class WeaponHandler implements AttackHandler, Serializable {
     }
 
     protected boolean allShotsHit() {
+        if ((target.getTargetType() == Targetable.TYPE_BUILDING)
+              && (Game.rulesFor(game).getRulesEnvironment() instanceof megamek.common.rules.core.CoreRulesEnvironment)) {
+            return true;
+        }
         if ((((target.getTargetType() == Targetable.TYPE_BLDG_IGNITE) || (target
               .getTargetType() == Targetable.TYPE_BUILDING)) && (nRange <= 1))
               || (target.getTargetType() == Targetable.TYPE_HEX_CLEAR)) {

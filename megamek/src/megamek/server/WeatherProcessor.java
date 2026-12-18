@@ -72,6 +72,10 @@ public class WeatherProcessor extends DynamicTerrainProcessor {
     @Override
     public void doEndPhaseChanges(Vector<Report> vPhaseReport) {
         game = gameManager.getGame();
+        // Core pp. 121-125. Mission overlays persist. They do not drift, spread or deepen.
+        if (gameManager.managesMissionOverlays()) {
+            return;
+        }
         this.vPhaseReport = vPhaseReport;
         for (Board board : gameManager.getGame().getBoards().values()) {
             if (board.isGround()) {
@@ -224,6 +228,7 @@ public class WeatherProcessor extends DynamicTerrainProcessor {
                 }
 
                 if (currentHex.containsTerrain(Terrains.ICE)
+                      && !Game.rulesFor(game).getRulesTerrain().permanentIce()
                       && currentHex.containsTerrain(Terrains.FIRE)
                       && currentHex.getFireTurn() == 2) {
                     currentHex.removeTerrain(Terrains.ICE);

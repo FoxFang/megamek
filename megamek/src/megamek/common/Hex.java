@@ -668,7 +668,18 @@ public class Hex implements Serializable {
      */
     public void applyTerrainPilotingModifiers(EntityMovementMode moveMode, PilotingRollData roll,
           boolean enteringRubble) {
-        terrains.values().forEach(t -> t.applyPilotingModifier(moveMode, roll, enteringRubble));
+        applyTerrainPilotingModifiers(moveMode, roll, enteringRubble, false);
+    }
+
+    public void applyTerrainPilotingModifiers(EntityMovementMode moveMode, PilotingRollData roll,
+          boolean enteringRubble, boolean permanentIce) {
+        for (Terrain terrain : terrains.values()) {
+            if (permanentIce && (terrain.getType() == Terrains.ICE)) {
+                roll.addModifier(1, "Ice");
+            } else {
+                terrain.applyPilotingModifier(moveMode, roll, enteringRubble);
+            }
+        }
     }
 
     /**

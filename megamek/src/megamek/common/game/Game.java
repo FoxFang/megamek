@@ -145,6 +145,7 @@ public final class Game extends AbstractGame implements Serializable,
 
     // Persistent server-only root. Clients receive only the LOS value for the current round.
     private Long decisionSeed;
+    private long avalancheSequence;
     private Long roundLosSeed;
     private int losSeedRound;
 
@@ -208,6 +209,7 @@ public final class Game extends AbstractGame implements Serializable,
 
     public synchronized void setRandomSeed(long seed) {
         roundLosSeed = null;
+        avalancheSequence = 0;
         decisionSeed = mixDecision(seed ^ 0x545443534545444CL);
         setRandomSource(MMRandom.seeded(seed));
     }
@@ -274,6 +276,11 @@ public final class Game extends AbstractGame implements Serializable,
         long pair = ((long) Math.min(attacker, target) << 32) | Integer.toUnsignedLong(Math.max(attacker, target));
         boolean left = MMRandom.seeded(mixDecision(roundSeed ^ pair)).randomInt(2) == 0;
         return attacker < target ? left : !left;
+    }
+
+    /** One server-only substream per avalanche, including after a mid-round save. */
+    public synchronized MMRandom nextAvalancheRandom() {
+        return MMRandom.seeded(mixDecision(serverDecisionSeed() ^ 0x4156414c414e4348L ^ avalancheSequence++));
     }
 
     /** The server resolves a heat explosion at most once per Mek per heat phase. */
@@ -1834,6 +1841,7 @@ public final class Game extends AbstractGame implements Serializable,
     public synchronized void reset() {
         super.reset();
         uuid = UUID.randomUUID();
+        avalancheSequence = 0;
         decisionSeed = null;
         roundLosSeed = null;
 

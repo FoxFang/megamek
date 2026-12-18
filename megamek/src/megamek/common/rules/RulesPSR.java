@@ -47,6 +47,10 @@ import megamek.common.units.QuadMek;
 This abstract class is to handle rules that are in relation to PSRs.
  */
 public abstract class RulesPSR {
+    public int scaleFallDamage(int damage, float gravity) {
+        return Math.round(damage * gravity);
+    }
+
 
     /**
      * Entity calls this when trying to run with damage.

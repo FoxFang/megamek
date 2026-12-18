@@ -184,6 +184,17 @@ public class ComputeTerrainMods {
         // also not applicable in pointblank shots from hidden units
         ToHitData terrainModifier = Compute.getTargetTerrainModifier(game, target, eiPilotStatus, inSameBuilding,
               underWater);
+        Hex targetHex = game.getHexOf(target);
+        boolean core = Game.rulesFor(game).getRulesEnvironment()
+              instanceof megamek.common.rules.core.CoreRulesEnvironment;
+        // Core pp. 135-136. The roof must shelter the entire target. Short structures use partial cover.
+        if (core && !inSameBuilding && (entityTarget instanceof Mek) && (targetHex != null)
+              && targetHex.containsTerrain(Terrains.BUILDING) && Compute.isInBuilding(game, entityTarget)
+              && (entityTarget.relHeight() < targetHex.terrainLevel(Terrains.BLDG_ELEV))
+              && ((targetHex.getTheme() == null) || java.util.Arrays.stream(targetHex.getTheme().split("[ ,]+"))
+                    .noneMatch("ttc-civilian"::equalsIgnoreCase))) {
+            terrainModifier.addModifier(2, "target sheltered inside building");
+        }
 
         if (targetType != Targetable.TYPE_MINEFIELD_DELIVER
               && targetType != Targetable.TYPE_SATURATION
@@ -217,7 +228,6 @@ public class ComputeTerrainMods {
         }
 
         // Target's hex
-        Hex targetHex = game.getHexOf(target);
         boolean targetInFortifiedHex = (targetHex != null) && targetHex.containsTerrain(Terrains.FORTIFIED);
 
         // Fortified/Dug-In Infantry (+2) or Hitting the Deck (+1), TO:AR p.106. Both bonuses are excluded against
@@ -267,9 +277,14 @@ public class ComputeTerrainMods {
         // Change hit table for partial cover, accommodate for partial underwater (legs)
         if (los.getTargetCover() != LosEffects.COVER_NONE && !semiguidedNoWater) {
             if (underWater && (targetInWater && (targEl == 0) && (entityTarget != null && entityTarget.height() > 0))) {
-                // weapon underwater, target in partial water
-                toHit.setHitTable(HIT_PARTIAL_COVER);
-                toHit.setCover(LosEffects.COVER_UPPER);
+                // Core p. 127 uses the kick table directly for shots up to a partially submerged Mek.
+                if (core && targetInWaterPartialCover && (entityTarget instanceof Mek)) {
+                    toHit.setHitTable(ToHitData.HIT_KICK);
+                    toHit.setCover(LosEffects.COVER_NONE);
+                } else {
+                    toHit.setHitTable(HIT_PARTIAL_COVER);
+                    toHit.setCover(LosEffects.COVER_UPPER);
+                }
             } else {
                 if (game.getOptions().booleanOption(OptionsConstants.ADVANCED_COMBAT_TAC_OPS_PARTIAL_COVER)) {
                     toHit.setCover(los.getTargetCover());

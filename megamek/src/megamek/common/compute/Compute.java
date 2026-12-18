@@ -692,8 +692,15 @@ public class Compute {
 
                 // Only do all this jazz if they're close enough together on lvl
                 // to interfere.
-                if ((thisLowStackingLevel <= highStackingLevel)
-                      && (thisHighStackingLevel >= lowStackingLevel)) {
+                // Core p. 132. A one-level building has a single Mek slot across both layers.
+                boolean sharedSlot = (entering instanceof Mek) && (inHex instanceof Mek)
+                      && (Math.min(thisLowStackingLevel, lowStackingLevel) == 0)
+                      && (Math.max(thisLowStackingLevel, lowStackingLevel) == 1)
+                      && (board.getHex(coords).terrainLevel(Terrains.BLDG_ELEV) == 1)
+                      && (Game.rulesFor(game).getRulesEnvironment()
+                            instanceof megamek.common.rules.core.CoreRulesEnvironment);
+                if (sharedSlot || ((thisLowStackingLevel <= highStackingLevel)
+                      && (thisHighStackingLevel >= lowStackingLevel))) {
                     // Don't compare the entering entity to itself.
                     if (inHex.equals(entering)) {
                         continue;

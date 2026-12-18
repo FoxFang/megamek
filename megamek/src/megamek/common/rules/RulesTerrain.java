@@ -36,6 +36,11 @@ import megamek.common.Hex;
 
 public abstract class RulesTerrain {
 
+    /** Whether surface ice survives movement, weapons and weather for the entire game. */
+    public boolean permanentIce() {
+        return false;
+    }
+
     /**
      * Do we change the road elevation cost.
      *
