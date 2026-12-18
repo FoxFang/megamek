@@ -104,52 +104,41 @@ public class CoreRulesHeat extends RulesHeat {
     @Nullable
     @Override
     public CriticalSlot explodeAmmo(ArrayList<CriticalSlot> ammoCriticals) {
-        CriticalSlot returnSlot = null;
-        int damage = 0;
-        int rack = 0;
-
-        if (ammoCriticals.isEmpty()) {
-            return null;
-        }
-
-        for (CriticalSlot cs : ammoCriticals) {
-            Mounted<?> mounted = cs.getMount();
-            AmmoType ammoType = (AmmoType) mounted.getType();
-
-            // Core p.107 (TW p.160), compare one rack's
-            // damage. Ties go to most rounds.
-            int newRack = ammoType.getDamagePerShot() * ammoType.getRackSize();
-            int newDamage = mounted.getExplosionDamage();
-
-            Mounted<?> mount2 = cs.getMount2();
-            if ((mount2 != null) && (mount2.getType() instanceof AmmoType) && (mount2.getHittableShotsLeft() > 0)) {
-                // must be for same weaponType, so rackSize stays
-                ammoType = (AmmoType) mount2.getType();
-                newRack += ammoType.getDamagePerShot() * ammoType.getRackSize();
-                newDamage += mount2.getExplosionDamage();
-            }
-
-            if (cs.isHit() || mounted.isHit()) {
-                // If it is already hit, do nothing
+        var eligible = new ArrayList<CriticalSlot>();
+        int bestRack = 0;
+        int mostShots = 0;
+        for (CriticalSlot slot : ammoCriticals) {
+            Mounted<?> bin = slot.getMount();
+            if (slot.isHit() || slot.isDestroyed() || slot.isMissing() || bin == null
+                  || bin.isHit() || bin.getHittableShotsLeft() <= 0
+                  || !(bin.getType() instanceof AmmoType ammo) || !ammo.isExplosive(bin)) {
                 continue;
             }
-
-            if (newRack > rack) {
-                rack = newRack;
-                damage = newDamage;
-                returnSlot = cs;
-                continue;
+            int rack = ammo.getDamagePerShot() * ammo.getRackSize();
+            int shots = bin.getHittableShotsLeft();
+            var second = slot.getMount2();
+            if (second != null && !second.isHit() && second.getHittableShotsLeft() > 0
+                  && second.getType() instanceof AmmoType other && other.isExplosive(second)) {
+                rack += other.getDamagePerShot() * other.getRackSize();
+                shots += second.getHittableShotsLeft();
             }
-            if (newRack < rack) {
-                continue;
+            if (rack > bestRack || (rack == bestRack && shots > mostShots)) {
+                eligible.clear();
+                bestRack = rack;
+                mostShots = shots;
             }
-            // Assume the same rack size now.
-            if (newDamage > damage) {
-                damage = newDamage;
-                returnSlot = cs;
+            if (rack == bestRack && shots == mostShots) {
+                eligible.add(slot);
             }
         }
-
-        return returnSlot;
+        if (eligible.size() < 2) {
+            return eligible.isEmpty() ? null : eligible.getFirst();
+        }
+        // TTC deviation from CAT37101 p. 107. Only the final tie is random.
+        var owner = eligible.getFirst().getMount().getEntity();
+        var game = owner == null ? null : owner.getGame();
+        int index = game == null ? megamek.common.compute.Compute.randomInt(eligible.size())
+              : game.selectHeatBin(owner.getId(), eligible.size());
+        return eligible.get(index);
     }
 }

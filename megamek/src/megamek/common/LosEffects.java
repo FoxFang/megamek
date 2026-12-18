@@ -127,8 +127,8 @@ public class LosEffects {
          * The height of the target, that is, how many levels above its elevation it is for LOS purposes.
          */
         public int targetHeight;
-        public int attackerId;
-        public int targetId;
+        public int attackerId = Entity.NONE;
+        public int targetId = Entity.NONE;
         int minimumWaterDepth = -1;
     }
 
@@ -436,6 +436,8 @@ public class LosEffects {
         ai.boardId = boardId;
         ai.targetPos = c2;
         ai.targetEntity = (te != null);
+        ai.attackerId = ae == null ? Entity.NONE : ae.getId();
+        ai.targetId = te == null ? Entity.NONE : te.getId();
         if (game.getBoard(boardId).isLowAltitude()) {
             // Assume LOS is from Alt 1 above c1 to Alt 1 above c2, due to Low Altitude LOS
             // calc differences from ground.
@@ -1447,10 +1449,24 @@ public class LosEffects {
             totalLeftLos.add(leftLos);
             totalRightLos.add(rightLos);
         }
-        // Determine whether left or right is worse and update los with it
+        // Native policy remains the fallback for unsynchronized games and non-unit LOS.
         int lVal = totalLeftLos.losModifiers(game).getValue();
         int rVal = totalRightLos.losModifiers(game).getValue();
         boolean useLeftPath = (lVal > rVal) || ((lVal == rVal) && totalLeftLos.isAttackerCover());
+        if (ai.targetEntity && ai.attackerId >= 0 && ai.targetId >= 0 && ai.attackerId != ai.targetId
+              && Game.rulesFor(game) instanceof megamek.common.rules.core.CoreRulesManager) {
+            Long seed = game.currentLosSeed();
+            if (seed != null) {
+                // TTC deviation from CAT37101 pp. 56, 73. Choose one entire path per pair and round.
+                boolean leftLegal = legalSplit(game, ai, in, 1, los, totalLeftLos);
+                boolean rightLegal = legalSplit(game, ai, in, 2, los, totalRightLos);
+                if (!leftLegal && !rightLegal) {
+                    los.blocked = true;
+                    return los;
+                }
+                useLeftPath = leftLegal && (!rightLegal || Game.preferLeftLos(seed, ai.attackerId, ai.targetId));
+            }
+        }
         if (useLeftPath) {
             los.add(totalLeftLos);
         } else {
@@ -1462,6 +1478,19 @@ public class LosEffects {
         }
         los.selectedSplitHexes = List.copyOf(selectedSplitHexes);
         return los;
+    }
+
+    private static boolean legalSplit(Game game, AttackInfo ai, List<Coords> path, int offset,
+          LosEffects common, LosEffects side) {
+        for (int i = offset; i < path.size() - 1; i += 3) {
+            if (game.getBoard(ai.boardId).getHex(path.get(i)) == null) {
+                return false;
+            }
+        }
+        var combined = new LosEffects();
+        combined.add(common);
+        combined.add(side);
+        return combined.losModifiers(game).getValue() != TargetRoll.IMPOSSIBLE;
     }
 
     /**

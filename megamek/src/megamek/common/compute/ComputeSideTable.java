@@ -128,6 +128,18 @@ public class ComputeSideTable {
             }
         }
 
+        // At a split boundary, use the last selected hex for the incoming direction (Core p. 73).
+        if (!usePrior && game != null && attackPos != null && effectiveTargetPosition != null
+              && game.currentLosSeed() != null
+              && game.getRulesManager() instanceof megamek.common.rules.core.CoreRulesManager
+              && !attacker.isAirborne() && !target.isAirborne() && game.onTheSameBoard(attacker, target)
+              && attackPos.degree(effectiveTargetPosition) % 60 == 30) {
+            var path = megamek.common.LosEffects.calculateLOS(game, attacker, target).getSelectedSplitHexes();
+            if (!path.isEmpty()) {
+                attackPos = path.getLast();
+            }
+        }
+
         if (calledShotType == CalledShot.CALLED_LEFT) {
             return target.sideTable(attackPos, usePrior, (target.getFacing() + 5) % 6, effectiveTargetPosition);
 

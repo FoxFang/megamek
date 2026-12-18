@@ -40,6 +40,9 @@ import static megamek.common.options.OptionsConstants.ATOW_COMBAT_SENSE;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.nio.ByteBuffer;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -140,6 +143,11 @@ public final class Game extends AbstractGame implements Serializable,
     private transient volatile MMRandom randomSource;
     private transient boolean pinnedRandomSource;
 
+    // Persistent server-only root. Clients receive only the LOS value for the current round.
+    private Long decisionSeed;
+    private Long roundLosSeed;
+    private int losSeedRound;
+
     /** Resolve static helpers against the current operation, including nested calls. */
     public static RulesManager rules() {
         Game current = ACTIVE_GAME.get();
@@ -198,7 +206,9 @@ public final class Game extends AbstractGame implements Serializable,
         return ACTIVE_GAME.get();
     }
 
-    public void setRandomSeed(long seed) {
+    public synchronized void setRandomSeed(long seed) {
+        roundLosSeed = null;
+        decisionSeed = mixDecision(seed ^ 0x545443534545444CL);
         setRandomSource(MMRandom.seeded(seed));
     }
 
@@ -212,6 +222,64 @@ public final class Game extends AbstractGame implements Serializable,
         if (!pinnedRandomSource) {
             randomSource = MMRandom.generate(getOptions().intOption(OptionsConstants.BASE_RNG_TYPE));
         }
+    }
+
+    // SplitMix64 finalizer spreads both unit ids over the seed used by MMRandom.
+    private static long mixDecision(long value) {
+        value = (value ^ (value >>> 30)) * 0xbf58476d1ce4e5b9L;
+        value = (value ^ (value >>> 27)) * 0x94d049bb133111ebL;
+        return value ^ (value >>> 31);
+    }
+
+    private synchronized long serverDecisionSeed() {
+        if (decisionSeed == null) {
+            MMRandom rng = getRandomSource();
+            decisionSeed = ((long) rng.randomInt(1 << 30) << 30) | rng.randomInt(1 << 30);
+        }
+        return decisionSeed;
+    }
+
+    /** Called by the server when broadcasting a round or resynchronizing a client. */
+    public synchronized long serverLosSeed() {
+        long root = serverDecisionSeed();
+        if (roundLosSeed == null || losSeedRound != getRoundCount()) {
+            // Only publish a one-way derivation. The private root also drives ammo ties.
+            byte[] input = ByteBuffer.allocate(12).putLong(root).putInt(getRoundCount()).array();
+            try {
+                roundLosSeed = ByteBuffer.wrap(MessageDigest.getInstance("SHA-256").digest(input)).getLong();
+            } catch (NoSuchAlgorithmException e) {
+                throw new IllegalStateException(e);
+            }
+            losSeedRound = getRoundCount();
+        }
+        return roundLosSeed;
+    }
+
+    /** Old servers send just the round number. Preserve their native LOS policy. */
+    public synchronized void receiveLosSeed(int round, @Nullable Long seed) {
+        decisionSeed = null;
+        losSeedRound = round;
+        roundLosSeed = seed;
+    }
+
+    public synchronized @Nullable Long currentLosSeed() {
+        if (decisionSeed != null) {
+            return serverLosSeed();
+        }
+        return losSeedRound == getRoundCount() ? roundLosSeed : null;
+    }
+
+    /** A stable coin from the lower-id unit's perspective, reversed for reciprocal fire. */
+    public static boolean preferLeftLos(long roundSeed, int attacker, int target) {
+        long pair = ((long) Math.min(attacker, target) << 32) | Integer.toUnsignedLong(Math.max(attacker, target));
+        boolean left = MMRandom.seeded(mixDecision(roundSeed ^ pair)).randomInt(2) == 0;
+        return attacker < target ? left : !left;
+    }
+
+    /** The server resolves a heat explosion at most once per Mek per heat phase. */
+    public int selectHeatBin(int unit, int count) {
+        long key = ((long) getRoundCount() << 32) | Integer.toUnsignedLong(unit);
+        return MMRandom.seeded(mixDecision(serverDecisionSeed() ^ 0x414d4d4f00000000L ^ key)).randomInt(count);
     }
 
     public MMRandom getRandomSource() {
@@ -1766,6 +1834,8 @@ public final class Game extends AbstractGame implements Serializable,
     public synchronized void reset() {
         super.reset();
         uuid = UUID.randomUUID();
+        decisionSeed = null;
+        roundLosSeed = null;
 
         entityPosLookup.clear();
         vOutOfGame.removeAllElements();

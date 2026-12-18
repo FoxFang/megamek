@@ -1,0 +1,15 @@
+gradle.projectsEvaluated {
+    def p = gradle.rootProject.findProject(':megamek')
+    if (p == null) return
+    p.tasks.register('coreGameplayAudit', Test) {
+        dependsOn p.tasks.testClasses, p.tasks.stageDataFiles
+        testClassesDirs = p.sourceSets.test.output.classesDirs
+        classpath = p.sourceSets.test.runtimeClasspath
+        javaLauncher = p.tasks.test.javaLauncher
+        jvmArgs '--add-opens', 'java.base/java.util=ALL-UNNAMED',
+              '--add-opens', 'java.base/java.util.concurrent=ALL-UNNAMED'
+        useJUnitPlatform()
+        filter { includeTestsMatching 'megamek.server.totalWarfare.CoreGameplayAuditTest' }
+        outputs.upToDateWhen { false }
+    }
+}

@@ -552,6 +552,10 @@ public abstract class AbstractClient implements IClient {
                     getGame().receiveBoards((Map<Integer, Board>) packet.getObject(0));
                     break;
                 case ROUND_UPDATE:
+                    if (getGame() instanceof megamek.common.game.Game match) {
+                        match.receiveLosSeed(packet.getIntValue(0),
+                              packet.data().length > 1 && packet.getObject(1) instanceof Long seed ? seed : null);
+                    }
                     getGame().setCurrentRound(packet.getIntValue(0));
                     break;
                 case PHASE_CHANGE:

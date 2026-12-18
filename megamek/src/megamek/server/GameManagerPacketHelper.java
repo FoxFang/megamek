@@ -76,6 +76,10 @@ public record GameManagerPacketHelper(AbstractGameManager gameManager) {
 
     /** @return A Packet instructing the Client to set the round number to the GameManager's game's current round. */
     public Packet createCurrentRoundNumberPacket() {
+        if (game() instanceof megamek.common.game.Game match
+              && match.getRulesManager() instanceof megamek.common.rules.core.CoreRulesManager) {
+            return new Packet(ROUND_UPDATE, match.getCurrentRound(), match.serverLosSeed());
+        }
         return new Packet(ROUND_UPDATE, game().getCurrentRound());
     }
 
